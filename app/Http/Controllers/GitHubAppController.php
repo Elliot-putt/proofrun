@@ -40,7 +40,7 @@ class GitHubAppController extends Controller
                 'pull_requests' => 'write',
                 'issues' => 'write',
                 'deployments' => 'read',
-                'email_addresses' => 'read',
+                'emails' => 'read',
             ],
         ];
 
