@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import InputError from '@/Components/InputError.vue';
+import SearchSelect from '@/Components/SearchSelect.vue';
 import StatusBadge from '@/Components/StatusBadge.vue';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 import type { AiConnection } from '@/types/proofrun';
@@ -200,14 +201,16 @@ const changeAccount = (event: Event) =>
                     </select>
                     <InputError :message="aiForm.errors.provider" />
                 </label>
-                <label class="field-label">
-                    Model
-                    <input v-model="aiForm.model" class="field" placeholder="Choose or type a model id" />
-                    <select v-if="models.length" v-model="aiForm.model" class="field" aria-label="Available models">
-                        <option v-for="model in models" :key="model.id" :value="model.id">{{ model.name }}</option>
-                    </select>
+                <div>
+                    <SearchSelect
+                        v-model="aiForm.model"
+                        label="Model"
+                        placeholder="Choose a model"
+                        allow-custom
+                        :options="models.map((model) => ({ value: model.id, label: model.name, hint: model.id }))"
+                    />
                     <InputError :message="aiForm.errors.model" />
-                </label>
+                </div>
                 <label v-if="provider?.needsKey" class="field-label">
                     {{ aiForm.provider === 'amazon-bedrock' ? 'Bedrock API key' : 'API key' }}
                     <input v-model="aiForm.api_key" type="password" class="field" autocomplete="off" />

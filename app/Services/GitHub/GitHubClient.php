@@ -6,7 +6,9 @@ use App\Models\GitHubAccount;
 use App\Models\Project;
 use App\Models\User;
 use Illuminate\Http\Client\PendingRequest;
+use Illuminate\Http\Client\Pool;
 use Illuminate\Http\Client\RequestException;
+use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use RuntimeException;
@@ -18,7 +20,7 @@ class GitHubClient
     }
 
     /** @return list<array{full_name: string, default_branch: string, installation_id: int, private: bool}> */
-    public function repositoriesFor(User $user): array
+    public function repositoriesFor(User $user, bool $fresh = false): array
     {
         $accounts = $user->githubAccounts()->orderBy('id')->get();
         $repositories = [];
@@ -27,7 +29,11 @@ class GitHubClient
 
         foreach ($accounts as $account) {
             try {
-                $repositories += $this->repositoriesOf($account);
+                if ($fresh) {
+                    Cache::forget(self::repositoriesCacheKey($account));
+                }
+
+                $repositories += Cache::remember(self::repositoriesCacheKey($account), now()->addMinutes(10), fn () => $this->repositoriesOf($account));
                 $loaded = true;
             } catch (RuntimeException|RequestException $exception) {
                 report($exception);
@@ -40,6 +46,11 @@ class GitHubClient
         }
 
         return array_values($repositories);
+    }
+
+    public static function repositoriesCacheKey(GitHubAccount $account): string
+    {
+        return "github.repositories.{$account->id}";
     }
 
     public function ensureCanWrite(Project $project): void
@@ -127,26 +138,46 @@ class GitHubClient
         $repositories = [];
 
         foreach ($request->get('/user/installations', ['per_page' => 100])->throw()->json('installations', []) as $installation) {
-            $page = 1;
-
-            do {
-                $batch = $request->get("/user/installations/{$installation['id']}/repositories", ['per_page' => 100, 'page' => $page])
-                    ->throw()
-                    ->json('repositories', []);
-
-                foreach ($batch as $repository) {
-                    if (! ($repository['permissions']['push'] ?? false) && ! ($repository['permissions']['admin'] ?? false)) {
-                        continue;
-                    }
-
-                    $repositories[$repository['full_name']] = [
-                        'full_name' => $repository['full_name'],
-                        'default_branch' => $repository['default_branch'],
-                        'installation_id' => $installation['id'],
-                        'private' => $repository['private'],
-                    ];
+            foreach ($this->installationRepositories($account, $installation['id']) as $repository) {
+                if (! ($repository['permissions']['push'] ?? false) && ! ($repository['permissions']['admin'] ?? false)) {
+                    continue;
                 }
-            } while (count($batch) === 100 && $page++ < 20);
+
+                $repositories[$repository['full_name']] = [
+                    'full_name' => $repository['full_name'],
+                    'default_branch' => $repository['default_branch'],
+                    'installation_id' => $installation['id'],
+                    'private' => $repository['private'],
+                ];
+            }
+        }
+
+        return $repositories;
+    }
+
+    /** @return list<array<string, mixed>> */
+    private function installationRepositories(GitHubAccount $account, int $installationId): array
+    {
+        $path = "/user/installations/{$installationId}/repositories";
+        $first = $this->asAccount($account)->get($path, ['per_page' => 100, 'page' => 1])->throw();
+        $repositories = $first->json('repositories', []);
+        $pages = min(20, (int) ceil($first->json('total_count', 0) / 100));
+
+        if ($pages < 2) {
+            return $repositories;
+        }
+
+        $responses = Http::pool(fn (Pool $pool) => array_map(
+            fn (int $page) => $this->configure($pool->as((string) $page))->withToken($account->token)->get($path, ['per_page' => 100, 'page' => $page]),
+            range(2, $pages),
+        ));
+
+        foreach ($responses as $response) {
+            if (! $response instanceof Response) {
+                throw new RuntimeException('GitHub could not be reached.');
+            }
+
+            array_push($repositories, ...$response->throw()->json('repositories', []));
         }
 
         return $repositories;
@@ -214,7 +245,12 @@ class GitHubClient
 
     private function http(): PendingRequest
     {
-        return Http::baseUrl(config('proofrun.github.api_url'))
+        return $this->configure(Http::createPendingRequest());
+    }
+
+    private function configure(PendingRequest $request): PendingRequest
+    {
+        return $request->baseUrl(config('proofrun.github.api_url'))
             ->accept('application/vnd.github+json')
             ->withHeaders(['X-GitHub-Api-Version' => '2022-11-28', 'User-Agent' => 'Proofrun'])
             ->timeout(20);

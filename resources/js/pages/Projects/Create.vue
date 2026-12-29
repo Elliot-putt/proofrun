@@ -1,14 +1,14 @@
 <script setup lang="ts">
 import InputError from '@/Components/InputError.vue';
 import ProjectFields from '@/Components/ProjectFields.vue';
+import SearchSelect from '@/Components/SearchSelect.vue';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 import type { AiConnection } from '@/types/proofrun';
-import { Head, Link, useForm } from '@inertiajs/vue3';
-import { watch } from 'vue';
+import { Head, Link, router, useForm } from '@inertiajs/vue3';
+import { computed, ref, watch } from 'vue';
 
 const props = defineProps<{
-    repositories: { full_name: string; default_branch: string }[];
-    repositoriesError: string | null;
+    repositories?: { items: { full_name: string; default_branch: string; private: boolean }[]; error: string | null };
     githubConnected: boolean;
     installUrl: string | null;
     aiConnections: AiConnection[];
@@ -24,10 +24,23 @@ const form = useForm({
     ai_connection_id: null as number | null,
 });
 
+const refreshing = ref(false);
+const loading = computed(() => props.repositories === undefined || refreshing.value);
+const options = computed(() =>
+    (props.repositories?.items ?? []).map((item) => ({ value: item.full_name, label: item.full_name, hint: item.private ? 'Private' : 'Public' })),
+);
+const refresh = () =>
+    router.reload({
+        only: ['repositories'],
+        data: { refresh: 1 },
+        onStart: () => (refreshing.value = true),
+        onFinish: () => (refreshing.value = false),
+    });
+
 watch(
     () => form.repository,
     (name) => {
-        const repository = props.repositories.find((item) => item.full_name === name);
+        const repository = props.repositories?.items.find((item) => item.full_name === name);
 
         if (repository) {
             form.name = repository.full_name.split('/')[1];
@@ -51,22 +64,23 @@ watch(
         </section>
 
         <section v-else class="card">
-            <p v-if="repositoriesError" class="mb-4 text-sm text-red-700">{{ repositoriesError }}</p>
+            <p v-if="repositories?.error" class="mb-4 text-sm text-red-700">{{ repositories.error }}</p>
             <p class="mb-4 text-sm text-gray-600">
                 Missing a repository?
-                <a v-if="installUrl" :href="installUrl" class="font-medium text-black underline">Give Proofrun access to it</a>.
+                <a v-if="installUrl" :href="installUrl" class="font-medium text-black underline">Give Proofrun access to it</a>, then
+                <button type="button" class="font-medium text-black underline" :disabled="loading" @click="refresh">refresh the list</button>.
             </p>
             <form class="grid gap-4 md:grid-cols-2" @submit.prevent="form.post(route('projects.store'))">
-                <label class="field-label md:col-span-2">
-                    Repository
-                    <select v-model="form.repository" class="field">
-                        <option value="" disabled>Choose a repository</option>
-                        <option v-for="repository in repositories" :key="repository.full_name" :value="repository.full_name">
-                            {{ repository.full_name }}
-                        </option>
-                    </select>
+                <div class="md:col-span-2">
+                    <SearchSelect
+                        v-model="form.repository"
+                        label="Repository"
+                        placeholder="Choose a repository"
+                        :options="options"
+                        :loading="loading"
+                    />
                     <InputError :message="form.errors.repository" />
-                </label>
+                </div>
                 <ProjectFields v-model:form="form" :ai-connections="aiConnections" />
                 <div class="md:col-span-2"><button class="btn-primary" :disabled="form.processing">Create project</button></div>
             </form>

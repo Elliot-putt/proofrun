@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\ProjectRequest;
 use App\Models\Project;
 use App\Models\TestRun;
+use App\Models\User;
 use App\Services\GitHub\GitHubClient;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -36,33 +37,24 @@ class ProjectController extends Controller
 
     public function create(Request $request): Response
     {
-        $repositories = [];
-        $error = null;
-
-        $connected = $request->user()->githubAccounts()->exists();
-
-        if ($connected) {
-            try {
-                $repositories = $this->github->repositoriesFor($request->user());
-            } catch (Throwable $exception) {
-                report($exception);
-                $error = 'Your repositories could not be loaded from GitHub. Connect GitHub again.';
-            }
-        }
+        $user = $request->user();
+        $connected = $user->githubAccounts()->exists();
+        $fresh = $request->boolean('refresh') || $request->has('setup_action');
 
         return Inertia::render('Projects/Create', [
-            'repositories' => $repositories,
-            'repositoriesError' => $error,
+            'repositories' => Inertia::defer(fn () => $connected ? $this->repositories($user, $fresh) : ['items' => [], 'error' => null]),
             'githubConnected' => $connected,
             'installUrl' => $this->github->installationUrl(),
-            'aiConnections' => ConnectionPresenter::aiConnections($request->user()),
+            'aiConnections' => ConnectionPresenter::aiConnections($user),
         ]);
     }
 
     public function store(ProjectRequest $request): RedirectResponse
     {
-        $repository = collect($this->github->repositoriesFor($request->user()))
+        $named = fn (bool $fresh) => collect($this->github->repositoriesFor($request->user(), $fresh))
             ->firstWhere('full_name', $request->validated('repository'));
+
+        $repository = $named(false) ?? $named(true);
 
         if ($repository === null) {
             throw ValidationException::withMessages(['repository' => 'That repository is not available to your GitHub account.']);
@@ -135,5 +127,17 @@ class ProjectController extends Controller
         $project->delete();
 
         return redirect()->route('projects.index');
+    }
+
+    /** @return array{items: list<array<string, mixed>>, error: string|null} */
+    private function repositories(User $user, bool $fresh): array
+    {
+        try {
+            return ['items' => $this->github->repositoriesFor($user, $fresh), 'error' => null];
+        } catch (Throwable $exception) {
+            report($exception);
+
+            return ['items' => [], 'error' => 'Your repositories could not be loaded from GitHub. Connect GitHub again.'];
+        }
     }
 }

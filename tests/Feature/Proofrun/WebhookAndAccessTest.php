@@ -5,6 +5,7 @@ namespace Tests\Feature\Proofrun;
 use App\Enums\RunStatus;
 use App\Models\TestRun;
 use App\Models\User;
+use App\Services\GitHub\GitHubClient;
 use Illuminate\Support\Facades\Http;
 use Laravel\Socialite\Facades\Socialite;
 use Laravel\Socialite\Two\GithubProvider;
@@ -134,6 +135,29 @@ class WebhookAndAccessTest extends ProofrunTestCase
         $this->withSession(['github_app_state' => 'xyz'])->get('/setup/github-app/callback?code=abc&state=xyz')->assertRedirect('/connections');
 
         Http::assertSent(fn ($request) => $request->body() === '');
+    }
+
+    public function test_every_page_of_repositories_is_loaded_once_and_cached(): void
+    {
+        $user = User::factory()->create();
+        $user->githubAccounts()->create(['github_id' => 5, 'login' => 'octo', 'token' => 'a']);
+        Http::fake(function ($request) {
+            if (! str_contains($request->url(), '/repositories')) {
+                return Http::response(['installations' => [['id' => 99]]]);
+            }
+
+            $page = (int) $request['page'];
+
+            return Http::response(['total_count' => 500, 'repositories' => array_map(fn (int $i) => [
+                'full_name' => "acme/repo-{$page}-{$i}", 'default_branch' => 'main', 'private' => true, 'permissions' => ['push' => true],
+            ], range(1, 100))]);
+        });
+
+        $github = app(GitHubClient::class);
+
+        $this->assertCount(500, $github->repositoriesFor($user));
+        $this->assertCount(500, $github->repositoriesFor($user));
+        Http::assertSentCount(6);
     }
 
     public function test_another_users_github_account_cannot_be_removed(): void

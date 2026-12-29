@@ -6,10 +6,12 @@ use App\Http\Controllers\Controller;
 use App\Models\GitHubAccount;
 use App\Models\User;
 use App\Services\GitHub\GitHubAppCredentials;
+use App\Services\GitHub\GitHubClient;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 use Laravel\Socialite\Contracts\User as SocialiteUser;
 use Laravel\Socialite\Facades\Socialite;
 use Symfony\Component\HttpFoundation\RedirectResponse as SymfonyRedirect;
@@ -89,11 +91,13 @@ class GitHubController extends Controller
 
     private function link(User $user, SocialiteUser $github): void
     {
-        $user->githubAccounts()->updateOrCreate(['github_id' => $github->getId()], [
+        $account = $user->githubAccounts()->updateOrCreate(['github_id' => $github->getId()], [
             'login' => $github->getNickname(),
             'token' => $github->token,
             'refresh_token' => $github->refreshToken,
             'token_expires_at' => $github->expiresIn ? now()->addSeconds($github->expiresIn) : null,
         ]);
+
+        Cache::forget(GitHubClient::repositoriesCacheKey($account));
     }
 }
