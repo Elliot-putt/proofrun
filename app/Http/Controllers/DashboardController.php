@@ -17,7 +17,7 @@ class DashboardController extends Controller
 
         return Inertia::render('Dashboard', [
             'setup' => [
-                'github' => $user->github_id !== null,
+                'github' => $user->githubAccounts()->exists(),
                 'ai' => $user->aiConnections()->exists(),
                 'runner' => RunnerEndpoint::for($user) !== null,
                 'project' => $projectIds->isNotEmpty(),

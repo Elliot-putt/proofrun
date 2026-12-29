@@ -39,7 +39,9 @@ class ProjectController extends Controller
         $repositories = [];
         $error = null;
 
-        if ($request->user()->github_id !== null) {
+        $connected = $request->user()->githubAccounts()->exists();
+
+        if ($connected) {
             try {
                 $repositories = $this->github->repositoriesFor($request->user());
             } catch (Throwable $exception) {
@@ -51,7 +53,7 @@ class ProjectController extends Controller
         return Inertia::render('Projects/Create', [
             'repositories' => $repositories,
             'repositoriesError' => $error,
-            'githubConnected' => $request->user()->github_id !== null,
+            'githubConnected' => $connected,
             'installUrl' => $this->github->installationUrl(),
             'aiConnections' => ConnectionPresenter::aiConnections($request->user()),
         ]);

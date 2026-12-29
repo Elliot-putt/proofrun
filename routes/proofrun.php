@@ -14,7 +14,7 @@ Route::get('auth/github', [GitHubController::class, 'redirect'])->name('github.r
 Route::get('auth/github/callback', [GitHubController::class, 'callback'])->name('github.callback');
 
 Route::middleware(['auth', 'verified'])->group(function () {
-    Route::delete('auth/github', [GitHubController::class, 'disconnect'])->name('github.disconnect');
+    Route::delete('auth/github/{account}', [GitHubController::class, 'disconnect'])->name('github.disconnect');
     Route::get('setup/github-app', [GitHubAppController::class, 'create'])->name('github-app.create');
     Route::get('setup/github-app/callback', [GitHubAppController::class, 'callback'])->name('github-app.callback');
 

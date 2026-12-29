@@ -2,9 +2,11 @@
 
 namespace App\Services\GitHub;
 
+use App\Models\GitHubAccount;
 use App\Models\Project;
 use App\Models\User;
 use Illuminate\Http\Client\PendingRequest;
+use Illuminate\Http\Client\RequestException;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use RuntimeException;
@@ -18,46 +20,41 @@ class GitHubClient
     /** @return list<array{full_name: string, default_branch: string, installation_id: int, private: bool}> */
     public function repositoriesFor(User $user): array
     {
-        $request = $this->asUser($user);
+        $accounts = $user->githubAccounts()->orderBy('id')->get();
         $repositories = [];
+        $failure = null;
+        $loaded = false;
 
-        foreach ($request->get('/user/installations', ['per_page' => 100])->throw()->json('installations', []) as $installation) {
-            $page = 1;
-
-            do {
-                $batch = $request->get("/user/installations/{$installation['id']}/repositories", ['per_page' => 100, 'page' => $page])
-                    ->throw()
-                    ->json('repositories', []);
-
-                foreach ($batch as $repository) {
-                    if (! ($repository['permissions']['push'] ?? false) && ! ($repository['permissions']['admin'] ?? false)) {
-                        continue;
-                    }
-
-                    $repositories[] = [
-                        'full_name' => $repository['full_name'],
-                        'default_branch' => $repository['default_branch'],
-                        'installation_id' => $installation['id'],
-                        'private' => $repository['private'],
-                    ];
-                }
-            } while (count($batch) === 100 && $page++ < 20);
+        foreach ($accounts as $account) {
+            try {
+                $repositories += $this->repositoriesOf($account);
+                $loaded = true;
+            } catch (RuntimeException|RequestException $exception) {
+                report($exception);
+                $failure = $exception;
+            }
         }
 
-        return $repositories;
+        if (! $loaded) {
+            throw $failure ?? new RuntimeException('Connect your GitHub account first.');
+        }
+
+        return array_values($repositories);
     }
 
     public function ensureCanWrite(Project $project): void
     {
-        $login = $project->user->github_login;
+        foreach ($project->user->githubAccounts()->pluck('login') as $login) {
+            $permission = $this->asInstallation($project->installation_id)
+                ->get("/repos/{$project->repository}/collaborators/{$login}/permission")
+                ->json('permission');
 
-        $permission = $login === null ? null : $this->asInstallation($project->installation_id)
-            ->get("/repos/{$project->repository}/collaborators/{$login}/permission")
-            ->json('permission');
-
-        if (! in_array($permission, ['admin', 'write'], true)) {
-            throw new RuntimeException("Your GitHub account no longer has write access to {$project->repository}.");
+            if (in_array($permission, ['admin', 'write'], true)) {
+                return;
+            }
         }
+
+        throw new RuntimeException("None of your GitHub accounts has write access to {$project->repository}.");
     }
 
     public function canWrite(Project $project): bool
@@ -123,20 +120,52 @@ class GitHubClient
         $request->post("/repos/{$repository}/issues/{$number}/labels", ['labels' => [$label]])->throw();
     }
 
-    private function asUser(User $user): PendingRequest
+    /** @return array<string, array{full_name: string, default_branch: string, installation_id: int, private: bool}> */
+    private function repositoriesOf(GitHubAccount $account): array
     {
-        if ($user->github_token === null) {
-            throw new RuntimeException('Connect your GitHub account first.');
+        $request = $this->asAccount($account);
+        $repositories = [];
+
+        foreach ($request->get('/user/installations', ['per_page' => 100])->throw()->json('installations', []) as $installation) {
+            $page = 1;
+
+            do {
+                $batch = $request->get("/user/installations/{$installation['id']}/repositories", ['per_page' => 100, 'page' => $page])
+                    ->throw()
+                    ->json('repositories', []);
+
+                foreach ($batch as $repository) {
+                    if (! ($repository['permissions']['push'] ?? false) && ! ($repository['permissions']['admin'] ?? false)) {
+                        continue;
+                    }
+
+                    $repositories[$repository['full_name']] = [
+                        'full_name' => $repository['full_name'],
+                        'default_branch' => $repository['default_branch'],
+                        'installation_id' => $installation['id'],
+                        'private' => $repository['private'],
+                    ];
+                }
+            } while (count($batch) === 100 && $page++ < 20);
         }
 
-        if ($user->github_token_expires_at?->subMinute()->isPast()) {
-            $this->refreshUserToken($user);
-        }
-
-        return $this->http()->withToken($user->github_token);
+        return $repositories;
     }
 
-    private function refreshUserToken(User $user): void
+    private function asAccount(GitHubAccount $account): PendingRequest
+    {
+        if ($account->token === null) {
+            throw new RuntimeException("Connect {$account->login} again.");
+        }
+
+        if ($account->token_expires_at?->subMinute()->isPast()) {
+            $this->refreshToken($account);
+        }
+
+        return $this->http()->withToken($account->token);
+    }
+
+    private function refreshToken(GitHubAccount $account): void
     {
         $app = $this->credentials->current();
 
@@ -144,18 +173,18 @@ class GitHubClient
             'client_id' => $app?->client_id,
             'client_secret' => $app?->client_secret,
             'grant_type' => 'refresh_token',
-            'refresh_token' => $user->github_refresh_token,
+            'refresh_token' => $account->refresh_token,
         ]);
 
         if (! $response->json('access_token')) {
-            throw new RuntimeException('Your GitHub session expired. Connect GitHub again.');
+            throw new RuntimeException("The GitHub session for {$account->login} expired. Connect it again.");
         }
 
-        $user->forceFill([
-            'github_token' => $response->json('access_token'),
-            'github_refresh_token' => $response->json('refresh_token'),
-            'github_token_expires_at' => now()->addSeconds($response->json('expires_in', 28800)),
-        ])->save();
+        $account->update([
+            'token' => $response->json('access_token'),
+            'refresh_token' => $response->json('refresh_token'),
+            'token_expires_at' => now()->addSeconds($response->json('expires_in', 28800)),
+        ]);
     }
 
     private function asInstallation(int $installationId): PendingRequest
@@ -163,7 +192,7 @@ class GitHubClient
         $token = Cache::remember("github.installation.{$installationId}", now()->addMinutes(50), function () use ($installationId) {
             return $this->http()
                 ->withToken($this->appJwt())
-                ->post("/app/installations/{$installationId}/access_tokens")
+                ->send('POST', "/app/installations/{$installationId}/access_tokens")
                 ->throw()
                 ->json('token');
         });

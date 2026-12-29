@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Models\GitHubAccount;
 use App\Models\User;
 use App\Services\GitHub\GitHubAppCredentials;
 use Illuminate\Auth\Events\Registered;
@@ -24,7 +25,7 @@ class GitHubController extends Controller
     {
         abort_unless($this->credentials->configureSocialite(), 404);
 
-        return Socialite::driver('github')->redirect();
+        return Socialite::driver('github')->with(['prompt' => 'select_account'])->redirect();
     }
 
     public function callback(Request $request): RedirectResponse
@@ -39,7 +40,7 @@ class GitHubController extends Controller
             return redirect()->route($request->user() ? 'connections.index' : 'login')->with('status', 'GitHub sign-in did not complete. Try again.');
         }
 
-        $owner = User::query()->where('github_id', $github->getId())->first();
+        $owner = GitHubAccount::query()->where('github_id', $github->getId())->first()?->user;
 
         if ($current = $request->user()) {
             abort_unless($current->hasVerifiedEmail(), 403, 'Verify your email address before connecting GitHub.');
@@ -74,29 +75,25 @@ class GitHubController extends Controller
         return redirect()->intended(route('dashboard'));
     }
 
-    public function disconnect(Request $request): RedirectResponse
+    public function disconnect(Request $request, int $account): RedirectResponse
     {
-        abort_if($request->user()->password === null, 409, 'Set a password before disconnecting GitHub.');
+        $user = $request->user();
+        $linked = $user->githubAccounts()->findOrFail($account);
 
-        $request->user()->forceFill([
-            'github_id' => null,
-            'github_login' => null,
-            'github_token' => null,
-            'github_refresh_token' => null,
-            'github_token_expires_at' => null,
-        ])->save();
+        abort_if($user->password === null && $user->githubAccounts()->count() === 1, 409, 'Set a password before disconnecting your only GitHub account.');
 
-        return back()->with('status', 'GitHub disconnected.');
+        $linked->delete();
+
+        return back()->with('status', "Disconnected {$linked->login}.");
     }
 
     private function link(User $user, SocialiteUser $github): void
     {
-        $user->forceFill([
-            'github_id' => $github->getId(),
-            'github_login' => $github->getNickname(),
-            'github_token' => $github->token,
-            'github_refresh_token' => $github->refreshToken,
-            'github_token_expires_at' => $github->expiresIn ? now()->addSeconds($github->expiresIn) : null,
-        ])->save();
+        $user->githubAccounts()->updateOrCreate(['github_id' => $github->getId()], [
+            'login' => $github->getNickname(),
+            'token' => $github->token,
+            'refresh_token' => $github->refreshToken,
+            'token_expires_at' => $github->expiresIn ? now()->addSeconds($github->expiresIn) : null,
+        ]);
     }
 }

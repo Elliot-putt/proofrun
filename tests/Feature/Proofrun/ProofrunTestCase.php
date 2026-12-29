@@ -42,7 +42,7 @@ abstract class ProofrunTestCase extends TestCase
     protected function project(?User $user = null): Project
     {
         $user ??= User::factory()->create();
-        $user->forceFill(['github_login' => 'octo'])->save();
+        $user->githubAccounts()->firstOrCreate(['github_id' => 1000 + $user->id], ['login' => 'octo']);
         $user->aiConnections()->firstOrCreate(['provider' => 'anthropic', 'model' => 'claude-test'], ['api_key' => 'sk-test']);
 
         $project = $user->projects()->create([

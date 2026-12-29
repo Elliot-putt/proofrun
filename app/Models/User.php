@@ -13,7 +13,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
 #[Fillable(['name', 'email', 'password'])]
-#[Hidden(['github_token', 'github_refresh_token', 'password', 'remember_token'])]
+#[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable implements MustVerifyEmail
 {
     /** @use HasFactory<UserFactory> */
@@ -28,9 +28,6 @@ class User extends Authenticatable implements MustVerifyEmail
     protected function casts(): array
     {
         return [
-            'github_token' => 'encrypted',
-            'github_refresh_token' => 'encrypted',
-            'github_token_expires_at' => 'datetime',
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
         ];
@@ -39,6 +36,11 @@ class User extends Authenticatable implements MustVerifyEmail
     public function hasVerifiedEmail(): bool
     {
         return ! config('proofrun.verify_email') || $this->email_verified_at !== null;
+    }
+
+    public function githubAccounts(): HasMany
+    {
+        return $this->hasMany(GitHubAccount::class);
     }
 
     public function cloudConnection(): HasOne

@@ -74,7 +74,7 @@ class WebhookAndAccessTest extends ProofrunTestCase
     public function test_pages_render_without_leaking_secrets(): void
     {
         $user = User::factory()->create(['email' => 'owner@example.com']);
-        $user->forceFill(['github_token' => 'gho_private_token'])->save();
+        $user->githubAccounts()->create(['github_id' => 5, 'login' => 'octo-private', 'token' => 'gho_private_token']);
         $project = $this->project($user);
         $run = $project->runs()->create(['status' => RunStatus::Passed, 'trigger' => 'manual']);
         $this->actingAs($user);
@@ -92,7 +92,7 @@ class WebhookAndAccessTest extends ProofrunTestCase
         $this->get('/auth/github/callback')->assertRedirect('/dashboard');
 
         $this->assertAuthenticated();
-        $this->assertSame('octo', User::sole()->github_login);
+        $this->assertSame('octo', User::sole()->githubAccounts()->sole()->login);
     }
 
     public function test_github_sign_in_never_takes_over_an_email_account(): void
@@ -104,6 +104,45 @@ class WebhookAndAccessTest extends ProofrunTestCase
         $this->get('/auth/github/callback')->assertRedirect('/login');
 
         $this->assertGuest();
+    }
+
+    public function test_a_user_can_link_several_github_accounts_and_remove_one(): void
+    {
+        $this->githubApp();
+        $user = User::factory()->create();
+        $first = $user->githubAccounts()->create(['github_id' => 4, 'login' => 'work', 'token' => 'a']);
+        $this->actingAs($user);
+        $this->fakeGitHubUser('second@example.com');
+
+        $this->get('/auth/github/callback')->assertRedirect('/connections');
+
+        $this->assertSame(['work', 'octo'], $user->githubAccounts()->orderBy('id')->pluck('login')->all());
+
+        $this->delete("/auth/github/{$first->id}")->assertRedirect();
+
+        $this->assertSame(['octo'], $user->githubAccounts()->pluck('login')->all());
+    }
+
+    public function test_the_github_app_is_converted_with_an_empty_body(): void
+    {
+        config(['proofrun.admin_email' => 'admin@example.com']);
+        Http::fake(['api.github.com/app-manifests/abc/conversions' => Http::response([
+            'id' => 1, 'slug' => 'proofrun', 'client_id' => 'c', 'client_secret' => 's', 'pem' => 'p', 'webhook_secret' => null,
+        ], 201)]);
+        $this->actingAs(User::factory()->create(['email' => 'admin@example.com']));
+
+        $this->withSession(['github_app_state' => 'xyz'])->get('/setup/github-app/callback?code=abc&state=xyz')->assertRedirect('/connections');
+
+        Http::assertSent(fn ($request) => $request->body() === '');
+    }
+
+    public function test_another_users_github_account_cannot_be_removed(): void
+    {
+        $account = User::factory()->create()->githubAccounts()->create(['github_id' => 5, 'login' => 'theirs']);
+
+        $this->actingAs(User::factory()->create())->delete("/auth/github/{$account->id}")->assertNotFound();
+
+        $this->assertModelExists($account);
     }
 
     private function fakeGitHubUser(string $email): void

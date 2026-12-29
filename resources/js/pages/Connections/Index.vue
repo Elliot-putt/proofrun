@@ -14,7 +14,7 @@ interface Provider {
 }
 
 const props = defineProps<{
-    github: { configured: boolean; login: string | null; installUrl: string | null; canDisconnect: boolean };
+    github: { configured: boolean; accounts: { id: number; login: string }[]; installUrl: string | null; canDisconnect: boolean };
     cloudflare: {
         oauthAvailable: boolean;
         localRunner: boolean;
@@ -82,17 +82,26 @@ const changeAccount = (event: Event) =>
                 <p class="hint">This Proofrun install has no GitHub App yet. It takes one click to create.</p>
                 <Link :href="route('github-app.create')" class="btn-primary mt-4">Set up the GitHub App</Link>
             </template>
-            <template v-else-if="github.login">
-                <p class="hint">
-                    Connected as <strong>{{ github.login }}</strong>. Install the app on the repositories you want tested.
-                </p>
+            <template v-else-if="github.accounts.length">
+                <p class="hint">Repositories from every account here are offered when you create a project.</p>
+                <ul class="mt-4 divide-y divide-gray-100">
+                    <li v-for="account in github.accounts" :key="account.id" class="flex items-center justify-between gap-3 py-2">
+                        <strong class="text-sm">{{ account.login }}</strong>
+                        <Link
+                            v-if="github.canDisconnect"
+                            :href="route('github.disconnect', account.id)"
+                            method="delete"
+                            as="button"
+                            class="btn-danger"
+                            >Disconnect</Link
+                        >
+                    </li>
+                </ul>
                 <div class="mt-4 flex flex-wrap gap-3">
                     <a v-if="github.installUrl" :href="github.installUrl" class="btn-secondary">Choose repositories</a>
-                    <a :href="route('github.redirect')" class="btn-secondary">Reconnect</a>
-                    <Link v-if="github.canDisconnect" :href="route('github.disconnect')" method="delete" as="button" class="btn-danger"
-                        >Disconnect</Link
-                    >
+                    <a :href="route('github.redirect')" class="btn-secondary">Add another account</a>
                 </div>
+                <p class="hint mt-3">To add another account, switch to it on GitHub first, or pick it on GitHub's account screen.</p>
             </template>
             <template v-else>
                 <p class="hint">Connect your GitHub account to pick repositories.</p>

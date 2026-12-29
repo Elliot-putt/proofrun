@@ -67,7 +67,7 @@ class GitHubAppController extends Controller
 
         $app = Http::accept('application/vnd.github+json')
             ->withHeaders(['User-Agent' => 'Proofrun'])
-            ->post(config('proofrun.github.api_url')."/app-manifests/{$code}/conversions")
+            ->send('POST', config('proofrun.github.api_url')."/app-manifests/{$code}/conversions")
             ->throw()
             ->json();
 

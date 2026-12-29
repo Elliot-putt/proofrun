@@ -20,9 +20,9 @@ class ConnectionController extends Controller
         return Inertia::render('Connections/Index', [
             'github' => [
                 'configured' => $credentials->configured(),
-                'login' => $user->github_login,
+                'accounts' => $user->githubAccounts()->orderBy('id')->get(['id', 'login']),
                 'installUrl' => $github->installationUrl(),
-                'canDisconnect' => $user->password !== null,
+                'canDisconnect' => $user->password !== null || $user->githubAccounts()->count() > 1,
             ],
             'cloudflare' => [
                 'oauthAvailable' => (bool) config('services.cloudflare.client_id'),
