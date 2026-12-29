@@ -793,12 +793,12 @@
             "source": {
                 "type": "git",
                 "url": "https://github.com/Elliot-putt/socialite-cloudflare.git",
-                "reference": "10bf14e3229104509f00c69a4e36c27b52c3f945"
+                "reference": "672d29dd1dcc12eacb2a0e7bd6cf7b38497eb032"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/Elliot-putt/socialite-cloudflare/zipball/10bf14e3229104509f00c69a4e36c27b52c3f945",
-                "reference": "10bf14e3229104509f00c69a4e36c27b52c3f945",
+                "url": "https://api.github.com/repos/Elliot-putt/socialite-cloudflare/zipball/672d29dd1dcc12eacb2a0e7bd6cf7b38497eb032",
+                "reference": "672d29dd1dcc12eacb2a0e7bd6cf7b38497eb032",
                 "shasum": ""
             },
             "require": {
@@ -863,7 +863,7 @@
                 "source": "https://github.com/Elliot-putt/socialite-cloudflare/tree/main",
                 "issues": "https://github.com/Elliot-putt/socialite-cloudflare/issues"
             },
-            "time": "2026-12-29T21:27:55+00:00"
+            "time": "2026-12-29T22:39:26+00:00"
         },
         {
             "name": "firebase/php-jwt",
