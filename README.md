@@ -51,13 +51,10 @@ PROOFRUN_RUNNER_URL=http://127.0.0.1:8080
 PROOFRUN_RUNNER_SECRET=any-long-random-string
 ```
 
-Then start the runner, the web server and the queue worker, each in its own terminal:
+Then one command builds the runner image and starts it, the web server on port 8123 and the queue worker:
 
 ```bash
-docker build -t proofrun-runner runner/container
-docker run --rm -p 127.0.0.1:8080:8080 -e RUNNER_SECRET=any-long-random-string proofrun-runner
-php artisan serve --port=8123
-php artisan queue:work --timeout=900
+bin/local
 ```
 
 The queue worker is required: it starts runs, collects results and deploys runners.

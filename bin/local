@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+cd "$(dirname "${BASH_SOURCE[0]}")/.."
+
+secret="$(grep '^PROOFRUN_RUNNER_SECRET=' .env | cut -d= -f2-)"
+
+if [ -z "$secret" ]; then
+    echo "Set PROOFRUN_RUNNER_SECRET in .env first." >&2
+    exit 1
+fi
+
+docker build -t proofrun-runner runner/container
+docker rm -f proofrun-runner >/dev/null 2>&1 || true
+RUNNER_SECRET="$secret" docker run -d --init --name proofrun-runner -p 127.0.0.1:8080:8080 -e RUNNER_SECRET proofrun-runner >/dev/null
+
+trap 'kill 0; docker rm -f proofrun-runner >/dev/null 2>&1' EXIT
+
+php artisan migrate --force
+php artisan serve --port=8123 &
+php artisan queue:work --timeout=900 &
+wait
