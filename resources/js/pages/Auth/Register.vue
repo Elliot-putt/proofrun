@@ -1,18 +1,14 @@
 <script setup lang="ts">
+import GitHubButton from '@/Components/GitHubButton.vue';
 import GuestLayout from '@/Layouts/GuestLayout.vue';
 import InputError from '@/Components/InputError.vue';
 import InputLabel from '@/Components/InputLabel.vue';
 import PrimaryButton from '@/Components/PrimaryButton.vue';
 import TextInput from '@/Components/TextInput.vue';
-import { Head, Link, useForm, usePage } from '@inertiajs/vue3';
-import { computed } from 'vue';
+import { Head, Link, useForm } from '@inertiajs/vue3';
 import { route } from 'ziggy-js';
 
-const page = usePage();
-const appName = computed(() => page.props.appName ?? 'Laravel Blueprint');
-
 const form = useForm({
-    _token: page.props.csrf_token,
     name: '',
     email: '',
     password: '',
@@ -31,11 +27,17 @@ const submit = () => {
         <Head title="Register" />
 
         <div class="mb-8 text-center">
-            <span class="text-xl font-bold text-black">
-                {{ appName }}
-            </span>
             <h2 class="mt-2 text-2xl font-semibold text-gray-900">Create Account</h2>
             <p class="text-sm text-gray-600">Sign up to get started</p>
+        </div>
+
+        <div v-if="$page.props.githubLogin" class="mb-6">
+            <GitHubButton label="Sign up with GitHub" />
+            <p class="mt-4 text-center text-xs text-gray-500">or use your email</p>
+        </div>
+
+        <div v-if="$page.props.flash?.status" class="mb-4 rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
+            {{ $page.props.flash.status }}
         </div>
 
         <form @submit.prevent="submit">

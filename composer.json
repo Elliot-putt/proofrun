@@ -1,15 +1,18 @@
 {
     "$schema": "https://getcomposer.org/schema.json",
-    "name": "laravel/vue-starter-kit",
+    "name": "elliot-putt/proofrun",
     "type": "project",
-    "description": "The skeleton application for the Laravel framework.",
+    "description": "AI end-to-end testing after every deploy.",
     "keywords": [
         "laravel",
-        "framework"
+        "testing",
+        "e2e",
+        "ai"
     ],
     "license": "MIT",
     "require": {
         "php": "^8.4",
+        "elliot-putt/socialite-cloudflare": "dev-main",
         "inertiajs/inertia-laravel": "^3.8",
         "laravel/framework": "^13.49",
         "laravel/sanctum": "^4.5",
@@ -90,5 +93,12 @@
         }
     },
     "minimum-stability": "stable",
-    "prefer-stable": true
+    "prefer-stable": true,
+    "repositories": [
+        {
+            "name": "socialite-cloudflare",
+            "type": "vcs",
+            "url": "https://github.com/Elliot-putt/socialite-cloudflare"
+        }
+    ]
 }

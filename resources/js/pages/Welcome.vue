@@ -8,7 +8,7 @@
                     {{ appName }}
                 </h1>
                 <p class="mx-auto mt-3 max-w-md text-base text-gray-500 sm:text-lg md:mt-5 md:max-w-3xl md:text-xl">
-                    A clean, modern Laravel application with Vue.js and Inertia.js
+                    End-to-end tests that run themselves after you deploy. An AI reads the change, opens a real browser and proves it works.
                 </p>
                 <div class="mx-auto mt-5 max-w-md sm:flex sm:justify-center md:mt-8">
                     <div class="rounded-md shadow-sm">
@@ -33,29 +33,33 @@
             <div class="py-16">
                 <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                     <div class="text-center">
-                        <h2 class="text-3xl font-bold text-gray-900">Features</h2>
-                        <p class="mt-4 text-lg text-gray-600">Everything you need to get started with Laravel</p>
+                        <h2 class="text-3xl font-bold text-gray-900">How it works</h2>
+                        <p class="mt-4 text-lg text-gray-600">From merged pull request to screenshots, without writing a test.</p>
                     </div>
 
                     <div class="mt-12 grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
                         <div class="overflow-hidden rounded-lg bg-white shadow-xs">
                             <div class="p-6">
-                                <h3 class="text-lg font-medium text-gray-900">Authentication</h3>
-                                <p class="mt-2 text-gray-600">Complete user authentication system with login, registration, and password reset.</p>
+                                <h3 class="text-lg font-medium text-gray-900">Merge and deploy</h3>
+                                <p class="mt-2 text-gray-600">Connect a repository and have your pipeline tell Proofrun when the change is live.</p>
                             </div>
                         </div>
 
                         <div class="overflow-hidden rounded-lg bg-white shadow-xs">
                             <div class="p-6">
-                                <h3 class="text-lg font-medium text-gray-900">Modern UI</h3>
-                                <p class="mt-2 text-gray-600">Clean, responsive design built with Vue.js and Tailwind CSS.</p>
+                                <h3 class="text-lg font-medium text-gray-900">A real browser</h3>
+                                <p class="mt-2 text-gray-600">
+                                    OpenCode drives Chromium in a container in your own Cloudflare account, signing in as the roles you name.
+                                </p>
                             </div>
                         </div>
 
                         <div class="overflow-hidden rounded-lg bg-white shadow-xs">
                             <div class="p-6">
-                                <h3 class="text-lg font-medium text-gray-900">Profile Management</h3>
-                                <p class="mt-2 text-gray-600">User profile management with secure password updates and account settings.</p>
+                                <h3 class="text-lg font-medium text-gray-900">A clear verdict</h3>
+                                <p class="mt-2 text-gray-600">
+                                    Pass, fail or could not test, with steps and screenshots, posted on the pull request.
+                                </p>
                             </div>
                         </div>
                     </div>
@@ -70,5 +74,5 @@ import { Head, Link, usePage } from '@inertiajs/vue3';
 import { computed } from 'vue';
 
 const page = usePage();
-const appName = computed(() => page.props.appName ?? 'Laravel Blueprint');
+const appName = computed(() => page.props.appName ?? 'Proofrun');
 </script>

@@ -1,0 +1,164 @@
+<?php
+
+namespace App\Services\GitHub;
+
+use App\Models\User;
+use Illuminate\Http\Client\PendingRequest;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Http;
+use RuntimeException;
+
+class GitHubClient
+{
+    public function __construct(private readonly GitHubAppCredentials $credentials)
+    {
+    }
+
+    /** @return list<array{full_name: string, default_branch: string, installation_id: int, private: bool}> */
+    public function repositoriesFor(User $user): array
+    {
+        $request = $this->asUser($user);
+        $repositories = [];
+
+        foreach ($request->get('/user/installations', ['per_page' => 100])->throw()->json('installations', []) as $installation) {
+            $page = 1;
+
+            do {
+                $batch = $request->get("/user/installations/{$installation['id']}/repositories", ['per_page' => 100, 'page' => $page])
+                    ->throw()
+                    ->json('repositories', []);
+
+                foreach ($batch as $repository) {
+                    $repositories[] = [
+                        'full_name' => $repository['full_name'],
+                        'default_branch' => $repository['default_branch'],
+                        'installation_id' => $installation['id'],
+                        'private' => $repository['private'],
+                    ];
+                }
+            } while (count($batch) === 100 && $page++ < 20);
+        }
+
+        return $repositories;
+    }
+
+    public function installationUrl(): ?string
+    {
+        $slug = $this->credentials->current()?->slug;
+
+        return $slug ? "https://github.com/apps/{$slug}/installations/new" : null;
+    }
+
+    /** @return array<string, mixed>|null */
+    public function pullRequest(int $installationId, string $repository, int $number): ?array
+    {
+        $response = $this->asInstallation($installationId)->get("/repos/{$repository}/pulls/{$number}");
+
+        return $response->successful() ? $response->json() : null;
+    }
+
+    /** @return list<array<string, mixed>> */
+    public function pullRequestFiles(int $installationId, string $repository, int $number): array
+    {
+        return $this->asInstallation($installationId)
+            ->get("/repos/{$repository}/pulls/{$number}/files", ['per_page' => 100])
+            ->throw()
+            ->json() ?? [];
+    }
+
+    public function pullRequestNumberForCommit(int $installationId, string $repository, string $sha): ?int
+    {
+        $response = $this->asInstallation($installationId)->get("/repos/{$repository}/commits/{$sha}/pulls");
+
+        return $response->successful() ? $response->json('0.number') : null;
+    }
+
+    public function comment(int $installationId, string $repository, int $number, string $body): void
+    {
+        $this->asInstallation($installationId)
+            ->post("/repos/{$repository}/issues/{$number}/comments", ['body' => $body])
+            ->throw();
+    }
+
+    public function setResultLabel(int $installationId, string $repository, int $number, string $label): void
+    {
+        $request = $this->asInstallation($installationId);
+        $existing = $request->get("/repos/{$repository}/issues/{$number}/labels")->throw()->json() ?? [];
+
+        foreach ($existing as $current) {
+            if (str_starts_with($current['name'], 'proofrun:') && $current['name'] !== $label) {
+                $request->delete("/repos/{$repository}/issues/{$number}/labels/".rawurlencode($current['name']));
+            }
+        }
+
+        $request->post("/repos/{$repository}/issues/{$number}/labels", ['labels' => [$label]])->throw();
+    }
+
+    private function asUser(User $user): PendingRequest
+    {
+        if ($user->github_token === null) {
+            throw new RuntimeException('Connect your GitHub account first.');
+        }
+
+        if ($user->github_token_expires_at?->subMinute()->isPast()) {
+            $this->refreshUserToken($user);
+        }
+
+        return $this->http()->withToken($user->github_token);
+    }
+
+    private function refreshUserToken(User $user): void
+    {
+        $app = $this->credentials->current();
+
+        $response = Http::acceptJson()->asForm()->post('https://github.com/login/oauth/access_token', [
+            'client_id' => $app?->client_id,
+            'client_secret' => $app?->client_secret,
+            'grant_type' => 'refresh_token',
+            'refresh_token' => $user->github_refresh_token,
+        ]);
+
+        if (! $response->json('access_token')) {
+            throw new RuntimeException('Your GitHub session expired. Connect GitHub again.');
+        }
+
+        $user->forceFill([
+            'github_token' => $response->json('access_token'),
+            'github_refresh_token' => $response->json('refresh_token'),
+            'github_token_expires_at' => now()->addSeconds($response->json('expires_in', 28800)),
+        ])->save();
+    }
+
+    private function asInstallation(int $installationId): PendingRequest
+    {
+        $token = Cache::remember("github.installation.{$installationId}", now()->addMinutes(50), function () use ($installationId) {
+            return $this->http()
+                ->withToken($this->appJwt())
+                ->post("/app/installations/{$installationId}/access_tokens")
+                ->throw()
+                ->json('token');
+        });
+
+        return $this->http()->withToken($token);
+    }
+
+    private function appJwt(): string
+    {
+        $app = $this->credentials->current() ?? throw new RuntimeException('The GitHub App is not set up yet.');
+        $encode = fn (string $value) => rtrim(strtr(base64_encode($value), '+/', '-_'), '=');
+        $payload = $encode(json_encode(['alg' => 'RS256', 'typ' => 'JWT']))
+            .'.'.$encode(json_encode(['iat' => time() - 60, 'exp' => time() + 540, 'iss' => (string) $app->app_id]));
+
+        openssl_sign($payload, $signature, $app->private_key, OPENSSL_ALGO_SHA256);
+
+        return $payload.'.'.$encode($signature);
+    }
+
+    private function http(): PendingRequest
+    {
+        return Http::baseUrl(config('proofrun.github.api_url'))
+            ->accept('application/vnd.github+json')
+            ->withHeaders(['X-GitHub-Api-Version' => '2022-11-28', 'User-Agent' => 'Proofrun'])
+            ->timeout(20);
+    }
+}

@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import Checkbox from '@/Components/Checkbox.vue';
+import GitHubButton from '@/Components/GitHubButton.vue';
 import GuestLayout from '@/Layouts/GuestLayout.vue';
 import InputError from '@/Components/InputError.vue';
 import InputLabel from '@/Components/InputLabel.vue';
 import PrimaryButton from '@/Components/PrimaryButton.vue';
 import TextInput from '@/Components/TextInput.vue';
-import { Head, Link, useForm, usePage } from '@inertiajs/vue3';
-import { computed } from 'vue';
+import { Head, Link, useForm } from '@inertiajs/vue3';
 import { route } from 'ziggy-js';
 
 defineProps({
@@ -17,9 +17,6 @@ defineProps({
         type: String,
     },
 });
-
-const page = usePage();
-const appName = computed(() => page.props.appName ?? 'Laravel Blueprint');
 
 const form = useForm({
     email: '',
@@ -39,15 +36,21 @@ const submit = () => {
         <Head title="Log in" />
 
         <div class="mb-8 text-center">
-            <span class="text-xl font-bold text-black">
-                {{ appName }}
-            </span>
             <h2 class="mt-2 text-2xl font-semibold text-gray-900">Welcome Back</h2>
             <p class="text-sm text-gray-600">Sign in to your account to continue</p>
         </div>
 
         <div v-if="status" class="mb-4 rounded-md border border-green-200 bg-green-50 p-3 text-sm font-medium text-green-800">
             {{ status }}
+        </div>
+
+        <div v-if="$page.props.githubLogin" class="mb-6">
+            <GitHubButton label="Sign in with GitHub" />
+            <p class="mt-4 text-center text-xs text-gray-500">or use your email</p>
+        </div>
+
+        <div v-if="$page.props.flash?.status" class="mb-4 rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
+            {{ $page.props.flash.status }}
         </div>
 
         <form @submit.prevent="submit">

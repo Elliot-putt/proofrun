@@ -1,0 +1,34 @@
+#!/usr/bin/env node
+import { readFileSync, writeFileSync } from 'node:fs';
+import path from 'node:path';
+
+const prompt = readFileSync(0, 'utf8');
+const config = readFileSync(path.join(process.env.XDG_CONFIG_HOME, 'opencode', 'opencode.json'), 'utf8');
+const emit = (type, extra) => console.log(JSON.stringify({ type, ...extra }));
+const text = (value) => emit('text', { part: { text: value } });
+const block = (value) => `\`\`\`json\n${JSON.stringify(value)}\n\`\`\``;
+
+if (prompt.startsWith('limited')) {
+    console.error('level=ERROR message="stream error" error.error="AI_APICallError: usage limit reached for sk-test-123"');
+    setInterval(() => {}, 1000);
+} else if (prompt.startsWith('hang')) {
+    setInterval(() => {}, 1000);
+} else if (prompt.startsWith('noblock')) {
+    text('I did some things');
+} else if (prompt.startsWith('boom')) {
+    emit('error', { error: { name: 'APIError', data: { message: 'bad key sk-test-123' } } });
+    process.exit(1);
+} else {
+    writeFileSync('01-login.png', 'png-bytes');
+    text(`ignored ${block({ verdict: 'failed', summary: 'first', steps: [] })}`);
+    emit('tool_use', { part: { tool: 'playwright_browser_type', state: { status: 'completed', input: { text: 'hunter2-secret' } } } });
+    text(`env=${Object.keys(process.env).sort().join(',')} config=${config.length} args=${process.argv.slice(2).join(' ')}`);
+    text(block({
+        verdict: 'passed',
+        summary: 'saw hunter2-secret',
+        steps: [
+            { title: 'Log in', status: 'passed', detail: '', screenshot: '01-login.png' },
+            { title: 'Other', status: 'skipped', detail: '', screenshot: 'missing.png' },
+        ],
+    }));
+}

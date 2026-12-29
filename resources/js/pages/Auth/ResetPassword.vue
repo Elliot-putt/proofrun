@@ -8,7 +8,7 @@ import { Head, Link, useForm, usePage } from '@inertiajs/vue3';
 import { computed } from 'vue';
 
 const page = usePage();
-const appName = computed(() => page.props.appName ?? 'Laravel Blueprint');
+const appName = computed(() => page.props.appName ?? 'Proofrun');
 
 const props = defineProps({
     email: {

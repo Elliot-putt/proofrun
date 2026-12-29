@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Services\GitHub\GitHubAppCredentials;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 use Tighten\Ziggy\Ziggy;
@@ -34,6 +35,8 @@ class HandleInertiaRequests extends Middleware
                 'user' => $request->user(),
             ],
             'csrf_token' => csrf_token(),
+            'flash' => ['status' => fn () => $request->session()->get('status')],
+            'githubLogin' => fn (): bool => app(GitHubAppCredentials::class)->configured(),
             'ziggy' => fn (): array => [
                 ...(new Ziggy())->toArray(),
                 'location' => $request->url(),

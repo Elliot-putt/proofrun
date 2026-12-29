@@ -1,121 +1,99 @@
-# Laravel Blueprint
+# Proofrun
 
-A clean Laravel + Vue 3 + Inertia.js starter template with authentication, modern UI, and black/white theme.
+End-to-end tests that run themselves after you deploy.
 
-## 🚀 Quick Start
+A pull request merges, your pipeline says it is live, and an AI reads the change, opens a real browser and proves it works. You get a verdict, the steps it took and screenshots, posted on the pull request.
 
-### Fork & Clone
-1. **Fork this repository** on GitHub (creates YOUR copy)
-2. **Clone YOUR fork**:
-   ```bash
-   git clone https://github.com/YOUR_USERNAME/Laravel-bluprint.git
-   cd Laravel-bluprint
-   ```
-   
-   > **Note**: This clones YOUR fork, so any changes you push will go to your repository, not the original.
+## How it works
 
-### Setup
+1. You connect GitHub and pick a repository and the branch that deploys.
+2. You give Proofrun the login page, named test accounts and any instructions.
+3. When a pull request merges, a run waits for your deploy.
+4. Your pipeline calls the deploy endpoint.
+5. [OpenCode](https://opencode.ai) drives Chromium through [Playwright MCP](https://github.com/microsoft/playwright-mcp) in a container in **your own** Cloudflare account.
 
-Requires PHP 8.4+, Composer and Node 22.12+.
+Passwords are passed to the browser as named secrets, so the model only ever sees their names. The tester has browser tools only: no shell and no file access.
 
-1. **Copy environment file**:
-   ```bash
-   cp .env.example .env
-   ```
+## Run it locally
 
-2. **Install dependencies**:
-   ```bash
-   composer install
-   npm install
-   npm run setup:hooks
-   ```
+You need PHP 8.4+, Composer, Node 22.12+ and Docker.
 
-3. **Generate app key**:
-   ```bash
-   php artisan key:generate
-   ```
+```bash
+git clone https://github.com/Elliot-putt/proofrun.git
+cd proofrun
+composer install
+npm ci
+cp .env.example .env
+php artisan key:generate
+touch database/database.sqlite
+php artisan migrate
+npm run build
+```
 
-4. **Setup database**:
-   - Configure your database in `.env`
-   - Run migrations:
-   ```bash
-   php artisan migrate
-   ```
+Set these in `.env`:
 
-5. **Build assets**:
-   ```bash
-   npm run build
-   ```
+```dotenv
+APP_URL=http://127.0.0.1:8123
+PROOFRUN_RUNNER_DRIVER=local
+PROOFRUN_RUNNER_URL=http://127.0.0.1:8080
+PROOFRUN_RUNNER_SECRET=any-long-random-string
+```
 
-6. **Start development**:
-   ```bash
-   php artisan serve
-   ```
+Then start the runner, the web server and the queue worker, each in its own terminal:
 
-Visit `http://localhost:8000` - you're ready to go! 🎉
+```bash
+docker build -t proofrun-runner runner/container
+docker run --rm -p 127.0.0.1:8080:8080 -e RUNNER_SECRET=any-long-random-string proofrun-runner
+php artisan serve --port=8123
+php artisan queue:work --timeout=900
+```
 
-## Customising This Blueprint (Rename & Rebrand)
+The queue worker is required: it starts runs, collects results and deploys runners.
 
-After cloning, use the prompt below with Claude Code (or any AI assistant) to rename the app and update all branding in one pass. Replace `<YOUR APP NAME>` with your chosen name before running.
+If the site you are testing runs on your own machine, give the project a `http://host.docker.internal:<port>` address.
 
-### AI Customisation Prompt
+## Set up in the app
 
-Copy and paste this prompt into Claude Code:
+1. Register, then open **Connections**.
+2. **GitHub App**: one click creates it from a manifest, with the right permissions. This also turns on "Sign in with GitHub". On a public install only the address in `PROOFRUN_ADMIN_EMAIL` can do this.
+3. **GitHub account**: connect, then choose which repositories the app can see.
+4. **AI model**: paste a key for Anthropic, OpenAI, Gemini, AWS Bedrock (a Bedrock API key and region), OpenRouter, Mistral, Groq, xAI or DeepSeek. Cloudflare Workers AI and OpenCode's free models need no key.
+5. **Cloudflare** (not needed with the local runner): log in with Cloudflare or paste an API token, then **Deploy runner**. Containers need the Workers Paid plan.
 
-````
-I have just cloned the Laravel Blueprint starter template. I want to rename it to "<YOUR APP NAME>".
+Claude Pro and Max subscriptions cannot be used by third-party apps, so Claude needs an API key.
 
-Please update the following to replace "Laravel Blueprint" with "<YOUR APP NAME>":
+## Tell Proofrun about deploys
 
-1. `.env` — set `APP_NAME="<YOUR APP NAME>"`
+Each project has its own token.
 
-2. `resources/views/app.blade.php` — update the `config('app.name', 'Laravel Blueprint')` fallback in all meta tags
+```bash
+curl --fail-with-body -X POST https://your-proofrun.example/api/deployments \
+  -H "Authorization: Bearer $PROOFRUN_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"commit": "'"$GIT_SHA"'"}'
+```
 
-3. `resources/js/pages/Welcome.vue`, `resources/js/pages/Auth/Login.vue`, `resources/js/pages/Auth/Register.vue`, `resources/js/pages/Auth/ResetPassword.vue` — the `appName` computed fallback string
+Send `commit`, `pull_request`, or neither for a smoke test. The response lists the runs with a `status_url` your pipeline can poll using the same token.
 
-Also remind me to manually replace these binary assets with my own branding:
-- `public/favicon.ico`
-- `public/favicon.svg`
-- `public/apple-touch-icon.png`
-- `public/images/og-image.png` (1200×630 for social sharing)
-````
+Merge notifications need GitHub to reach Proofrun. On a local address the webhook is left off, and the deploy call finds the pull request itself.
 
-### Manual Asset Checklist
+## Cloudflare login
 
-These binary files must be replaced manually with your own branding:
+To offer "Log in with Cloudflare", create an OAuth client as described in [socialite-cloudflare](https://github.com/Elliot-putt/socialite-cloudflare), with `/connections/cloudflare/callback` as the redirect path, and set `CLOUDFLARE_CLIENT_ID` and `CLOUDFLARE_CLIENT_SECRET`.
 
-| File | Size | Purpose |
-|------|------|---------|
-| `public/favicon.ico` | any | Browser tab icon |
-| `public/favicon.svg` | any | Scalable browser icon (currently a generic "B" placeholder) |
-| `public/apple-touch-icon.png` | 180×180 | iOS home screen icon |
-| `public/images/og-image.png` | 1200×630 | Social media share image |
+## Deploying runners from a server
 
-## ✨ Features
+"Deploy runner" runs `runner/deploy.sh`, which needs Node on the Proofrun server, plus Docker unless `PROOFRUN_RUNNER_IMAGE` points at a published image. See [runner/README.md](runner/README.md).
 
-- ✅ **Email and password** authentication
-- ✅ **Vue 3 + Inertia.js** SPA experience
-- ✅ **Clean black/white theme**
-- ✅ **Responsive design**
-- ✅ **User registration/login**
-- ✅ **Profile management**
-- ✅ **Professional dashboard**
+## Development
 
-## 🛠️ Tech Stack
+```bash
+php artisan test
+vendor/bin/pint
+npm run lint
+npm run type-check
+```
 
-- **Backend**: Laravel 13 (PHP 8.4+)
-- **Frontend**: Vue 3 + Inertia.js
-- **Styling**: Tailwind CSS 4
-- **Build**: Vite 8 (Node 22.12+)
-- **Authentication**: built-in email and password
+## Licence
 
-## 📝 Next Steps
-
-1. Update branding (change "Laravel Blueprint" to your project name)
-2. Customize dashboard content
-3. Add your specific features
-4. Deploy and enjoy!
-
----
-
-**Perfect starting point for any Laravel + Vue project!** 🚀
+MIT

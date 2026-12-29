@@ -1,0 +1,114 @@
+<?php
+
+namespace Tests\Feature\Proofrun;
+
+use App\Enums\RunStatus;
+use App\Models\TestRun;
+use App\Models\User;
+use Laravel\Socialite\Facades\Socialite;
+use Laravel\Socialite\Two\GithubProvider;
+use Laravel\Socialite\Two\User as SocialiteUser;
+use Mockery;
+
+class WebhookAndAccessTest extends ProofrunTestCase
+{
+    public function test_merged_pull_request_waits_for_deploy(): void
+    {
+        $this->githubApp();
+        $this->project();
+
+        $this->webhook($this->merged('main'), 'hook-secret')->assertNoContent();
+
+        $this->assertSame(RunStatus::AwaitingDeploy, TestRun::sole()->status);
+    }
+
+    public function test_merges_into_other_branches_and_bad_signatures_are_ignored(): void
+    {
+        $this->githubApp();
+        $this->project();
+
+        $this->webhook($this->merged('develop'), 'hook-secret')->assertNoContent();
+        $this->webhook($this->merged('main'), 'wrong')->assertUnauthorized();
+
+        $this->assertSame(0, TestRun::count());
+    }
+
+    public function test_another_user_cannot_see_or_change_a_project(): void
+    {
+        $project = $this->project();
+        $run = $project->runs()->create(['status' => RunStatus::Passed, 'trigger' => 'manual']);
+        $this->actingAs(User::factory()->create());
+
+        $this->get("/projects/{$project->public_id}")->assertForbidden();
+        $this->delete("/projects/{$project->public_id}")->assertForbidden();
+        $this->get("/runs/{$run->public_id}")->assertForbidden();
+        $this->post("/projects/{$project->public_id}/credentials", ['name' => 'x', 'username' => 'x', 'password' => 'x'])->assertForbidden();
+    }
+
+    public function test_pages_render_without_leaking_secrets(): void
+    {
+        $user = User::factory()->create(['email' => 'owner@example.com']);
+        $user->forceFill(['github_token' => 'gho_private_token'])->save();
+        $project = $this->project($user);
+        $run = $project->runs()->create(['status' => RunStatus::Passed, 'trigger' => 'manual']);
+        $this->actingAs($user);
+
+        foreach (['/dashboard', '/connections', '/projects', '/projects/create', "/projects/{$project->public_id}", "/runs/{$run->public_id}"] as $url) {
+            $this->get($url)->assertOk()->assertDontSee('hunter2-secret')->assertDontSee('gho_private_token')->assertDontSee('sk-test');
+        }
+    }
+
+    public function test_github_sign_in_creates_an_account(): void
+    {
+        $this->githubApp();
+        $this->fakeGitHubUser('new@example.com');
+
+        $this->get('/auth/github/callback')->assertRedirect('/dashboard');
+
+        $this->assertAuthenticated();
+        $this->assertSame('octo', User::sole()->github_login);
+    }
+
+    public function test_github_sign_in_never_takes_over_an_email_account(): void
+    {
+        $this->githubApp();
+        User::factory()->create(['email' => 'taken@example.com']);
+        $this->fakeGitHubUser('taken@example.com');
+
+        $this->get('/auth/github/callback')->assertRedirect('/login');
+
+        $this->assertGuest();
+    }
+
+    private function fakeGitHubUser(string $email): void
+    {
+        $user = (new SocialiteUser())->map(['id' => 5, 'nickname' => 'octo', 'name' => 'Octo', 'email' => $email]);
+        $user->token = 'gho_x';
+        $provider = Mockery::mock(GithubProvider::class);
+        $provider->shouldReceive('user')->andReturn($user);
+        Socialite::shouldReceive('driver')->with('github')->andReturn($provider);
+    }
+
+    /** @return array<string, mixed> */
+    private function merged(string $branch): array
+    {
+        return [
+            'action' => 'closed',
+            'pull_request' => ['merged' => true, 'number' => 7, 'title' => 'Totals', 'base' => ['ref' => $branch], 'merge_commit_sha' => str_repeat('a', 40)],
+            'repository' => ['full_name' => 'acme/shop'],
+            'installation' => ['id' => 99],
+        ];
+    }
+
+    /** @param array<string, mixed> $payload */
+    private function webhook(array $payload, string $secret): \Illuminate\Testing\TestResponse
+    {
+        $body = json_encode($payload);
+
+        return $this->call('POST', '/api/webhooks/github', server: [
+            'CONTENT_TYPE' => 'application/json',
+            'HTTP_X_GITHUB_EVENT' => 'pull_request',
+            'HTTP_X_HUB_SIGNATURE_256' => 'sha256='.hash_hmac('sha256', $body, $secret),
+        ], content: $body);
+    }
+}

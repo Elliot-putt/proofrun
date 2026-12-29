@@ -30,7 +30,7 @@ const submit = () => {
         <Head title="Forgot Password" />
 
         <div class="mb-6 text-center">
-            <span class="text-xl font-bold text-black"> Laravel Blueprint </span>
+            <span class="text-xl font-bold text-black"> Proofrun </span>
             <h2 class="mt-2 text-xl font-semibold text-gray-900">Password Recovery</h2>
         </div>
 
