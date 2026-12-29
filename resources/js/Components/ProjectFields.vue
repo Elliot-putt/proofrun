@@ -28,7 +28,7 @@ const form = defineModel<{
     </label>
     <label class="field-label md:col-span-2">
         Where to test (your login page)
-        <input v-model="form.app_url" type="url" class="field" placeholder="https://staging.example.com/login" />
+        <input v-model="form.app_url" inputmode="url" autocapitalize="off" spellcheck="false" class="field" placeholder="staging.example.com/login" />
         <InputError :message="form.errors.app_url" />
     </label>
     <label class="field-label md:col-span-2">

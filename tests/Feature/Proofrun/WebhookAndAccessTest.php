@@ -160,6 +160,23 @@ class WebhookAndAccessTest extends ProofrunTestCase
         Http::assertSentCount(6);
     }
 
+    public function test_a_bare_domain_is_accepted_as_the_address_to_test(): void
+    {
+        $user = User::factory()->create();
+        $project = $this->project($user);
+
+        $this->actingAs($user)->put("/projects/{$project->public_id}", [
+            'name' => 'Shop',
+            'deploy_branch' => 'main',
+            'app_url' => 'notjustcars.uk',
+            'allowed_hosts' => 'https://cdn.example.com/fonts auth.example.com',
+        ])->assertSessionHasNoErrors();
+
+        $project->refresh();
+        $this->assertSame('https://notjustcars.uk', $project->app_url);
+        $this->assertSame(['www.notjustcars.uk', 'cdn.example.com', 'auth.example.com'], $project->allowedHostList());
+    }
+
     public function test_another_users_github_account_cannot_be_removed(): void
     {
         $account = User::factory()->create()->githubAccounts()->create(['github_id' => 5, 'login' => 'theirs']);

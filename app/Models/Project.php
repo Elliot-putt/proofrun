@@ -56,7 +56,11 @@ class Project extends Model
     /** @return list<string> */
     public function allowedHostList(): array
     {
-        return preg_split('/[\s,]+/', strtolower((string) $this->allowed_hosts), -1, PREG_SPLIT_NO_EMPTY) ?: [];
+        $listed = preg_split('/[\s,]+/', strtolower((string) $this->allowed_hosts), -1, PREG_SPLIT_NO_EMPTY) ?: [];
+        $host = strtolower((string) parse_url($this->app_url, PHP_URL_HOST));
+        $twin = str_starts_with($host, 'www.') ? substr($host, 4) : "www.{$host}";
+
+        return array_values(array_unique(str_contains($host, '.') ? [$twin, ...$listed] : $listed));
     }
 
     public static function hashToken(string $token): string
