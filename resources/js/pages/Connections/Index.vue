@@ -149,6 +149,11 @@ const changeAccount = (event: Event) =>
 
             <div v-else class="mt-4 space-y-5">
                 <a v-if="cloudflare.oauthAvailable" :href="route('cloudflare.redirect')" class="btn-primary">Log in with Cloudflare</a>
+                <p v-else class="rounded-md border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-700">
+                    "Log in with Cloudflare" appears once this install has a Cloudflare OAuth client. Create one under Manage Account, OAuth clients,
+                    then set <code>CLOUDFLARE_CLIENT_ID</code> and <code>CLOUDFLARE_CLIENT_SECRET</code> in <code>.env</code>. Until then, use an API
+                    token.
+                </p>
                 <form class="grid gap-4 md:grid-cols-2" @submit.prevent="saveToken">
                     <label class="field-label">
                         {{ cloudflare.oauthAvailable ? 'Or paste an API token' : 'API token' }}
