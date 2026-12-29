@@ -21,6 +21,7 @@ abstract class ProofrunTestCase extends TestCase
         parent::setUp();
 
         Http::preventStrayRequests();
+        config(['inertia.ssr.enabled' => false]);
         config(['proofrun.runner.driver' => 'local', 'proofrun.runner.secret' => 'runner-secret', 'proofrun.runner.url' => 'http://runner.test']);
     }
 
