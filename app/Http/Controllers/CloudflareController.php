@@ -6,8 +6,11 @@ use App\Jobs\DeployRunner;
 use App\Models\User;
 use App\Services\Cloudflare\CloudflareApi;
 use ElliotPutt\SocialiteCloudflare\Scope;
+use GuzzleHttp\Exception\RequestException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Laravel\Socialite\Facades\Socialite;
 use Symfony\Component\HttpFoundation\RedirectResponse as SymfonyRedirect;
@@ -30,11 +33,22 @@ class CloudflareController extends Controller
 
     public function callback(Request $request): RedirectResponse
     {
+        if ($request->filled('error')) {
+            $reason = Str::limit((string) ($request->query('error_description') ?: $request->query('error')), 300);
+            Log::warning('Cloudflare sign-in was refused.', ['error' => $request->query('error'), 'reason' => $reason]);
+
+            return redirect()->route('connections.index')->with('status', "Cloudflare refused the sign-in: {$reason}");
+        }
+
         try {
             $cloudflare = Socialite::driver('cloudflare')->user();
             $accounts = $this->api->accounts($cloudflare->token);
         } catch (Throwable $exception) {
             report($exception);
+
+            if ($exception instanceof RequestException) {
+                Log::warning('Cloudflare sign-in was refused.', ['body' => (string) $exception->getResponse()?->getBody()]);
+            }
 
             return redirect()->route('connections.index')->with('status', 'Cloudflare sign-in did not complete. Try again.');
         }
