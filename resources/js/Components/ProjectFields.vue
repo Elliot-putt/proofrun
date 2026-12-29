@@ -9,6 +9,7 @@ const form = defineModel<{
     deploy_branch: string;
     app_url: string;
     instructions: string | null;
+    allowed_hosts: string | null;
     ai_connection_id: number | null;
     errors: Partial<Record<string, string>>;
 }>('form', { required: true });
@@ -29,6 +30,12 @@ const form = defineModel<{
         Where to test (your login page)
         <input v-model="form.app_url" type="url" class="field" placeholder="https://staging.example.com/login" />
         <InputError :message="form.errors.app_url" />
+    </label>
+    <label class="field-label md:col-span-2">
+        Other hosts the browser may reach (optional)
+        <input v-model="form.allowed_hosts" class="field" placeholder="cdn.example.com auth.example.com" />
+        <span class="hint block font-normal">Everything except your login page's host is blocked. Add your asset or sign-in hosts here.</span>
+        <InputError :message="form.errors.allowed_hosts" />
     </label>
     <label class="field-label md:col-span-2">
         Instructions for the tester

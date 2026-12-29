@@ -15,8 +15,12 @@ class RunCreator
     {
     }
 
-    public function awaitDeploy(Project $project, int $number, string $title, ?string $sha): TestRun
+    public function awaitDeploy(Project $project, int $number, string $title, ?string $sha): ?TestRun
     {
+        if (! $this->github->canWrite($project)) {
+            return null;
+        }
+
         return $project->runs()->firstOrCreate(
             ['pull_request_number' => $number, 'status' => RunStatus::AwaitingDeploy],
             ['pull_request_title' => mb_substr($title, 0, 250), 'commit_sha' => $sha, 'trigger' => 'merge'],
@@ -48,6 +52,10 @@ class RunCreator
 
     public function start(Project $project, ?int $number, ?string $sha, string $trigger): TestRun
     {
+        if ($number !== null) {
+            $this->github->ensureCanWrite($project);
+        }
+
         $pullRequest = $number
             ? $this->github->pullRequest($project->installation_id, $project->repository, $number)
             : null;

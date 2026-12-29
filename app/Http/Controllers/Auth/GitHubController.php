@@ -42,6 +42,8 @@ class GitHubController extends Controller
         $owner = User::query()->where('github_id', $github->getId())->first();
 
         if ($current = $request->user()) {
+            abort_unless($current->hasVerifiedEmail(), 403, 'Verify your email address before connecting GitHub.');
+
             if ($owner && $owner->isNot($current)) {
                 return redirect()->route('connections.index')->with('status', 'That GitHub account is already connected to another user.');
             }

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\GitHubApp;
+use App\Models\User;
 use App\Services\GitHub\GitHubAppCredentials;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -58,7 +59,8 @@ class GitHubAppController extends Controller
     public function callback(Request $request): RedirectResponse
     {
         $this->authorizeSetup($request);
-        abort_unless(hash_equals((string) $request->session()->pull('github_app_state'), (string) $request->query('state')), 403);
+        $state = (string) $request->session()->pull('github_app_state');
+        abort_unless($state !== '' && hash_equals($state, (string) $request->query('state')), 403);
 
         $code = (string) $request->query('code');
         abort_unless(preg_match('/^[A-Za-z0-9_-]+$/', $code) === 1, 422);
@@ -85,8 +87,13 @@ class GitHubAppController extends Controller
     {
         abort_if($this->credentials->configured(), 403, 'The GitHub App is already set up.');
 
+        $user = $request->user();
         $admin = config('proofrun.admin_email');
 
-        abort_unless(app()->isLocal() || ($admin && $request->user()->email === $admin), 403, 'Only the administrator can set up the GitHub App.');
+        $allowed = $admin
+            ? strcasecmp($user->email, $admin) === 0 && $user->hasVerifiedEmail()
+            : app()->isLocal() && $user->id === User::query()->min('id');
+
+        abort_unless($allowed, 403, 'Only the administrator can set up the GitHub App.');
     }
 }

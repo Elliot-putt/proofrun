@@ -53,6 +53,12 @@ class Project extends Model
         return $this->hasMany(TestRun::class);
     }
 
+    /** @return list<string> */
+    public function allowedHostList(): array
+    {
+        return preg_split('/[\s,]+/', strtolower((string) $this->allowed_hosts), -1, PREG_SPLIT_NO_EMPTY) ?: [];
+    }
+
     public static function hashToken(string $token): string
     {
         return hash('sha256', $token);

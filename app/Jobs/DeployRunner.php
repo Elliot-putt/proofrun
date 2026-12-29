@@ -4,6 +4,7 @@ namespace App\Jobs;
 
 use App\Models\CloudConnection;
 use App\Services\Cloudflare\CloudflareTokens;
+use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Support\Facades\Process;
@@ -11,7 +12,7 @@ use Illuminate\Support\Str;
 use RuntimeException;
 use Throwable;
 
-class DeployRunner implements ShouldQueue
+class DeployRunner implements ShouldBeUnique, ShouldQueue
 {
     use Queueable;
 
@@ -19,8 +20,15 @@ class DeployRunner implements ShouldQueue
 
     public int $timeout = 900;
 
+    public int $uniqueFor = 1000;
+
     public function __construct(public readonly CloudConnection $connection)
     {
+    }
+
+    public function uniqueId(): string
+    {
+        return (string) $this->connection->user_id;
     }
 
     public function handle(CloudflareTokens $tokens): void

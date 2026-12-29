@@ -20,6 +20,7 @@ const form = useForm({
     deploy_branch: 'main',
     app_url: '',
     instructions: '' as string | null,
+    allowed_hosts: '' as string | null,
     ai_connection_id: null as number | null,
 });
 

@@ -3,6 +3,7 @@ import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import readline from 'node:readline';
 import { buildConfig } from './opencode.js';
+import { startProxy } from './proxy.js';
 import { createRedactor } from './redact.js';
 import { quoteDotenv } from './request.js';
 import { extractResult } from './result.js';
@@ -58,12 +59,21 @@ export class Run {
             await mkdir(dir, { recursive: true, mode: 0o700 });
         }
 
+        const blocked = new Set();
+
+        this.proxy = await startProxy(this.request.allowedHosts, (host) => {
+            if (!blocked.has(host)) {
+                blocked.add(host);
+                this.addLog('error', `Blocked a browser request to ${host}, which is not an allowed host.`);
+            }
+        });
+
         const lines = Object.entries(this.request.secrets).map(([name, value]) => `${name}=${quoteDotenv(value)}`);
 
         await writeFile(secretsFile, `${lines.join('\n')}\n`, { mode: 0o600 });
         await writeFile(
             path.join(configDir, 'opencode.json'),
-            JSON.stringify(buildConfig(this.request, { workDir: this.workDir, secretsFile }), null, 2),
+            JSON.stringify(buildConfig(this.request, { workDir: this.workDir, secretsFile, proxyPort: this.proxy.port }), null, 2),
             { mode: 0o600 },
         );
 
@@ -92,6 +102,14 @@ export class Run {
     }
 
     async execute() {
+        try {
+            await this.drive();
+        } finally {
+            this.proxy?.close();
+        }
+    }
+
+    async drive() {
         const env = await this.prepare();
 
         if (this.stopReason) {

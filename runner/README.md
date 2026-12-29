@@ -87,3 +87,7 @@ cd worker && npm ci && echo 'RUNNER_SECRET=change-me' > .dev.vars && npm run dev
 ```
 
 The image publish workflow needs the `DOCKERHUB_USERNAME` and `DOCKERHUB_TOKEN` repository secrets.
+
+## Network allowlist
+
+Chromium is sent through a small proxy inside the container. Only the host of `startUrl` and the hosts in the job's optional `allowedHosts` array are reachable; anything else gets a 403 and a line in the run log. The job may also carry `systemPrompt`, which replaces the built-in agent prompt.

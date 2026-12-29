@@ -21,9 +21,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('connections', ConnectionController::class)->name('connections.index');
     Route::get('connections/cloudflare/redirect', [CloudflareController::class, 'redirect'])->name('cloudflare.redirect');
     Route::get('connections/cloudflare/callback', [CloudflareController::class, 'callback'])->name('cloudflare.callback');
-    Route::post('connections/cloudflare', [CloudflareController::class, 'store'])->name('cloudflare.store');
+    Route::post('connections/cloudflare', [CloudflareController::class, 'store'])->middleware('throttle:6,1')->name('cloudflare.store');
     Route::put('connections/cloudflare/account', [CloudflareController::class, 'account'])->name('cloudflare.account');
-    Route::post('connections/cloudflare/deploy', [CloudflareController::class, 'deploy'])->name('cloudflare.deploy');
+    Route::post('connections/cloudflare/deploy', [CloudflareController::class, 'deploy'])->middleware('throttle:6,1')->name('cloudflare.deploy');
     Route::delete('connections/cloudflare', [CloudflareController::class, 'destroy'])->name('cloudflare.destroy');
     Route::get('connections/ai/models/{provider}', [AiConnectionController::class, 'models'])->name('ai.models');
     Route::post('connections/ai', [AiConnectionController::class, 'store'])->name('ai.store');

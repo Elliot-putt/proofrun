@@ -37,7 +37,7 @@ export function parseRunRequest(body) {
         return { error: 'Body must be a JSON object' };
     }
 
-    const { prompt, systemPrompt = null, model, env = {}, secrets = {}, startUrl, timeoutSeconds = DEFAULT_TIMEOUT_SECONDS } = body;
+    const { prompt, systemPrompt = null, allowedHosts = [], model, env = {}, secrets = {}, startUrl, timeoutSeconds = DEFAULT_TIMEOUT_SECONDS } = body;
 
     if (typeof prompt !== 'string' || prompt.trim() === '') {
         return { error: 'prompt is required' };
@@ -87,6 +87,10 @@ export function parseRunRequest(body) {
         return { error: `timeoutSeconds must be an integer from 1 to ${MAX_TIMEOUT_SECONDS}` };
     }
 
+    if (!Array.isArray(allowedHosts) || allowedHosts.length > 20 || !allowedHosts.every((host) => typeof host === 'string' && /^[a-z0-9.-]+(:\d+)?$/i.test(host))) {
+        return { error: 'allowedHosts must be a list of host names, each with an optional port' };
+    }
+
     const providerEnv = {};
 
     for (const name of PROVIDER_ENV[match[1]]) {
@@ -99,6 +103,7 @@ export function parseRunRequest(body) {
         run: {
             prompt,
             systemPrompt,
+            allowedHosts: [url.host, ...allowedHosts.map((host) => host.toLowerCase())],
             model,
             provider: match[1],
             env: providerEnv,

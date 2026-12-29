@@ -12,7 +12,19 @@ A pull request merges, your pipeline says it is live, and an AI reads the change
 4. Your pipeline calls the deploy endpoint.
 5. [OpenCode](https://opencode.ai) drives Chromium through [Playwright MCP](https://github.com/microsoft/playwright-mcp) in a container in **your own** Cloudflare account.
 
-Passwords are passed to the browser as named secrets, so the model only ever sees their names. The tester has browser tools only: no shell and no file access.
+## Safety
+
+The tester reads pull request text, which anyone contributing to your repository may have written, so treat it as hostile.
+
+- Passwords are passed to the browser as named secrets, so the model only ever sees their names.
+- The tester has browser tools only: no shell and no file access.
+- The browser can reach your login page's host and the hosts you list on the project. Everything else is blocked in the runner, so add your asset and sign-in hosts if pages look broken.
+- Descriptions of pull requests from forks are left out.
+- Test runs stop if your GitHub account loses write access to the repository.
+
+Use test accounts on a test environment. A tester that has been talked into it could still type a password into the wrong field of your own app.
+
+On a public install keep `APP_ENV=production`, so email verification is on (this needs working mail), set `PROOFRUN_ADMIN_EMAIL` and leave the local runner driver off.
 
 ## Run it locally
 

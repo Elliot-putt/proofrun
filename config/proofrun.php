@@ -3,6 +3,8 @@
 return [
     'admin_email' => env('PROOFRUN_ADMIN_EMAIL'),
 
+    'verify_email' => (bool) env('PROOFRUN_VERIFY_EMAIL', env('APP_ENV', 'production') !== 'local'),
+
     'runner' => [
         'driver' => env('PROOFRUN_RUNNER_DRIVER', 'cloudflare'),
         'url' => env('PROOFRUN_RUNNER_URL', 'http://127.0.0.1:8787'),

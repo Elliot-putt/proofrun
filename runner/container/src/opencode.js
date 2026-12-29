@@ -48,7 +48,7 @@ function agentPrompt(run) {
     ].join('\n');
 }
 
-export function buildConfig(run, { workDir, secretsFile }) {
+export function buildConfig(run, { workDir, secretsFile, proxyPort }) {
     const permission = { '*': 'deny' };
 
     for (const tool of BROWSER_TOOLS) {
@@ -62,6 +62,8 @@ export function buildConfig(run, { workDir, secretsFile }) {
         '--browser', 'chromium',
         '--no-sandbox',
         '--isolated',
+        '--proxy-server', `http://127.0.0.1:${proxyPort}`,
+        '--proxy-bypass', '<-loopback>',
         '--image-responses', 'omit',
         '--viewport-size', '1280x800',
         '--output-dir', workDir,

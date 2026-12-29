@@ -5,6 +5,7 @@ namespace Tests\Feature\Proofrun;
 use App\Enums\RunStatus;
 use App\Models\TestRun;
 use App\Models\User;
+use Illuminate\Support\Facades\Http;
 use Laravel\Socialite\Facades\Socialite;
 use Laravel\Socialite\Two\GithubProvider;
 use Laravel\Socialite\Two\User as SocialiteUser;
@@ -16,6 +17,7 @@ class WebhookAndAccessTest extends ProofrunTestCase
     {
         $this->githubApp();
         $this->project();
+        Http::fake($this->githubFakes());
 
         $this->webhook($this->merged('main'), 'hook-secret')->assertNoContent();
 
@@ -31,6 +33,30 @@ class WebhookAndAccessTest extends ProofrunTestCase
         $this->webhook($this->merged('main'), 'wrong')->assertUnauthorized();
 
         $this->assertSame(0, TestRun::count());
+    }
+
+    public function test_merges_are_ignored_once_the_owner_loses_write_access(): void
+    {
+        $this->githubApp();
+        $this->project();
+        Http::fake(['api.github.com/repos/acme/shop/collaborators/*' => Http::response(['permission' => 'read'])]);
+
+        $this->webhook($this->merged('main'), 'hook-secret')->assertNoContent();
+
+        $this->assertSame(0, TestRun::count());
+    }
+
+    public function test_github_app_setup_is_closed_to_unverified_and_forged_requests(): void
+    {
+        config(['proofrun.admin_email' => 'admin@example.com']);
+        $this->actingAs(User::factory()->unverified()->create(['email' => 'admin@example.com']));
+        $this->get('/setup/github-app')->assertRedirect('/verify-email');
+
+        $this->actingAs(User::factory()->create(['email' => 'someone@example.com']));
+        $this->get('/setup/github-app')->assertForbidden();
+
+        config(['proofrun.admin_email' => 'someone@example.com']);
+        $this->get('/setup/github-app/callback?code=abc')->assertForbidden();
     }
 
     public function test_another_user_cannot_see_or_change_a_project(): void

@@ -89,6 +89,7 @@ class ProjectController extends Controller
                 'deploy_branch' => $project->deploy_branch,
                 'app_url' => $project->app_url,
                 'instructions' => $project->instructions,
+                'allowed_hosts' => $project->allowed_hosts,
                 'ai_connection_id' => $project->ai_connection_id,
                 'enabled' => $project->enabled,
                 'comment_on_pull_request' => $project->comment_on_pull_request,

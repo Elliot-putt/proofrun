@@ -2,6 +2,7 @@
 
 namespace App\Services\GitHub;
 
+use App\Models\Project;
 use App\Models\User;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Support\Facades\Cache;
@@ -29,6 +30,10 @@ class GitHubClient
                     ->json('repositories', []);
 
                 foreach ($batch as $repository) {
+                    if (! ($repository['permissions']['push'] ?? false) && ! ($repository['permissions']['admin'] ?? false)) {
+                        continue;
+                    }
+
                     $repositories[] = [
                         'full_name' => $repository['full_name'],
                         'default_branch' => $repository['default_branch'],
@@ -40,6 +45,30 @@ class GitHubClient
         }
 
         return $repositories;
+    }
+
+    public function ensureCanWrite(Project $project): void
+    {
+        $login = $project->user->github_login;
+
+        $permission = $login === null ? null : $this->asInstallation($project->installation_id)
+            ->get("/repos/{$project->repository}/collaborators/{$login}/permission")
+            ->json('permission');
+
+        if (! in_array($permission, ['admin', 'write'], true)) {
+            throw new RuntimeException("Your GitHub account no longer has write access to {$project->repository}.");
+        }
+    }
+
+    public function canWrite(Project $project): bool
+    {
+        try {
+            $this->ensureCanWrite($project);
+        } catch (RuntimeException) {
+            return false;
+        }
+
+        return true;
     }
 
     public function installationUrl(): ?string

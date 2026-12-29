@@ -15,6 +15,7 @@ const props = defineProps<{
         deploy_branch: string;
         app_url: string;
         instructions: string | null;
+        allowed_hosts: string | null;
         ai_connection_id: number | null;
         enabled: boolean;
         comment_on_pull_request: boolean;

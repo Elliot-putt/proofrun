@@ -36,6 +36,10 @@ class StartTestRun implements ShouldQueue
 
         $project = $run->project;
         $endpoint = RunnerEndpoint::for($project->user) ?? throw new \RuntimeException('Your runner is not set up. Deploy it under Connections.');
+        if ($run->pull_request_number) {
+            $github->ensureCanWrite($project);
+        }
+
         $pullRequest = $run->pull_request_number
             ? $github->pullRequest($project->installation_id, $project->repository, $run->pull_request_number)
             : null;
@@ -48,6 +52,7 @@ class StartTestRun implements ShouldQueue
             'env' => (object) $settings['env'],
             'systemPrompt' => $prompts->system($project),
             'prompt' => $prompts->build($run, $pullRequest, $files),
+            'allowedHosts' => $project->allowedHostList(),
             'secrets' => (object) $launcher->secrets($project),
             'startUrl' => $project->app_url,
             'timeoutSeconds' => config('proofrun.runner.timeout_seconds'),

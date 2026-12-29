@@ -29,13 +29,32 @@ class PromptBuilder
             'run' => $run,
             'project' => $run->project,
             'credentials' => $run->project->credentials,
-            'pullRequest' => $pullRequest,
-            'files' => $this->trimPatches($files),
+            'pullRequest' => $pullRequest ? $this->safePullRequest($pullRequest) : null,
+            'files' => array_map(fn (array $file) => [...$file, 'patch' => $file['patch'] === null ? null : $this->defuse($file['patch'])], $this->trimPatches($files)),
         ];
 
         return collect(self::SECTIONS)
             ->map(fn (string $section) => trim(View::make("prompts.test-run.{$section}", $data)->render()))
             ->implode("\n\n");
+    }
+
+    /**
+     * @param  array<string, mixed>  $pullRequest
+     * @return array{title: string, body: string}
+     */
+    private function safePullRequest(array $pullRequest): array
+    {
+        $fromFork = ($pullRequest['head']['repo']['full_name'] ?? null) !== ($pullRequest['base']['repo']['full_name'] ?? null);
+
+        return [
+            'title' => $fromFork ? '(withheld: the pull request comes from a fork)' : $this->defuse((string) ($pullRequest['title'] ?? '')),
+            'body' => $fromFork ? '' : $this->defuse(mb_substr((string) ($pullRequest['body'] ?? ''), 0, 6000)),
+        ];
+    }
+
+    private function defuse(string $text): string
+    {
+        return str_replace(['</pull_request>', '@'], ['', "@\u{200B}"], $text);
     }
 
     /**

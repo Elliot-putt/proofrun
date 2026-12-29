@@ -13,6 +13,12 @@ class RunnerEndpoint
     public static function for(User $user): ?self
     {
         if (config('proofrun.runner.driver') === 'local') {
+            $admin = config('proofrun.admin_email');
+
+            if (! app()->environment('local', 'testing') && (! $admin || strcasecmp($user->email, $admin) !== 0 || ! $user->hasVerifiedEmail())) {
+                return null;
+            }
+
             $secret = config('proofrun.runner.secret');
 
             return $secret ? new self(config('proofrun.runner.url'), $secret) : null;
