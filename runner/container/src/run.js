@@ -11,6 +11,8 @@ import { extractResult } from './result.js';
 const MAX_LOG_ENTRIES = 1000;
 const MAX_LOG_TEXT = 4000;
 const KILL_GRACE_MS = 5000;
+const MAX_EVENTS = 3000;
+const MAX_EVENT_TEXT = 20000;
 const SCREENSHOT_NAME = /^[A-Za-z0-9._ -]+\.png$/;
 
 export class Run {
@@ -24,16 +26,54 @@ export class Run {
         this.result = null;
         this.error = null;
         this.log = [];
+        this.events = [];
         this.texts = [];
         this.lastError = null;
         this.stderr = '';
         this.stopReason = null;
         this.child = null;
         this.redact = createRedactor({ ...request.env, ...request.secrets });
+        this.record('system', { text: request.systemPrompt });
+        this.record('prompt', { text: request.prompt });
         this.done = this.execute().catch((error) => this.fail(`Runner failed: ${error.message}`));
     }
 
+    record(kind, data) {
+        if (this.events.length >= MAX_EVENTS) {
+            return;
+        }
+
+        const entry = { seq: this.events.length + 1, at: new Date().toISOString(), kind };
+
+        for (const [key, value] of Object.entries(data)) {
+            if (value === undefined || value === null || value === '') {
+                continue;
+            }
+
+            if (typeof value === 'number') {
+                entry[key] = value;
+
+                continue;
+            }
+
+            const text = this.redact(typeof value === 'string' ? value : JSON.stringify(value, null, 2));
+
+            entry[key] = text.length > MAX_EVENT_TEXT ? `${text.slice(0, MAX_EVENT_TEXT)}\n[cut short]` : text;
+        }
+
+        if (this.events.length === MAX_EVENTS - 1) {
+            entry.kind = 'error';
+            entry.text = 'The conversation was too long to record in full.';
+        }
+
+        this.events.push(entry);
+    }
+
     addLog(type, text) {
+        if (type === 'error') {
+            this.record('error', { text });
+        }
+
         if (this.log.length >= MAX_LOG_ENTRIES) {
             this.log.shift();
         }
@@ -118,7 +158,7 @@ export class Run {
 
         const child = spawn(
             this.opencodeBin,
-            ['run', '--print-logs', '--log-level', 'ERROR', '--format', 'json', '--model', this.request.model, '--agent', 'runner', '--title', this.id],
+            ['run', '--thinking', '--print-logs', '--log-level', 'ERROR', '--format', 'json', '--model', this.request.model, '--agent', 'runner', '--title', this.id],
             { cwd: this.workDir, env, detached: true, stdio: ['pipe', 'pipe', 'pipe'] },
         );
 
@@ -172,11 +212,30 @@ export class Run {
         if (event.type === 'text' && part.text) {
             this.texts.push(part.text);
             this.addLog('text', part.text);
+            this.record('assistant', { text: part.text });
+        } else if (event.type === 'reasoning' && part.text) {
+            this.record('thinking', { text: part.text });
+        } else if (event.type === 'step_finish') {
+            this.record('usage', {
+                text: part.reason,
+                input: part.tokens?.input,
+                output: part.tokens?.output,
+                reasoning: part.tokens?.reasoning,
+                cached: part.tokens?.cache?.read,
+                cost: part.cost,
+            });
         } else if (event.type === 'tool_use') {
             const state = part.state ?? {};
             const failure = state.status === 'error' ? ` failed: ${state.error}` : '';
 
             this.addLog('tool', `${part.tool} ${JSON.stringify(state.input ?? {})}${failure}`);
+            this.record('tool', {
+                tool: part.tool,
+                status: state.status,
+                input: state.input,
+                output: state.status === 'error' ? state.error : state.output,
+                ms: state.time?.end && state.time?.start ? state.time.end - state.time.start : null,
+            });
         } else if (event.type === 'error') {
             this.lastError = event.error?.data?.message ?? event.error?.name ?? 'Unknown OpenCode error';
             this.addLog('error', this.lastError);

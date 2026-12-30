@@ -25,6 +25,14 @@ class RunnerClient
         return $response->status() === 404 ? null : $response->throw()->json();
     }
 
+    /** @return list<array<string, mixed>> */
+    public function transcript(RunnerEndpoint $endpoint, string $id, int $after): array
+    {
+        $response = $this->http($endpoint)->get("/runs/{$id}/transcript", ['after' => $after]);
+
+        return $response->successful() ? $response->json('events', []) : [];
+    }
+
     public function screenshot(RunnerEndpoint $endpoint, string $id, string $name): ?string
     {
         $response = $this->http($endpoint)->get("/runs/{$id}/screenshots/".rawurlencode($name));

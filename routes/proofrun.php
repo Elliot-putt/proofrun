@@ -34,6 +34,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('projects/{project}/credentials', [ProjectCredentialController::class, 'store'])->name('projects.credentials.store');
     Route::delete('projects/{project}/credentials/{credential}', [ProjectCredentialController::class, 'destroy'])->name('projects.credentials.destroy');
     Route::post('projects/{project}/runs', [RunController::class, 'store'])->name('projects.runs.store');
+    Route::get('runs', [RunController::class, 'index'])->name('runs.index');
+    Route::get('runs/{run}/transcript', [RunController::class, 'transcript'])->name('runs.transcript');
     Route::get('runs/{run}', [RunController::class, 'show'])->name('runs.show');
     Route::post('runs/{run}/deployed', [RunController::class, 'deploy'])->name('runs.deployed');
     Route::get('runs/{run}/screenshots/{name}', [RunController::class, 'screenshot'])->name('runs.screenshot');

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { Hour } from '@/Components/Dashboard/types';
+import { router } from '@inertiajs/vue3';
 import { computed } from 'vue';
 
 const props = defineProps<{ hours: Hour[] }>();
@@ -46,14 +47,19 @@ const fills = { passed: 'dash-bar-pass', failed: 'dash-bar-fail', other: 'dash-b
             <svg
                 :viewBox="`0 0 ${width} ${height}`"
                 class="min-w-[36rem]"
-                role="img"
+                role="group"
                 aria-label="Passed, failed and untested runs per hour for the last 24 hours"
             >
                 <g v-for="tick in ticks" :key="tick.value">
                     <line :x1="left" :x2="width" :y1="tick.y" :y2="tick.y" class="stroke-card/10" />
                     <text x="0" :y="tick.y + 3" class="fill-card/60 text-[10px]">{{ tick.value }}</text>
                 </g>
-                <g v-for="bar in bars" :key="bar.hour">
+                <g
+                    v-for="bar in bars"
+                    :key="bar.hour"
+                    :class="{ 'cursor-pointer': bar.passed + bar.failed + bar.other }"
+                    @click="bar.passed + bar.failed + bar.other && router.visit(route('runs.index', { hour: bar.hour }))"
+                >
                     <title>{{ bar.label }}: {{ bar.passed }} passed, {{ bar.failed }} failed, {{ bar.other }} not tested</title>
                     <rect :x="bar.x" y="0" :width="bar.width" :height="floor" fill="transparent" />
                     <template v-for="part in bar.stack" :key="part.kind">

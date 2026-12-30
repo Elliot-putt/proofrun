@@ -7,6 +7,7 @@ use App\Models\TestRun;
 use App\Services\Runner\RunnerClient;
 use App\Services\Runner\RunnerEndpoint;
 use App\Services\Testing\ResultRecorder;
+use App\Services\Testing\TranscriptRecorder;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Throwable;
@@ -25,7 +26,7 @@ class PollTestRun implements ShouldQueue
     {
     }
 
-    public function handle(RunnerClient $runner, ResultRecorder $recorder): void
+    public function handle(RunnerClient $runner, ResultRecorder $recorder, TranscriptRecorder $transcript): void
     {
         $run = $this->run;
 
@@ -60,6 +61,8 @@ class PollTestRun implements ShouldQueue
 
             return;
         }
+
+        $transcript->pull($run, $endpoint);
 
         if ($state['status'] !== 'running') {
             $recorder->finish($run, $endpoint, $state);

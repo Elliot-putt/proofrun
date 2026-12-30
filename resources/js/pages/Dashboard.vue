@@ -45,8 +45,8 @@ const steps = computed(() => [
 <template>
     <Head title="Dashboard" />
 
-    <AuthenticatedLayout>
-        <div class="space-y-12 pb-8">
+    <AuthenticatedLayout wide>
+        <div class="space-y-5 pb-4">
             <Verdict
                 :today="dashboard.today"
                 :waiting="dashboard.attention.length"
@@ -73,12 +73,20 @@ const steps = computed(() => [
             </section>
             <Attention v-if="dashboard.attention.length" :runs="dashboard.attention" />
             <Pipeline :stages="dashboard.stages" />
-            <Throughput :hours="dashboard.hours" />
-            <div class="grid items-start gap-6 lg:grid-cols-[1.1fr_1fr]">
-                <RunCard title="What’s failing" empty="Nothing is failing." :runs="dashboard.failing" rerun />
+            <div class="grid items-stretch gap-5 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+                <Throughput :hours="dashboard.hours" />
+                <Metrics :metrics="dashboard.metrics" />
+            </div>
+            <div class="grid items-start gap-5 lg:grid-cols-2">
+                <RunCard
+                    title="What’s failing"
+                    empty="Nothing is failing."
+                    :runs="dashboard.failing"
+                    :query="{ status: 'failed,errored,could_not_test', since: '7d' }"
+                    rerun
+                />
                 <RunCard title="Recent runs" empty="No test runs yet." :runs="dashboard.recent" />
             </div>
-            <Metrics :metrics="dashboard.metrics" />
             <footer class="border-line text-ink-soft flex flex-wrap items-center gap-2 border-t pt-6 text-xs">
                 <span class="bg-pass h-1.5 w-1.5 rounded-full" aria-hidden="true"></span>
                 <span>Loaded {{ loadedAt.toLocaleTimeString() }}</span>

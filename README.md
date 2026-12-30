@@ -14,6 +14,8 @@ A pull request merges, your pipeline says it is live, and an AI reads the change
 
 ## Safety
 
+**Model conversations.** Each run keeps the full conversation with the model, including page contents the browser read from your site. Secrets are blanked out before it leaves the runner, and it is encrypted in the database. It is deleted after 30 days (`PROOFRUN_TRANSCRIPT_DAYS`) by the Laravel scheduler, so run `php artisan schedule:work` or add the scheduler cron.
+
 The tester reads pull request text, which anyone contributing to your repository may have written, so treat it as hostile.
 
 - Passwords are passed to the browser as named secrets, so the model only ever sees their names.

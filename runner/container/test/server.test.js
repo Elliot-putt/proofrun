@@ -183,3 +183,18 @@ test('helpers', () => {
     assert.ok(extractResult('```json\n{"verdict":"nope"}\n```').error);
     assert.ok(extractResult('```json\nnot json\n```').error);
 });
+
+test('the transcript records the whole conversation with secrets removed', async () => {
+    await call('POST', '/runs/talk', payload('ok', { systemPrompt: 'You are a tester' }));
+    await settle('talk');
+
+    const { events } = await (await call('GET', '/runs/talk/transcript')).json();
+
+    assert.deepEqual(events.slice(0, 2).map((event) => event.kind), ['system', 'prompt']);
+    assert.ok(events.some((event) => event.kind === 'tool' && event.tool === 'playwright_browser_type'));
+    assert.ok(!JSON.stringify(events).includes('hunter2-secret'));
+
+    const rest = await (await call('GET', `/runs/talk/transcript?after=${events.length - 1}`)).json();
+
+    assert.equal(rest.events.length, 1);
+});

@@ -10,7 +10,7 @@ import { Run } from './run.js';
 
 const MAX_BODY_BYTES = 1024 * 1024;
 const ID = /^[A-Za-z0-9_-]{1,64}$/;
-const ROUTE = /^\/runs\/([^/]+)(?:\/screenshots\/([^/]+))?$/;
+const ROUTE = /^\/runs\/([^/]+)(?:\/screenshots\/([^/]+)|\/(transcript))?$/;
 const { version } = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
 
 function defaultOpencodeBin() {
@@ -54,7 +54,7 @@ export function createRunner({
     const expected = digest(`Bearer ${secret}`);
 
     async function handle(request, response) {
-        const { pathname } = new URL(request.url, 'http://runner');
+        const { pathname, searchParams } = new URL(request.url, 'http://runner');
 
         if (request.method === 'GET' && pathname === '/health') {
             return send(response, 200, { ok: true, version });
@@ -64,10 +64,22 @@ export function createRunner({
             return send(response, 401, { error: 'Unauthorized' });
         }
 
-        const [, id, screenshot] = ROUTE.exec(pathname) ?? [];
+        const [, id, screenshot, transcript] = ROUTE.exec(pathname) ?? [];
 
         if (!id || !ID.test(id)) {
             return send(response, 404, { error: 'Not found' });
+        }
+
+        if (transcript !== undefined) {
+            const found = runs.get(id);
+
+            if (request.method !== 'GET' || !found) {
+                return send(response, 404, { error: 'Not found' });
+            }
+
+            const after = Number(searchParams.get('after')) || 0;
+
+            return send(response, 200, { events: found.events.filter((event) => event.seq > after) });
         }
 
         if (screenshot !== undefined) {

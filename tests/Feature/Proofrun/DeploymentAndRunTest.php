@@ -67,6 +67,7 @@ class DeploymentAndRunTest extends ProofrunTestCase
 
         Http::fake($this->githubFakes() + [
             "runner.test/runs/{$run->public_id}/screenshots/*" => Http::response('png-bytes'),
+            "runner.test/runs/{$run->public_id}/transcript*" => Http::response(['events' => [['seq' => 1, 'at' => now()->toIso8601String(), 'kind' => 'assistant', 'text' => 'Checking totals']]]),
             "runner.test/runs/{$run->public_id}" => Http::sequence()
                 ->push(['id' => $run->public_id, 'status' => 'running'], 202)
                 ->push([
@@ -103,6 +104,7 @@ class DeploymentAndRunTest extends ProofrunTestCase
         $run->refresh();
         $this->assertSame(RunStatus::Passed, $run->status);
         $this->assertSame(['orders.png'], $run->screenshots);
+        $this->assertSame('Checking totals', $run->events()->sole()->payload['text']);
         Storage::disk('local')->assertExists("runs/{$run->public_id}/orders.png");
         Http::assertSent(fn (Request $request) => str_ends_with($request->url(), '/issues/7/comments') && ! str_contains($request['body'], '@everyone'));
         Http::assertSent(fn (Request $request) => str_ends_with($request->url(), '/issues/7/labels') && ($request['labels'] ?? null) === ['proofrun: passed']);
@@ -112,7 +114,7 @@ class DeploymentAndRunTest extends ProofrunTestCase
     {
         $project = $this->project();
         $run = $project->runs()->create(['status' => RunStatus::Running, 'trigger' => 'manual', 'started_at' => now()]);
-        Http::fake(['runner.test/*' => Http::sequence()->push(['status' => 'errored', 'error' => 'Model key rejected.', 'result' => null])->push([])]);
+        Http::fake(['runner.test/runs/*/transcript*' => Http::response(['events' => []]), "runner.test/runs/{$run->public_id}" => Http::sequence()->push(['status' => 'errored', 'error' => 'Model key rejected.', 'result' => null])->push([])]);
 
         app()->call([new PollTestRun($run), 'handle']);
 

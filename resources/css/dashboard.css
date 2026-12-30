@@ -2,7 +2,7 @@
     position: relative;
     overflow: hidden;
     border-radius: 1.75rem;
-    padding: clamp(1.5rem, 4vw, 3rem);
+    padding: clamp(1.25rem, 2vw, 1.75rem);
     color: var(--color-card);
     background:
         radial-gradient(circle at 85% 0%, rgb(255 216 77 / 0.22), transparent 45%),
@@ -28,14 +28,14 @@
 .dash-orbit {
     position: relative;
     display: none;
-    height: 14rem;
+    height: 11rem;
     place-items: center;
     perspective: 800px;
 }
 
 .dash-tilt {
-    width: 10.5rem;
-    height: 10.5rem;
+    width: 8rem;
+    height: 8rem;
     transform-style: preserve-3d;
     animation: dash-float 6s ease-in-out infinite;
 }
@@ -76,7 +76,7 @@
     flex-direction: column;
     border-radius: 1rem;
     background: var(--color-card);
-    padding: 1rem 1.25rem;
+    padding: 0.7rem 1rem;
     box-shadow: 0 6px 0 rgb(36 33 29 / 0.22);
     transition: translate 0.2s;
 }
@@ -120,6 +120,13 @@
 .dash-stage:hover {
     translate: 0 -4px;
     box-shadow: 0 9px 0 var(--tone);
+}
+
+.dash-stretch {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border-radius: inherit;
 }
 
 .dash-stage.is-live {
@@ -215,7 +222,7 @@
     gap: 0.25rem 0.75rem;
     border-radius: 0.9rem;
     background: var(--color-paper);
-    padding: 0.7rem 0.85rem;
+    padding: 0.45rem 0.75rem;
     transition:
         translate 0.2s,
         background-color 0.2s;

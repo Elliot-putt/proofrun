@@ -5,6 +5,8 @@ return [
 
     'verify_email' => (bool) env('PROOFRUN_VERIFY_EMAIL', env('APP_ENV', 'production') !== 'local'),
 
+    'transcript_days' => (int) env('PROOFRUN_TRANSCRIPT_DAYS', 30),
+
     'runner' => [
         'driver' => env('PROOFRUN_RUNNER_DRIVER', 'cloudflare'),
         'url' => env('PROOFRUN_RUNNER_URL', 'http://127.0.0.1:8787'),

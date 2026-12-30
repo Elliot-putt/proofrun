@@ -29,7 +29,8 @@ export interface Dashboard {
     metrics: { median: number | null; p95: number | null; runs: number; passRate: number | null; reasons: { reason: string; count: number }[] };
 }
 
-export const runName = (run: DashboardRun) => (run.pullRequestNumber ? `#${run.pullRequestNumber} ${run.title ?? ''}` : 'Smoke test');
+export const runName = (run: Pick<DashboardRun, 'pullRequestNumber' | 'title'>) =>
+    run.pullRequestNumber ? `#${run.pullRequestNumber} ${run.title ?? ''}` : 'Smoke test';
 
 export const ago = (iso: string) => {
     const minutes = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60000));

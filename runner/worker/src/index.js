@@ -2,7 +2,7 @@ import { Container, getContainer } from '@cloudflare/containers';
 import { version } from '../../container/package.json';
 
 const ID = /^[A-Za-z0-9_-]{1,64}$/;
-const ROUTE = /^\/runs\/([^/]+)(\/screenshots\/[^/]+)?$/;
+const ROUTE = /^\/runs\/([^/]+)(\/screenshots\/[^/]+|\/transcript)?$/;
 const PORT = 8080;
 const DEFAULT_TIMEOUT_SECONDS = 900;
 const START_GRACE_MS = 120000;

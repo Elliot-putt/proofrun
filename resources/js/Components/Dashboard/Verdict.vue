@@ -2,6 +2,7 @@
 import CountUp from '@/Components/Dashboard/CountUp.vue';
 import type { Dashboard } from '@/Components/Dashboard/types';
 import Slab from '@/Components/Landing/Slab.vue';
+import { Link } from '@inertiajs/vue3';
 import { computed } from 'vue';
 
 const props = defineProps<{ today: Dashboard['today']; waiting: number; runs: number; passRate: number | null }>();
@@ -22,10 +23,15 @@ const lede = computed(() => {
     return props.waiting > 0 ? 'Some runs are waiting on you below.' : 'Nothing has failed and nothing is waiting on you.';
 });
 const chips = computed(() => [
-    { label: props.today.deployed === 1 ? 'PR deployed' : 'PRs deployed', value: props.today.deployed, dot: 'bg-brand' },
-    { label: 'passed', value: props.today.passed, dot: 'bg-pass' },
-    { label: 'failed', value: props.today.failed, dot: 'bg-fail' },
-    { label: 'could not be tested', value: props.today.couldNotTest, dot: 'bg-waiting' },
+    {
+        label: props.today.deployed === 1 ? 'PR deployed' : 'PRs deployed',
+        value: props.today.deployed,
+        dot: 'bg-brand',
+        query: { since: '24h', on: 'started', pr: 1 },
+    },
+    { label: 'passed', value: props.today.passed, dot: 'bg-pass', query: { since: '24h', on: 'finished', status: 'passed' } },
+    { label: 'failed', value: props.today.failed, dot: 'bg-fail', query: { since: '24h', on: 'finished', status: 'failed' } },
+    { label: 'could not be tested', value: props.today.couldNotTest, dot: 'bg-waiting', query: { since: '24h', on: 'finished', status: 'untested' } },
 ]);
 </script>
 
@@ -40,11 +46,11 @@ const chips = computed(() => [
                     </span>
                     Last 24 hours
                 </p>
-                <h1 id="verdict" class="mt-4 text-5xl leading-none font-bold text-balance sm:text-7xl">
+                <h1 id="verdict" class="mt-2 text-4xl leading-none font-bold text-balance sm:text-5xl">
                     <span class="dash-mark">{{ headline }}</span>
                 </h1>
-                <p class="mt-5 max-w-xl text-lg opacity-85">{{ lede }}</p>
-                <p class="font-hand text-highlight mt-4 hidden -rotate-2 text-2xl lg:block" aria-hidden="true">
+                <p class="mt-3 max-w-xl opacity-85">{{ lede }}</p>
+                <p class="font-hand text-highlight mt-2 hidden -rotate-2 text-2xl lg:block" aria-hidden="true">
                     {{ healthy ? 'go on, merge something ↓' : 'start with the red ones ↓' }}
                 </p>
             </div>
@@ -77,12 +83,14 @@ const chips = computed(() => [
                 </div>
             </div>
         </div>
-        <ul class="relative mt-8 grid grid-cols-2 gap-4 sm:grid-cols-4">
-            <li v-for="(chip, index) in chips" :key="chip.dot" class="dash-chip rise" :style="{ '--step': index + 2 }">
-                <span class="font-display text-ink text-5xl font-bold tabular-nums"><CountUp :value="chip.value" /></span>
-                <span class="text-ink-soft mt-1 flex items-center gap-2 text-sm font-semibold">
-                    <span class="h-2.5 w-2.5 shrink-0 rounded-full" :class="chip.dot"></span>{{ chip.label }}
-                </span>
+        <ul class="relative mt-4 grid grid-cols-2 gap-4 sm:grid-cols-4">
+            <li v-for="(chip, index) in chips" :key="chip.dot" class="rise" :style="{ '--step': index + 2 }">
+                <Link :href="route('runs.index', chip.query)" class="dash-chip h-full">
+                    <span class="font-display text-ink text-3xl font-bold tabular-nums"><CountUp :value="chip.value" /></span>
+                    <span class="text-ink-soft mt-1 flex items-center gap-2 text-sm font-semibold">
+                        <span class="h-2.5 w-2.5 shrink-0 rounded-full" :class="chip.dot"></span>{{ chip.label }}
+                    </span>
+                </Link>
             </li>
         </ul>
     </section>

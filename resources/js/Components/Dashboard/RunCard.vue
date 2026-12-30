@@ -13,12 +13,15 @@ const marks: Record<string, string> = {
     awaiting_deploy: '⏸',
 };
 
-defineProps<{ title: string; empty: string; runs: DashboardRun[]; rerun?: boolean }>();
+defineProps<{ title: string; empty: string; runs: DashboardRun[]; rerun?: boolean; query?: Record<string, string> }>();
 </script>
 
 <template>
     <section class="dash-list rise" style="--step: 5" :class="rerun ? 'tone-fail' : 'tone-brand'">
-        <h2 class="text-2xl font-bold">{{ title }}</h2>
+        <div class="flex items-baseline justify-between gap-3">
+            <h2 class="text-2xl font-bold">{{ title }}</h2>
+            <Link :href="route('runs.index', query)" class="text-brand text-sm font-semibold hover:underline">See all</Link>
+        </div>
         <div v-if="!runs.length" class="py-8 text-center">
             <p class="font-hand text-brand -rotate-2 text-3xl">{{ rerun ? 'nothing to fix, nice' : 'waiting for the first one' }}</p>
             <p class="text-ink-soft mt-1 text-sm">{{ empty }}</p>

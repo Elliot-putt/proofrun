@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { Dashboard } from '@/Components/Dashboard/types';
+import { Link } from '@inertiajs/vue3';
 import { computed } from 'vue';
 
 const props = defineProps<{ metrics: Dashboard['metrics'] }>();
@@ -18,7 +19,7 @@ const most = computed(() => Math.max(1, ...props.metrics.reasons.map((item) => i
             >
             <span class="text-xs transition-transform group-open:rotate-180" aria-hidden="true">▾</span>
         </summary>
-        <div class="mt-7 grid gap-10 md:grid-cols-3">
+        <div class="mt-4 grid gap-6 sm:grid-cols-3 xl:grid-cols-1">
             <div>
                 <h3 class="text-xl">Test time</h3>
                 <dl class="divide-line mt-3 divide-y">
@@ -38,7 +39,10 @@ const most = computed(() => Math.max(1, ...props.metrics.reasons.map((item) => i
                 <ul v-else class="divide-line mt-3 divide-y">
                     <li v-for="item in metrics.reasons" :key="item.reason" class="py-2.5">
                         <div class="flex justify-between gap-3 text-sm">
-                            <span class="min-w-0 break-words">{{ item.reason }}</span><span class="tabular-nums">{{ item.count }}</span>
+                            <Link
+                                :href="route('runs.index', { q: item.reason.replace('…', ''), since: '7d', on: 'finished' })"
+                                class="min-w-0 break-words hover:underline"
+                                >{{ item.reason }}</Link><span class="tabular-nums">{{ item.count }}</span>
                         </div>
                         <span class="bg-sunk mt-1.5 block h-1.5 overflow-hidden rounded-full" aria-hidden="true">
                             <span class="bg-fail dash-grow block h-full rounded-full" :style="{ width: `${(item.count / most) * 100}%` }"></span>

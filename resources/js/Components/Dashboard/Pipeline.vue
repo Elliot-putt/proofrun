@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import CountUp from '@/Components/Dashboard/CountUp.vue';
+import { Link } from '@inertiajs/vue3';
 import type { Stage } from '@/Components/Dashboard/types';
 
 defineProps<{ stages: Stage[] }>();
@@ -21,7 +22,7 @@ const icons: Record<string, string> = {
             <h2 id="pipeline" class="text-3xl font-bold sm:text-4xl"><span class="highlight">The pipeline</span></h2>
             <p class="font-hand text-brand -rotate-2 text-2xl">merge at one end, proof at the other</p>
         </div>
-        <ol class="mt-8 grid grid-cols-2 gap-5 md:grid-cols-5">
+        <ol class="mt-4 grid grid-cols-2 gap-5 md:grid-cols-5">
             <li
                 v-for="(stage, index) in stages"
                 :key="stage.status"
@@ -29,6 +30,11 @@ const icons: Record<string, string> = {
                 :class="[`tone-${tones[stage.status]}`, { 'is-live': stage.now && !['passed', 'failed'].includes(stage.status) }]"
             >
                 <span v-if="index < stages.length - 1" class="dash-wire" aria-hidden="true"></span>
+                <Link
+                    :href="route('runs.index', { status: stage.status, since: '24h' })"
+                    class="dash-stretch"
+                    :aria-label="`See ${names[stage.status]} runs`"
+                />
                 <span class="dash-icon" aria-hidden="true">
                     <svg
                         viewBox="0 0 24 24"
@@ -40,7 +46,7 @@ const icons: Record<string, string> = {
                         <path :d="icons[stage.status]" />
                     </svg>
                 </span>
-                <p class="font-display mt-4 text-4xl font-bold tabular-nums"><CountUp :value="stage.day" /></p>
+                <p class="font-display mt-2 text-3xl font-bold tabular-nums"><CountUp :value="stage.day" /></p>
                 <p class="text-sm font-bold">{{ names[stage.status] }}</p>
                 <p class="text-ink-soft mt-1 text-xs">{{ stage.note }}</p>
                 <p v-if="stage.now && !['passed', 'failed'].includes(stage.status)" class="dash-now">{{ stage.now }} right now</p>
