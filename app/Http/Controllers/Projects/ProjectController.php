@@ -73,7 +73,13 @@ class ProjectController extends Controller
 
     public function update(UpdateProjectRequest $request, Project $project): RedirectResponse
     {
-        $project->update($request->validated());
+        $project->fill($request->validated());
+
+        if ($project->isDirty('instructions')) {
+            $project->discardInstructionDraft();
+        }
+
+        $project->save();
 
         return back()->with('status', 'Project saved.');
     }

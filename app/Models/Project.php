@@ -88,6 +88,11 @@ class Project extends Model implements Authenticatable
     }
 
     /** @return list<string> */
+    public function discardInstructionDraft(): void
+    {
+        $this->fill(['instructions_status' => null, 'instructions_draft' => null, 'instructions_error' => null]);
+    }
+
     public function preferredAiConnection(): ?AiConnection
     {
         return $this->aiConnection ?? $this->user->aiConnections()->latest('id')->first();

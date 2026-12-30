@@ -15,4 +15,12 @@ class InstructionDraftController extends Controller
 
         return back();
     }
+
+    public function destroy(Project $project): RedirectResponse
+    {
+        $project->discardInstructionDraft();
+        $project->save();
+
+        return back();
+    }
 }

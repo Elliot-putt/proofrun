@@ -34,7 +34,17 @@ const generate = () => router.post(route('projects.instructions.store', props.pr
         <div v-if="project.instructions_status === 'ready' && project.instructions_draft" class="border-line bg-sunk mt-3 rounded-lg border p-3">
             <p class="text-sm font-semibold">Draft from your repository</p>
             <pre class="mt-2 max-h-72 overflow-auto font-sans text-sm whitespace-pre-wrap">{{ project.instructions_draft }}</pre>
-            <button type="button" class="btn-primary btn-sm mt-3" @click="emit('use', project.instructions_draft)">Put it in the box</button>
+            <div class="mt-3 flex flex-wrap items-center gap-3">
+                <button type="button" class="btn-primary btn-sm" @click="emit('use', project.instructions_draft)">Put it in the box</button>
+                <Link
+                    :href="route('projects.instructions.destroy', project.id)"
+                    method="delete"
+                    as="button"
+                    preserve-scroll
+                    class="btn-secondary btn-sm"
+                    >Dismiss</Link
+                >
+            </div>
         </div>
     </div>
 </template>

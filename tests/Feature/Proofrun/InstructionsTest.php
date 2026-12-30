@@ -31,6 +31,19 @@ class InstructionsTest extends ProofrunTestCase
             && ! str_contains($prompt->prompt, '.env') && ! str_contains($prompt->prompt, 'hunter2'));
     }
 
+    public function test_a_draft_goes_once_new_instructions_are_saved(): void
+    {
+        $project = $this->project();
+        $project->update(['instructions_status' => DraftStatus::Ready, 'instructions_draft' => 'Sign in at /login.']);
+        $settings = ['name' => 'Shop', 'deploy_branch' => 'main', 'app_url' => 'https://staging.example.com/login', 'instructions' => $project->instructions];
+
+        $this->actingAs($project->user)->put("/projects/{$project->public_id}", $settings)->assertRedirect();
+        $this->assertSame(DraftStatus::Ready, $project->refresh()->instructions_status);
+
+        $this->actingAs($project->user)->put("/projects/{$project->public_id}", [...$settings, 'instructions' => 'Sign in at /login.'])->assertRedirect();
+        $this->assertNull($project->refresh()->instructions_draft);
+    }
+
     public function test_it_asks_for_a_model_first(): void
     {
         $project = $this->project();
