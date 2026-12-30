@@ -8,6 +8,8 @@ use Illuminate\Support\Facades\Http;
 
 class HttpSlackApi implements SlackApi
 {
+    private const MAXIMUM_PAGES = 5;
+
     public function workspace(string $token): string
     {
         $response = $this->call($token, 'auth.test');
@@ -21,9 +23,31 @@ class HttpSlackApi implements SlackApi
 
     public function channels(string $token): array
     {
-        $response = $this->call($token, 'conversations.list', ['exclude_archived' => 'true', 'limit' => 1000, 'types' => 'public_channel']);
+        return $this->list($token, 'public_channel,private_channel') ?? $this->list($token, 'public_channel') ?? [];
+    }
 
-        return collect($response['channels'] ?? [])->pluck('name')->sort()->values()->all();
+    /** @return list<string>|null null when the token may not list these kinds of channel */
+    private function list(string $token, string $types): ?array
+    {
+        $names = collect();
+        $cursor = null;
+
+        for ($page = 0; $page < self::MAXIMUM_PAGES; $page++) {
+            $response = $this->call($token, 'conversations.list', array_filter(['exclude_archived' => 'true', 'limit' => 1000, 'types' => $types, 'cursor' => $cursor]));
+
+            if (! ($response['ok'] ?? false)) {
+                return null;
+            }
+
+            $names = $names->merge(collect($response['channels'] ?? [])->pluck('name'));
+            $cursor = data_get($response, 'response_metadata.next_cursor');
+
+            if (blank($cursor)) {
+                break;
+            }
+        }
+
+        return $names->sort()->values()->all();
     }
 
     /**

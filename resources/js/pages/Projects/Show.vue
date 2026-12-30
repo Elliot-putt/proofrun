@@ -8,6 +8,7 @@ import InstructionDraft from '@/Components/InstructionDraft.vue';
 import Notice from '@/Components/Notice.vue';
 import ProjectFields from '@/Components/ProjectFields.vue';
 import RunList from '@/Components/RunList.vue';
+import SearchSelect from '@/Components/SearchSelect.vue';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 import { Head, Link, router, useForm, usePoll } from '@inertiajs/vue3';
 import { computed, nextTick, onMounted, ref } from 'vue';
@@ -55,6 +56,16 @@ onMounted(() => {
 });
 
 const settings = useForm({ ...props.project });
+const channel = computed({
+    get: () => settings.slack_channel ?? '',
+    set: (value: string) => (settings.slack_channel = value || null),
+});
+const channelOptions = computed(() => [
+    { value: '', label: "Don't post to Slack" },
+    ...[...new Set([settings.slack_channel, ...(props.slackChannels ?? [])])]
+        .filter((name): name is string => Boolean(name))
+        .map((name) => ({ value: name, label: `#${name}` })),
+]);
 const account = useForm({ name: '', username: '', password: '', notes: '' });
 const run = useForm({ pull_request_number: '' as string | number });
 
@@ -187,12 +198,18 @@ const remove = () => {
 
                 <FormSection title="Reporting" description="Where you hear about results.">
                     <ToggleField v-model="settings.comment_on_pull_request" label="Comment results on the pull request" />
-                    <FormField v-if="slackConnected" label="Slack channel for failures" :error="settings.errors.slack_channel" class="md:col-span-2">
-                        <input v-model="settings.slack_channel" class="field" list="slack-channels" placeholder="shop-alerts" />
-                        <datalist id="slack-channels">
-                            <option v-for="channel in slackChannels ?? []" :key="channel" :value="channel" />
-                        </datalist>
-                    </FormField>
+                    <div v-if="slackConnected" class="md:col-span-2">
+                        <SearchSelect
+                            v-model="channel"
+                            label="Slack channel for failures"
+                            placeholder="Don't post to Slack"
+                            allow-custom
+                            :loading="slackChannels === undefined"
+                            :options="channelOptions"
+                            :error="settings.errors.slack_channel"
+                        />
+                        <p class="hint">A bot token must be invited to a private channel first.</p>
+                    </div>
                     <p v-else class="hint md:col-span-2">
                         <Link :href="route('connections.index')" class="text-ink font-medium underline">Connect Slack</Link> to post failures to a
                         channel.

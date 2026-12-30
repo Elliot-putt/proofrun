@@ -199,11 +199,11 @@ const changeAccount = (event: Event) =>
                         >, already filled in for you.
                     </li>
                     <li>Install it to your workspace.</li>
-                    <li>Under OAuth &amp; Permissions, copy the Bot User OAuth Token.</li>
+                    <li>Under OAuth &amp; Permissions, copy the bot token to post as Proofrun, or the user token to post as you.</li>
                 </ol>
                 <form class="mt-4 grid gap-4 md:grid-cols-2" @submit.prevent="saveSlack">
-                    <FormField label="Bot token" :error="slackForm.errors.bot_token">
-                        <input v-model="slackForm.bot_token" type="password" class="field" autocomplete="off" placeholder="xoxb-" />
+                    <FormField label="Bot or user token" :error="slackForm.errors.bot_token">
+                        <input v-model="slackForm.bot_token" type="password" class="field" autocomplete="off" placeholder="xoxb- or xoxp-" />
                     </FormField>
                     <div class="md:col-span-2"><button class="btn-secondary" :disabled="slackForm.processing">Connect Slack</button></div>
                 </form>

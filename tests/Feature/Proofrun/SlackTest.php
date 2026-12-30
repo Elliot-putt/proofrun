@@ -3,6 +3,7 @@
 namespace Tests\Feature\Proofrun;
 
 use App\Actions\Runs\PostFailureToSlack;
+use App\Contracts\SlackApi;
 use App\Enums\RunStatus;
 use App\Models\User;
 use Illuminate\Support\Facades\Http;
@@ -19,6 +20,19 @@ class SlackTest extends ProofrunTestCase
 
         $this->assertSame('Acme', $user->slackConnection()->sole()->workspace);
         $this->assertDatabaseMissing('slack_connections', ['bot_token' => 'xoxb-good']);
+
+        Http::fake(['slack.com/*' => Http::response(['ok' => true, 'team' => 'Acme'])]);
+        $this->actingAs($user)->post('/connections/slack', ['bot_token' => 'xoxp-mine'])->assertSessionHasNoErrors();
+        $this->actingAs($user)->post('/connections/slack', ['bot_token' => 'xapp-other'])->assertSessionHasErrors('bot_token');
+    }
+
+    public function test_private_channels_are_listed_only_when_the_token_allows_it(): void
+    {
+        Http::fakeSequence('slack.com/*')
+            ->push(['ok' => false, 'error' => 'missing_scope'])
+            ->push(['ok' => true, 'channels' => [['name' => 'shop'], ['name' => 'alerts']]]);
+
+        $this->assertSame(['alerts', 'shop'], app(SlackApi::class)->channels('xoxp-mine'));
     }
 
     public function test_a_failure_is_posted_once_per_commit_to_the_projects_channel(): void

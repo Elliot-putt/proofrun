@@ -15,7 +15,9 @@ const badges: Record<App.Enums.FixStatus, { tone: string; label: string }> = {
 </script>
 
 <template>
-    <p v-if="fixes.length === 0" class="hint">No fixes yet. Turn on automatic fixes in a project's settings, or press Try a fix on a failed run.</p>
+    <p v-if="fixes.length === 0" class="hint">
+        No fixes yet. One appears here when a run fails on a project with automatic fixes on, or when you press Try a fix.
+    </p>
     <ul v-else class="divide-sunk mt-3 divide-y">
         <li v-for="fix in fixes" :key="fix.id" class="flex flex-wrap items-center justify-between gap-3 py-3">
             <Link :href="route('runs.show', fix.runId)" class="hover:bg-paper min-w-0 flex-1 basis-64">
