@@ -2,6 +2,7 @@
 
 namespace App\Data\Dashboard;
 
+use App\Data\Costs\SpendData;
 use App\Data\Runs\RunSummaryData;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -24,6 +25,7 @@ class DashboardData extends Data
         public array $failing,
         public array $recent,
         public MetricsData $metrics,
+        public SpendData $spend,
     ) {
     }
 }

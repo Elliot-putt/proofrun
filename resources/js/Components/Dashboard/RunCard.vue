@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { money } from '@/utils/money';
 import { ago, runName } from '@/utils/format';
 import StatusBadge from '@/Components/StatusBadge.vue';
 import { Link } from '@inertiajs/vue3';
@@ -33,7 +34,7 @@ defineProps<{ title: string; empty: string; runs: App.Data.Runs.RunSummaryData[]
                 <div class="min-w-0 flex-[1_1_14rem]">
                     <Link :href="route('runs.show', run.id)" class="block truncate text-sm font-medium hover:underline">{{ runName(run) }}</Link>
                     <p class="text-ink-soft truncate text-xs">
-                        {{ run.project.name }}<template v-if="rerun && run.reason"> · {{ run.reason }}</template>
+                        {{ run.project.name }} · AI est. {{ money(run.cost) }}<template v-if="rerun && run.reason"> · {{ run.reason }}</template>
                     </p>
                 </div>
                 <div class="text-ink-soft flex items-center gap-2.5 text-xs">

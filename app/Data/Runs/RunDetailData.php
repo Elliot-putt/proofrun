@@ -2,6 +2,8 @@
 
 namespace App\Data\Runs;
 
+use App\Actions\Costs\SummariseSpend;
+use App\Data\Costs\CostData;
 use App\Enums\FixStatus;
 use App\Enums\RunStatus;
 use App\Enums\RunTrigger;
@@ -37,7 +39,9 @@ class RunDetailData extends Data
         public array $steps,
         public array $log,
         public array $screenshots,
+        public ?CostData $cost,
         public ?FixData $fix,
+        public CostData $fixCost,
         public bool $fixable,
     ) {
     }
@@ -56,6 +60,7 @@ class RunDetailData extends Data
                 ->map(fn (string $name) => new ScreenshotData($name, route('runs.screenshots.show', [$run, $name])))
                 ->all(),
             fix: $run->fix ? FixData::fromModel($run->fix) : null,
+            fixCost: app(SummariseSpend::class)->fixesFor($run),
             fixable: $run->status === RunStatus::Failed && $run->pull_request_number !== null && in_array($run->fix?->status, [null, FixStatus::Failed], true),
         );
     }

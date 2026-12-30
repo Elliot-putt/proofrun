@@ -2,6 +2,7 @@
 
 namespace App\Actions\Runs;
 
+use App\Actions\Costs\RecordUsage;
 use App\Contracts\Runner;
 use App\Enums\RunStatus;
 use App\Integrations\Runner\RunnerEndpointResolver;
@@ -21,6 +22,7 @@ readonly class CollectRunResult
         private PullTranscript $transcript,
         private RecordRunResult $record,
         private FailRun $fail,
+        private RecordUsage $usage,
     ) {
     }
 
@@ -58,6 +60,7 @@ readonly class CollectRunResult
             return;
         }
 
+        rescue(fn () => $this->usage->handle($run->charge, $state->usage));
         $this->transcript->handle($run, $endpoint);
 
         if (! $state->isRunning()) {

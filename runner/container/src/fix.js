@@ -175,8 +175,8 @@ export class FixRun extends Run {
     }
 
     async snapshot() {
-        const { id, status, result, log, error } = this;
+        const { id, status, result, log, error, usage } = this;
 
-        return { id, status, result, log, error, screenshots: [], changes: this.changes ?? [] };
+        return { id, status, result, log, error, usage, screenshots: [], changes: this.changes ?? [] };
     }
 }

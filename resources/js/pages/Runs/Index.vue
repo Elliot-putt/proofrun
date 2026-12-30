@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { money } from '@/utils/money';
 import { ago, duration, runName } from '@/utils/format';
 import StatusBadge from '@/Components/StatusBadge.vue';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
@@ -98,7 +99,7 @@ const value = (event: Event) => (event.target as HTMLSelectElement).value;
                             <StatusBadge :status="run.status" :label="run.statusLabel" />
                         </span>
                         <span class="text-ink-soft mt-1 block text-xs">
-                            {{ run.project.name }} · {{ ago(run.createdAt) }} · {{ duration(run.seconds) }}
+                            {{ run.project.name }} · {{ ago(run.createdAt) }} · {{ duration(run.seconds) }} · AI est. {{ money(run.cost) }}
                         </span>
                         <span v-if="run.reason" class="text-ink-soft mt-1 line-clamp-2 text-xs break-words">{{ run.reason }}</span>
                     </Link>
@@ -114,6 +115,7 @@ const value = (event: Event) => (event.target as HTMLSelectElement).value;
                             <th class="px-4 py-3">What happened</th>
                             <th class="px-4 py-3">Started by</th>
                             <th class="px-4 py-3 text-right">Took</th>
+                            <th class="px-4 py-3 text-right">AI cost (est.)</th>
                             <th class="px-4 py-3 text-right">When</th>
                         </tr>
                     </thead>
@@ -132,6 +134,7 @@ const value = (event: Event) => (event.target as HTMLSelectElement).value;
                             <td class="text-ink-soft max-w-md truncate px-4 py-2.5" :title="run.reason ?? ''">{{ run.reason ?? '—' }}</td>
                             <td class="text-ink-soft px-4 py-2.5">{{ run.trigger }}</td>
                             <td class="px-4 py-2.5 text-right whitespace-nowrap tabular-nums">{{ duration(run.seconds) }}</td>
+                            <td class="px-4 py-2.5 text-right whitespace-nowrap tabular-nums">{{ money(run.cost) }}</td>
                             <td class="text-ink-soft px-4 py-2.5 text-right whitespace-nowrap">{{ ago(run.createdAt) }}</td>
                         </tr>
                     </tbody>

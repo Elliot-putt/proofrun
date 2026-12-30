@@ -2,6 +2,7 @@
 
 namespace App\Actions\Fixes;
 
+use App\Actions\Costs\OpenCharge;
 use App\Contracts\GitHubApi;
 use App\Contracts\Runner;
 use App\Data\Integrations\FixJobData;
@@ -22,6 +23,7 @@ readonly class LaunchFix
         private RunnerEndpointResolver $endpoints,
         private ModelEnvironment $environment,
         private FixPromptBuilder $prompts,
+        private OpenCharge $charge,
     ) {
     }
 
@@ -48,6 +50,7 @@ readonly class LaunchFix
             timeoutSeconds: config('proofrun.runner.timeout_seconds'),
         ));
 
+        rescue(fn () => $this->charge->handle($project, $connection->modelId(), $run, $attempt));
         $attempt->update(['status' => FixStatus::Running, 'base_sha' => $base]);
 
         PollFix::dispatch($attempt)->delay(config('proofrun.runner.poll_seconds'));

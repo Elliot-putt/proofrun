@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { money } from '@/utils/money';
 import Conversation from '@/Components/Conversation.vue';
 import StatusBadge from '@/Components/StatusBadge.vue';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
@@ -41,6 +42,9 @@ const screenshotUrl = (name: string | null) => props.run.screenshots.find((shot)
             >
                 View the pull request
             </a>
+            <p class="hint">
+                AI cost (estimate): testing {{ money(run.cost) }}<template v-if="run.fixCost.sessions"> · fixing {{ money(run.fixCost) }}</template>
+            </p>
         </template>
 
         <div class="grid items-start gap-5 2xl:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]">

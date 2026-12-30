@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import SpendSummary from '@/Components/SpendSummary.vue';
 import Attention from '@/Components/Dashboard/Attention.vue';
 import Metrics from '@/Components/Dashboard/Metrics.vue';
 import Pipeline from '@/Components/Dashboard/Pipeline.vue';
@@ -73,6 +74,7 @@ const remaining = computed(() => steps.value.filter((step) => !step.done).length
             </section>
             <Attention v-if="dashboard.attention.length" :runs="dashboard.attention" />
             <Pipeline :stages="dashboard.stages" />
+            <SpendSummary :spend="dashboard.spend" />
             <div class="grid items-stretch gap-5 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
                 <Throughput :hours="dashboard.hours" />
                 <Metrics :metrics="dashboard.metrics" />

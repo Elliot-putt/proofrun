@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import SpendSummary from '@/Components/SpendSummary.vue';
 import CopyButton from '@/Components/CopyButton.vue';
 import FixList from '@/Components/FixList.vue';
 import FormField from '@/Components/FormField.vue';
@@ -23,9 +24,10 @@ const props = defineProps<{
     fixes: App.Data.Runs.FixListItemData[];
     slackConnected: boolean;
     slackChannels?: string[];
+    spend: App.Data.Costs.SpendData;
 }>();
 
-usePoll(10000, { only: ['runs', 'fixes'] });
+usePoll(10000, { only: ['runs', 'fixes', 'spend'] });
 
 const tabs = [
     { key: 'runs', label: 'Test runs' },
@@ -94,6 +96,8 @@ const remove = () => {
             <h1 class="page-title">{{ project.name }}</h1>
             <p class="hint">{{ project.repository }} · {{ project.deploy_branch }} · {{ project.app_url }}</p>
         </template>
+
+        <SpendSummary :spend="spend" />
 
         <div class="border-line flex gap-1 overflow-x-auto border-b" role="tablist">
             <button

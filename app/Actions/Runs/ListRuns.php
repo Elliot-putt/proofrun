@@ -24,7 +24,7 @@ readonly class ListRuns
 
         return TestRun::query()
             ->forUser($user)
-            ->with('project:id,name,public_id')
+            ->with(['project:id,name,public_id', 'charge'])
             ->when($statuses->isNotEmpty(), fn (Builder $query) => $query->whereIn('status', $statuses))
             ->when($filters->sinceTime(), fn (Builder $query, CarbonImmutable $since) => $query->where($filters->column(), '>=', $since))
             ->when($filters->hour, fn (Builder $query, string $hour) => $query->whereBetween('finished_at', [

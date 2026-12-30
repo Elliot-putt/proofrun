@@ -2,6 +2,7 @@
 
 namespace App\Actions\Dashboard;
 
+use App\Actions\Costs\SummariseSpend;
 use App\Data\Dashboard\DashboardData;
 use App\Data\Dashboard\HourData;
 use App\Data\Dashboard\MetricsData;
@@ -25,6 +26,10 @@ readonly class BuildDashboard
 
     private const LIST_LENGTH = 10;
 
+    public function __construct(private SummariseSpend $spend)
+    {
+    }
+
     public function handle(User $user): DashboardData
     {
         $week = $this->runs($user)
@@ -40,6 +45,7 @@ readonly class BuildDashboard
             failing: $this->list($this->runs($user)->unsuccessful()->where('created_at', '>=', now()->subWeek())),
             recent: $this->list($this->runs($user)),
             metrics: $this->metrics($week),
+            spend: $this->spend->forUser($user),
         );
     }
 
@@ -118,7 +124,7 @@ readonly class BuildDashboard
     /** @return list<RunSummaryData> */
     private function list(Builder $runs): array
     {
-        return $runs->with('project:id,name,public_id')
+        return $runs->with(['project:id,name,public_id', 'charge'])
             ->latest('id')
             ->limit(self::LIST_LENGTH)
             ->get()

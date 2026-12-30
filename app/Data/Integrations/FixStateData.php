@@ -15,12 +15,16 @@ class FixStateData extends Data
 
     private const PROTECTED = '#(^|/)(\.github|\.gitlab|\.circleci|\.buildkite|\.husky|\.githooks|\.git|\.devcontainer|\.vscode|bin|scripts)/|(^|/)(\.env[^/]*|\.gitlab-ci\.yml|\.gitmodules|\.npmrc|bitbucket-pipelines\.yml|azure-pipelines\.yml|Jenkinsfile|Dockerfile[^/]*|docker-compose[^/]*\.ya?ml|Makefile|justfile|Rakefile|Procfile|package\.json|composer\.json|[^/]*[.-]lock(\.[a-z]+)?|[^/]*\.lockb|go\.(mod|sum)|Gemfile|requirements[^/]*\.txt|pyproject\.toml|setup\.py|conftest\.py|phpunit\.xml[^/]*|[^/]*\.config\.[cm]?[jt]s|[^/]*\.(sh|bash|ps1))$#i';
 
-    /** @param list<array{path: string, content: string|null}> $changes */
+    /**
+     * @param  list<array{path: string, content: string|null}>  $changes
+     * @param  list<TokenUsageData>  $usage
+     */
     public function __construct(
         public string $status,
         public string $summary,
         public array $changes,
         public ?string $error,
+        public array $usage = [],
     ) {
     }
 
@@ -43,6 +47,7 @@ class FixStateData extends Data
             summary: Str::limit((string) data_get($state, 'result.summary'), config('proofrun.limits.text.summary'), ''),
             changes: $rejected ? [] : $changes->all(),
             error: $rejected ? 'The fix held files Proofrun will not commit.' : $error,
+            usage: TokenUsageData::listFromRunner(data_get($state, 'usage')),
         );
     }
 

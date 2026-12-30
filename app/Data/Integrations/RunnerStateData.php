@@ -14,6 +14,7 @@ class RunnerStateData extends Data
      * @param  list<array{title: string, status: string, detail: string, screenshot: string|null}>  $steps
      * @param  list<array{at: string, type: string, text: string}>  $log
      * @param  list<string>  $screenshots
+     * @param  list<TokenUsageData>  $usage
      */
     public function __construct(
         public string $status,
@@ -23,6 +24,7 @@ class RunnerStateData extends Data
         public array $log,
         public array $screenshots,
         public ?string $error,
+        public array $usage = [],
     ) {
     }
 
@@ -62,6 +64,7 @@ class RunnerStateData extends Data
                 ->values()
                 ->all(),
             error: is_string(data_get($state, 'error')) ? self::text($state['error'], 'error') : null,
+            usage: TokenUsageData::listFromRunner(data_get($state, 'usage')),
         );
     }
 

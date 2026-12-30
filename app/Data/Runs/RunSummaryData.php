@@ -2,6 +2,7 @@
 
 namespace App\Data\Runs;
 
+use App\Data\Costs\CostData;
 use App\Enums\RunStatus;
 use App\Enums\RunTrigger;
 use App\Models\TestRun;
@@ -24,6 +25,7 @@ class RunSummaryData extends Data
         public ?int $seconds,
         public string $createdAt,
         public ?string $finishedAt,
+        public ?CostData $cost,
     ) {
     }
 
@@ -42,6 +44,7 @@ class RunSummaryData extends Data
             seconds: $run->durationInSeconds(),
             createdAt: $run->created_at->toIso8601String(),
             finishedAt: $run->finished_at?->toIso8601String(),
+            cost: $run->charge ? CostData::fromCharge($run->charge) : null,
         );
     }
 }

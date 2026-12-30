@@ -23,6 +23,36 @@ return [
         'api_url' => env('PROOFRUN_GITHUB_API_URL', 'https://api.github.com'),
     ],
 
+    /**
+     * Prices are US dollars per million tokens, from https://platform.claude.com/docs/en/about-claude/pricing
+     * as of 30 December 2026. Cache writes use the five minute rate.
+     */
+    'costs' => [
+        'usd_to_gbp' => (float) (env('PROOFRUN_USD_TO_GBP') ?: 0.7837),
+        'prices' => [
+            'anthropic/claude-fable-5-2' => ['input' => 8, 'output' => 40, 'cache_write' => 10, 'cache_read' => 0.2],
+            'anthropic/claude-mythos-5-2' => ['input' => 8, 'output' => 40, 'cache_write' => 10, 'cache_read' => 0.2],
+            'anthropic/claude-fable-5-1' => ['input' => 10, 'output' => 50, 'cache_write' => 12.5, 'cache_read' => 0.25],
+            'anthropic/claude-mythos-5-1' => ['input' => 10, 'output' => 50, 'cache_write' => 12.5, 'cache_read' => 0.25],
+            'anthropic/claude-fable-5' => ['input' => 10, 'output' => 50, 'cache_write' => 12.5, 'cache_read' => 1],
+            'anthropic/claude-mythos-5' => ['input' => 10, 'output' => 50, 'cache_write' => 12.5, 'cache_read' => 1],
+            'anthropic/claude-opus-5-6' => ['input' => 4, 'output' => 20, 'cache_write' => 5, 'cache_read' => 0.2],
+            'anthropic/claude-opus-5-5' => ['input' => 4, 'output' => 20, 'cache_write' => 5, 'cache_read' => 0.2],
+            'anthropic/claude-opus-5' => ['input' => 5, 'output' => 25, 'cache_write' => 6.25, 'cache_read' => 0.5],
+            'anthropic/claude-opus-4-8' => ['input' => 5, 'output' => 25, 'cache_write' => 6.25, 'cache_read' => 0.5],
+            'anthropic/claude-opus-4-7' => ['input' => 5, 'output' => 25, 'cache_write' => 6.25, 'cache_read' => 0.5],
+            'anthropic/claude-opus-4-6' => ['input' => 5, 'output' => 25, 'cache_write' => 6.25, 'cache_read' => 0.5],
+            'anthropic/claude-opus-4-5' => ['input' => 5, 'output' => 25, 'cache_write' => 6.25, 'cache_read' => 0.5],
+            'anthropic/claude-sonnet-5-6' => ['input' => 2, 'output' => 10, 'cache_write' => 2.5, 'cache_read' => 0.1],
+            'anthropic/claude-sonnet-5-5' => ['input' => 2, 'output' => 10, 'cache_write' => 2.5, 'cache_read' => 0.1],
+            'anthropic/claude-sonnet-5' => ['input' => 2, 'output' => 10, 'cache_write' => 2.5, 'cache_read' => 0.2],
+            'anthropic/claude-sonnet-4-6' => ['input' => 3, 'output' => 15, 'cache_write' => 3.75, 'cache_read' => 0.3],
+            'anthropic/claude-sonnet-4-5' => ['input' => 3, 'output' => 15, 'cache_write' => 3.75, 'cache_read' => 0.3],
+            'anthropic/claude-haiku-4-5' => ['input' => 1, 'output' => 5, 'cache_write' => 1.25, 'cache_read' => 0.1],
+            'anthropic/claude-haiku-5-5' => ['input' => 0.1, 'output' => 0.5, 'cache_write' => 0.125, 'cache_read' => 0.01, 'long' => ['above' => 100_000, 'input' => 0.5, 'output' => 2.5, 'cache_write' => 0.625, 'cache_read' => 0.05]],
+        ],
+    ],
+
     'limits' => [
         'steps' => 30,
         'log_entries' => 300,

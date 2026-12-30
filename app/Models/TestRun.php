@@ -71,6 +71,11 @@ class TestRun extends Model
         return $this->hasOne(FixAttempt::class)->latestOfMany();
     }
 
+    public function charge(): HasOne
+    {
+        return $this->hasOne(AiCharge::class)->whereNull('fix_attempt_id');
+    }
+
     public function project(): BelongsTo
     {
         return $this->belongsTo(Project::class);

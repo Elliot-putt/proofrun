@@ -2,6 +2,7 @@
 
 namespace App\Data\Runs;
 
+use App\Data\Costs\CostData;
 use App\Enums\FixStatus;
 use App\Models\FixAttempt;
 use Spatie\LaravelData\Data;
@@ -20,6 +21,7 @@ class FixListItemData extends Data
         public ?string $summary,
         public ?string $pullRequestUrl,
         public string $createdAt,
+        public ?CostData $cost,
     ) {
     }
 
@@ -37,6 +39,7 @@ class FixListItemData extends Data
             summary: $attempt->error ?? $attempt->summary,
             pullRequestUrl: $attempt->pull_request_url,
             createdAt: $attempt->created_at->toIso8601String(),
+            cost: $attempt->charge ? CostData::fromCharge($attempt->charge) : null,
         );
     }
 }

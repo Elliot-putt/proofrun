@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 #[Fillable(['status', 'base_sha', 'summary', 'changes', 'branch', 'pull_request_number', 'pull_request_url', 'error'])]
 class FixAttempt extends Model
@@ -23,6 +24,11 @@ class FixAttempt extends Model
     public function uniqueIds(): array
     {
         return ['public_id'];
+    }
+
+    public function charge(): HasOne
+    {
+        return $this->hasOne(AiCharge::class);
     }
 
     public function testRun(): BelongsTo

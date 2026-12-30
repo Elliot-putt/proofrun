@@ -110,6 +110,7 @@ test('a run finishes with a redacted log, last result block and screenshots', as
 
     assert.equal(body.status, 'finished');
     assert.equal(body.error, null);
+    assert.deepEqual(body.usage, [{ input: 100, output: 20, reasoning: 5, cacheRead: 30, cacheWrite: 40, cost: 0 }]);
     assert.equal(body.result.verdict, 'passed');
     assert.equal(body.result.summary, 'saw <secret>ADMIN_PASSWORD</secret>');
     assert.equal(body.result.steps[0].screenshot, '01-login.png');
@@ -154,6 +155,7 @@ test('a run is killed at its timeout', async () => {
 
     assert.equal(body.status, 'errored');
     assert.match(body.error, /timed out/);
+    assert.equal(body.usage.length, 1);
 });
 
 test('a silently retrying provider error is reported', async () => {

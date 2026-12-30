@@ -1,9 +1,13 @@
 <script setup lang="ts">
+import { money } from '@/utils/money';
 import ProviderIcon from '@/Components/ProviderIcon.vue';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 import { Head, Link } from '@inertiajs/vue3';
 
-defineProps<{ projects: App.Data.Projects.ProjectListItemData[] }>();
+defineProps<{
+    projects: App.Data.Projects.ProjectListItemData[];
+    costs: Record<string, App.Data.Costs.CostData>;
+}>();
 </script>
 
 <template>
@@ -29,7 +33,9 @@ defineProps<{ projects: App.Data.Projects.ProjectListItemData[] }>();
                     <ProviderIcon name="github" />
                     <span class="truncate">{{ project.repository }} → {{ project.branch }}</span>
                 </p>
-                <p class="mt-2 text-xs text-gray-500">{{ project.runs }} runs{{ project.enabled ? '' : ' · paused' }}</p>
+                <p class="mt-2 text-xs text-gray-500">
+                    {{ project.runs }} runs · AI est. {{ money(costs[project.id] ?? null) }}{{ project.enabled ? '' : ' · paused' }}
+                </p>
             </Link>
         </div>
     </AuthenticatedLayout>

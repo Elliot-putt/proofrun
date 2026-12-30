@@ -61,6 +61,17 @@ declare namespace App {
                 createAppUrl: string;
             };
         }
+        namespace Costs {
+            export type CostData = {
+                pounds: number | null;
+                sessions: number;
+                unknown: number;
+            };
+            export type SpendData = {
+                week: App.Data.Costs.CostData;
+                allTime: App.Data.Costs.CostData;
+            };
+        }
         namespace Dashboard {
             export type DashboardData = {
                 today: App.Data.Dashboard.TodayData;
@@ -70,6 +81,7 @@ declare namespace App {
                 failing: App.Data.Runs.RunSummaryData[];
                 recent: App.Data.Runs.RunSummaryData[];
                 metrics: App.Data.Dashboard.MetricsData;
+                spend: App.Data.Costs.SpendData;
             };
             export type HourData = {
                 hour: string;
@@ -202,6 +214,7 @@ declare namespace App {
                 summary: string | null;
                 pullRequestUrl: string | null;
                 createdAt: string;
+                cost: App.Data.Costs.CostData | null;
             };
             export type ProjectReferenceData = {
                 id: string;
@@ -227,7 +240,9 @@ declare namespace App {
                 steps: App.Data.Runs.RunStepData[];
                 log: App.Data.Runs.RunLogEntryData[];
                 screenshots: App.Data.Runs.ScreenshotData[];
+                cost: App.Data.Costs.CostData | null;
                 fix: App.Data.Runs.FixData | null;
+                fixCost: App.Data.Costs.CostData;
                 fixable: boolean;
             };
             export type RunEventData = {
@@ -286,6 +301,7 @@ declare namespace App {
                 seconds: number | null;
                 createdAt: string;
                 finishedAt: string | null;
+                cost: App.Data.Costs.CostData | null;
             };
             export type ScreenshotData = {
                 name: string;

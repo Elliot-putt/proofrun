@@ -8,6 +8,13 @@ const emit = (type, extra) => console.log(JSON.stringify({ type, ...extra }));
 const text = (value) => emit('text', { part: { text: value } });
 const block = (value) => `\`\`\`json\n${JSON.stringify(value)}\n\`\`\``;
 
+const step = (input, output) =>
+    emit('step_finish', { part: { reason: 'stop', cost: 0, tokens: { input, output, reasoning: 5, cache: { read: 30, write: 40 } } } });
+
+if (!prompt.startsWith('boom')) {
+    step(100, 20);
+}
+
 if (prompt.startsWith('fix')) {
     writeFileSync('app.js', 'fixed\n');
     symlinkSync('/etc/hosts', 'escape');

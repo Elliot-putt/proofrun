@@ -17,7 +17,7 @@ readonly class ListFixes
     public function handle(User $user, ?Project $project = null): Collection
     {
         return FixAttempt::query()
-            ->with('testRun.project:id,name')
+            ->with(['testRun.project:id,name', 'charge'])
             ->whereHas('testRun', fn (Builder $runs) => $runs
                 ->whereIn('project_id', $project ? [$project->id] : $user->projects()->select('id')))
             ->latest('id')

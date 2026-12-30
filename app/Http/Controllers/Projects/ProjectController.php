@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Projects;
 
 use App\Actions\Connections\ListAiConnections;
+use App\Actions\Costs\SummariseSpend;
 use App\Actions\Fixes\ListFixes;
 use App\Actions\Projects\CreateProject;
 use App\Actions\Projects\DeleteProject;
@@ -27,10 +28,11 @@ class ProjectController extends Controller
 {
     private const RECENT_RUNS = 30;
 
-    public function index(Request $request): Response
+    public function index(Request $request, SummariseSpend $spend): Response
     {
         return Inertia::render('Projects/Index', [
             'projects' => ProjectListItemData::collect($request->user()->projects()->withCount('runs')->latest('id')->get()),
+            'costs' => $spend->byProject($request->user()),
         ]);
     }
 
@@ -54,17 +56,18 @@ class ProjectController extends Controller
         return to_route('projects.show', $project)->with('deployToken', $rotate->handle($project));
     }
 
-    public function show(Request $request, Project $project, ListAiConnections $aiConnections, SlackApi $slack, ListFixes $fixes): Response
+    public function show(Request $request, Project $project, ListAiConnections $aiConnections, SlackApi $slack, ListFixes $fixes, SummariseSpend $spend): Response
     {
         $token = $request->user()->slackConnection?->bot_token;
 
         return Inertia::render('Projects/Show', [
             'project' => ProjectData::fromModel($project),
             'credentials' => CredentialData::collect($project->credentials),
-            'runs' => RunSummaryData::collect($project->runs()->with('project:id,name,public_id')->latest('id')->limit(self::RECENT_RUNS)->get()),
+            'runs' => RunSummaryData::collect($project->runs()->with(['project:id,name,public_id', 'charge'])->latest('id')->limit(self::RECENT_RUNS)->get()),
             'aiConnections' => $aiConnections->handle($request->user()),
             'deployToken' => $request->session()->get('deployToken'),
             'fixes' => $fixes->handle($request->user(), $project),
+            'spend' => $spend->forProject($project),
             'slackConnected' => $token !== null,
             'slackChannels' => Inertia::defer(fn () => $token ? rescue(fn () => $slack->channels($token), []) : []),
             'deployUrl' => route('api.deployments.store'),

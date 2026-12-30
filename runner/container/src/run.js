@@ -31,6 +31,7 @@ export class Run {
         this.log = [];
         this.events = [];
         this.texts = [];
+        this.usage = [];
         this.lastError = null;
         this.stderr = '';
         this.stopReason = null;
@@ -229,6 +230,14 @@ export class Run {
         } else if (event.type === 'reasoning' && part.text) {
             this.record('thinking', { text: part.text });
         } else if (event.type === 'step_finish') {
+            this.usage.push({
+                input: part.tokens?.input ?? 0,
+                output: part.tokens?.output ?? 0,
+                reasoning: part.tokens?.reasoning ?? 0,
+                cacheRead: part.tokens?.cache?.read ?? 0,
+                cacheWrite: part.tokens?.cache?.write ?? 0,
+                cost: part.cost ?? 0,
+            });
             this.record('usage', {
                 text: part.reason,
                 input: part.tokens?.input,
@@ -366,7 +375,7 @@ export class Run {
             };
         }
 
-        return { id: this.id, status: this.status, result, log: this.log, screenshots: names, error: this.error };
+        return { id: this.id, status: this.status, result, log: this.log, screenshots: names, error: this.error, usage: this.usage };
     }
 
     async destroy() {

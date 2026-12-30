@@ -2,6 +2,7 @@
 
 namespace App\Actions\Runs;
 
+use App\Actions\Costs\OpenCharge;
 use App\Contracts\GitHubApi;
 use App\Contracts\Runner;
 use App\Data\Integrations\RunnerJobData;
@@ -23,6 +24,7 @@ readonly class LaunchRun
         private GitHubApi $github,
         private PromptBuilder $prompts,
         private ModelEnvironment $environment,
+        private OpenCharge $charge,
     ) {
     }
 
@@ -35,7 +37,10 @@ readonly class LaunchRun
         $project = $run->project;
         $endpoint = $this->endpoints->for($project->user) ?? throw RunCannotStart::runnerMissing();
 
-        $this->runner->start($endpoint, $run->public_id, $this->job($run, $project));
+        $job = $this->job($run, $project);
+
+        $this->runner->start($endpoint, $run->public_id, $job);
+        rescue(fn () => $this->charge->handle($project, $job->model, $run));
 
         $run->update(['status' => RunStatus::Running, 'started_at' => now()]);
 

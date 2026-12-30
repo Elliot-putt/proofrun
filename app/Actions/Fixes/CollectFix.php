@@ -2,6 +2,7 @@
 
 namespace App\Actions\Fixes;
 
+use App\Actions\Costs\RecordUsage;
 use App\Contracts\Runner;
 use App\Enums\FixStatus;
 use App\Integrations\Runner\RunnerEndpointResolver;
@@ -18,6 +19,7 @@ readonly class CollectFix
         private RunnerEndpointResolver $endpoints,
         private OpenFixPullRequest $open,
         private FinishFix $finish,
+        private RecordUsage $usage,
     ) {
     }
 
@@ -39,6 +41,8 @@ readonly class CollectFix
 
             return;
         }
+
+        rescue(fn () => $this->usage->handle($attempt->charge, $state?->usage ?? []));
 
         if ($state?->isRunning() && ! $expired) {
             PollFix::dispatch($attempt)->delay(config('proofrun.runner.poll_seconds'));

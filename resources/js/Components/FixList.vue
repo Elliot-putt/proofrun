@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { money } from '@/utils/money';
 import StatusBadge from '@/Components/StatusBadge.vue';
 import { ago, runName } from '@/utils/format';
 import { Link } from '@inertiajs/vue3';
@@ -23,7 +24,8 @@ const badges: Record<App.Enums.FixStatus, { tone: string; label: string }> = {
             <Link :href="route('runs.show', fix.runId)" class="hover:bg-paper min-w-0 flex-1 basis-64">
                 <span class="text-ink block truncate text-sm font-medium">{{ runName(fix) }}</span>
                 <span class="block truncate text-xs text-gray-500">
-                    {{ fix.projectName }} · {{ ago(fix.createdAt) }}<template v-if="fix.summary"> · {{ fix.summary }}</template>
+                    {{ fix.projectName }} · {{ ago(fix.createdAt) }} · AI est. {{ money(fix.cost)
+                    }}<template v-if="fix.summary"> · {{ fix.summary }}</template>
                 </span>
             </Link>
             <StatusBadge :status="badges[fix.status].tone" :label="badges[fix.status].label" />
