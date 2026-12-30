@@ -1,11 +1,12 @@
 <script setup lang="ts">
+import CopyButton from '@/Components/CopyButton.vue';
 import InputError from '@/Components/InputError.vue';
 import ProjectFields from '@/Components/ProjectFields.vue';
 import RunList from '@/Components/RunList.vue';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 import type { AiConnection, RunSummary } from '@/types/proofrun';
 import { Head, Link, router, useForm, usePoll } from '@inertiajs/vue3';
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 
 const props = defineProps<{
     project: {
@@ -28,6 +29,19 @@ const props = defineProps<{
 }>();
 
 usePoll(10000, { only: ['runs'] });
+
+const tabs = [
+    { key: 'runs', label: 'Test runs' },
+    { key: 'accounts', label: 'Sign-in accounts' },
+    { key: 'deploy', label: 'Deploy trigger' },
+    { key: 'settings', label: 'Settings' },
+];
+const fromUrl = window.location.hash.slice(1);
+const tab = ref(props.deployToken ? 'deploy' : tabs.some((item) => item.key === fromUrl) ? fromUrl : 'runs');
+const open = (key: string) => {
+    tab.value = key;
+    window.history.replaceState(window.history.state, '', `#${key}`);
+};
 
 const settings = useForm({ ...props.project });
 const account = useForm({ name: '', username: '', password: '', notes: '' });
@@ -56,10 +70,26 @@ const remove = () => {
     <AuthenticatedLayout>
         <template #header>
             <h1 class="text-2xl font-semibold text-gray-900">{{ project.name }}</h1>
-            <p class="hint">{{ project.repository }}</p>
+            <p class="hint">{{ project.repository }} · {{ project.deploy_branch }} · {{ project.app_url }}</p>
         </template>
 
-        <section class="card">
+        <div class="flex flex-wrap gap-1 border-b border-gray-200" role="tablist">
+            <button
+                v-for="item in tabs"
+                :key="item.key"
+                type="button"
+                role="tab"
+                :aria-selected="tab === item.key"
+                class="-mb-px border-b-2 px-3 py-2 text-sm font-medium"
+                :class="tab === item.key ? 'border-black text-black' : 'border-transparent text-gray-500 hover:text-black'"
+                @click="open(item.key)"
+            >
+                {{ item.label }}
+                <span v-if="item.key === 'accounts'" class="ml-1 text-xs text-gray-400">{{ credentials.length }}</span>
+            </button>
+        </div>
+
+        <section v-show="tab === 'runs'" class="card">
             <h2 class="card-title">Test runs</h2>
             <form class="mt-3 flex flex-wrap items-end gap-3" @submit.prevent="run.post(route('projects.runs.store', project.id))">
                 <label class="field-label">
@@ -72,7 +102,7 @@ const remove = () => {
             <RunList :runs="runs" />
         </section>
 
-        <section class="card">
+        <section v-show="tab === 'deploy'" class="card">
             <h2 class="card-title">Tell Proofrun when you have deployed</h2>
             <p class="hint">
                 Call this from your pipeline once the deploy finishes. Send <code>commit</code> or <code>pull_request</code>. With the GitHub webhook
@@ -81,12 +111,14 @@ const remove = () => {
             <div v-if="deployToken" class="mt-3 rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
                 Copy this token into your CI secrets as <code>PROOFRUN_TOKEN</code>. It is shown once.
                 <code class="mt-2 block font-semibold break-all">{{ deployToken }}</code>
+                <CopyButton :text="deployToken" class="mt-2" />
             </div>
             <pre class="mt-3 overflow-x-auto rounded-md bg-gray-900 p-4 text-xs text-gray-100">{{ curl }}</pre>
+            <CopyButton :text="curl" class="mt-3 mr-3" />
             <Link :href="route('projects.token', project.id)" method="post" as="button" class="btn-secondary mt-3">Create a new token</Link>
         </section>
 
-        <section class="card">
+        <section v-show="tab === 'accounts'" class="card">
             <h2 class="card-title">Accounts to sign in with</h2>
             <p class="hint">Name each account by its role, such as Admin or Customer. The model sees the name, never the password.</p>
             <ul v-if="credentials.length" class="mt-3 divide-y divide-gray-100">
@@ -129,7 +161,7 @@ const remove = () => {
             </form>
         </section>
 
-        <section class="card">
+        <section v-show="tab === 'settings'" class="card">
             <h2 class="card-title">Settings</h2>
             <form
                 class="mt-4 grid gap-4 md:grid-cols-2"

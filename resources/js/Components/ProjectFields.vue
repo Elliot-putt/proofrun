@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import InputError from '@/Components/InputError.vue';
+import SearchSelect from '@/Components/SearchSelect.vue';
 import type { AiConnection } from '@/types/proofrun';
+import { computed } from 'vue';
 
-defineProps<{ aiConnections: AiConnection[] }>();
+const props = defineProps<{ aiConnections: AiConnection[] }>();
 
 const form = defineModel<{
     name: string;
@@ -13,6 +15,15 @@ const form = defineModel<{
     ai_connection_id: number | null;
     errors: Partial<Record<string, string>>;
 }>('form', { required: true });
+
+const modelOptions = computed(() => [
+    { value: '', label: 'My newest model' },
+    ...props.aiConnections.map((item) => ({ value: String(item.id), label: item.model, hint: item.label, icon: item.provider })),
+]);
+const chosenModel = computed({
+    get: () => String(form.value.ai_connection_id ?? ''),
+    set: (value: string) => (form.value.ai_connection_id = value === '' ? null : Number(value)),
+});
 </script>
 
 <template>
@@ -47,14 +58,8 @@ const form = defineModel<{
         ></textarea>
         <InputError :message="form.errors.instructions" />
     </label>
-    <label class="field-label md:col-span-2">
-        AI model
-        <select v-model="form.ai_connection_id" class="field">
-            <option :value="null">My newest model</option>
-            <option v-for="connection in aiConnections" :key="connection.id" :value="connection.id">
-                {{ connection.label }} · {{ connection.model }}
-            </option>
-        </select>
+    <div class="md:col-span-2">
+        <SearchSelect v-model="chosenModel" label="AI model" :options="modelOptions" />
         <InputError :message="form.errors.ai_connection_id" />
-    </label>
+    </div>
 </template>

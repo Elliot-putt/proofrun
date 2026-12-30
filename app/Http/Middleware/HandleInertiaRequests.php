@@ -35,7 +35,10 @@ class HandleInertiaRequests extends Middleware
                 'user' => $request->user(),
             ],
             'csrf_token' => csrf_token(),
-            'flash' => ['status' => fn () => $request->session()->get('status')],
+            'flash' => [
+                'status' => fn () => $request->session()->get('status'),
+                'error' => fn () => $request->session()->get('error'),
+            ],
             'githubLogin' => fn (): bool => app(GitHubAppCredentials::class)->configured(),
             'ziggy' => fn (): array => [
                 ...(new Ziggy())->toArray(),

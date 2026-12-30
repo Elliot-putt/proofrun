@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import InputError from '@/Components/InputError.vue';
+import ProviderIcon from '@/Components/ProviderIcon.vue';
+import ProviderPicker from '@/Components/ProviderPicker.vue';
 import SearchSelect from '@/Components/SearchSelect.vue';
 import StatusBadge from '@/Components/StatusBadge.vue';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
@@ -77,7 +79,15 @@ const changeAccount = (event: Event) =>
         </template>
 
         <section class="card">
-            <h2 class="card-title">GitHub</h2>
+            <div class="flex items-center justify-between gap-3">
+                <h2 class="card-title flex items-center gap-2"><ProviderIcon name="github" />GitHub</h2>
+                <span
+                    class="rounded-full px-2.5 py-0.5 text-xs font-medium"
+                    :class="github.accounts.length ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-600'"
+                >
+                    {{ github.accounts.length ? 'Connected' : 'Not connected' }}
+                </span>
+            </div>
 
             <template v-if="!github.configured">
                 <p class="hint">This Proofrun install has no GitHub App yet. It takes one click to create.</p>
@@ -111,7 +121,15 @@ const changeAccount = (event: Event) =>
         </section>
 
         <section class="card">
-            <h2 class="card-title">Cloudflare</h2>
+            <div class="flex items-center justify-between gap-3">
+                <h2 class="card-title flex items-center gap-2"><ProviderIcon name="cloudflare" />Cloudflare</h2>
+                <span
+                    class="rounded-full px-2.5 py-0.5 text-xs font-medium"
+                    :class="cloudflare.connection ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-600'"
+                >
+                    {{ cloudflare.connection ? 'Connected' : 'Not connected' }}
+                </span>
+            </div>
             <p class="hint">
                 Tests run in a container in your own Cloudflare account, so Cloudflare bills you directly. Containers need the Workers Paid plan.
             </p>
@@ -183,31 +201,31 @@ const changeAccount = (event: Event) =>
         <section class="card">
             <h2 class="card-title">AI models</h2>
             <p class="hint">The model that reads the change and drives the browser. Keys are stored encrypted.</p>
+            <p v-if="aiForm.provider === 'cloudflare-workers-ai'" class="hint">Workers AI uses your Cloudflare connection, so it needs no key.</p>
 
             <ul v-if="aiConnections.length" class="mt-3 divide-y divide-gray-100">
                 <li v-for="connection in aiConnections" :key="connection.id" class="flex items-center justify-between gap-4 py-2 text-sm">
-                    <span
-                        ><strong>{{ connection.label }}</strong> · {{ connection.model }}</span
-                    >
+                    <span class="flex min-w-0 items-center gap-2">
+                        <ProviderIcon :name="connection.provider" class="text-lg" />
+                        <strong>{{ connection.label }}</strong>
+                        <span class="truncate text-gray-600">{{ connection.model }}</span>
+                    </span>
                     <Link :href="route('ai.destroy', connection.id)" method="delete" as="button" class="text-red-700 hover:underline">Remove</Link>
                 </li>
             </ul>
 
             <form class="mt-4 grid gap-4 md:grid-cols-2" @submit.prevent="saveModel">
-                <label class="field-label">
-                    Provider
-                    <select v-model="aiForm.provider" class="field">
-                        <option v-for="item in providers" :key="item.value" :value="item.value">{{ item.label }}</option>
-                    </select>
+                <div class="md:col-span-2">
+                    <ProviderPicker v-model="aiForm.provider" :providers="providers" />
                     <InputError :message="aiForm.errors.provider" />
-                </label>
-                <div>
+                </div>
+                <div class="md:col-span-2">
                     <SearchSelect
                         v-model="aiForm.model"
                         label="Model"
                         placeholder="Choose a model"
                         allow-custom
-                        :options="models.map((model) => ({ value: model.id, label: model.name, hint: model.id }))"
+                        :options="models.map((model) => ({ value: model.id, label: model.name, hint: model.id, icon: aiForm.provider }))"
                     />
                     <InputError :message="aiForm.errors.model" />
                 </div>

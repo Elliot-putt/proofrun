@@ -1,10 +1,12 @@
 <script setup lang="ts">
+import ProviderIcon from '@/Components/ProviderIcon.vue';
 import { computed, nextTick, ref, useId, watch } from 'vue';
 
 export interface Option {
     value: string;
     label: string;
     hint?: string;
+    icon?: string;
 }
 
 const props = withDefaults(
@@ -48,7 +50,8 @@ const visible = computed<Option[]>(() => {
 
     return custom.value ? [...slice, custom.value] : slice;
 });
-const selected = computed(() => props.options.find((option) => option.value === model.value)?.label ?? model.value);
+const current = computed(() => props.options.find((option) => option.value === model.value));
+const selected = computed(() => current.value?.label ?? model.value);
 
 watch([query, () => props.options], () => {
     page.value = 0;
@@ -110,8 +113,11 @@ const leave = (event: FocusEvent) => {
             @click="open ? close() : show()"
             @keydown.down.prevent="show"
         >
-            <span :id="`${id}-value`" class="truncate" :class="selected ? 'text-gray-900' : 'text-gray-500'">
-                {{ selected || (loading ? 'Loading…' : placeholder) }}
+            <span class="flex min-w-0 items-center gap-2">
+                <ProviderIcon v-if="current?.icon" :name="current.icon" />
+                <span :id="`${id}-value`" class="truncate" :class="selected ? 'text-gray-900' : 'text-gray-500'">
+                    {{ selected || (loading ? 'Loading…' : placeholder) }}
+                </span>
             </span>
             <span aria-hidden="true" class="text-gray-400">▾</span>
         </button>
@@ -150,7 +156,10 @@ const leave = (event: FocusEvent) => {
                     @mousedown.prevent="choose(option)"
                     @mousemove="active = index"
                 >
-                    <span class="truncate">{{ option.label }}</span>
+                    <span class="flex min-w-0 items-center gap-2">
+                        <ProviderIcon v-if="option.icon" :name="option.icon" />
+                        <span class="truncate">{{ option.label }}</span>
+                    </span>
                     <span v-if="option.hint" class="shrink-0 text-xs text-gray-500">{{ option.hint }}</span>
                 </li>
             </ul>

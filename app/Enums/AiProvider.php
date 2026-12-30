@@ -18,11 +18,11 @@ enum AiProvider: string
     public function label(): string
     {
         return match ($this) {
-            self::Anthropic => 'Claude (Anthropic API key)',
+            self::Anthropic => 'Claude',
             self::OpenAi => 'OpenAI',
             self::Google => 'Gemini',
             self::Bedrock => 'AWS Bedrock',
-            self::CloudflareWorkersAi => 'Cloudflare Workers AI (uses your Cloudflare connection)',
+            self::CloudflareWorkersAi => 'Workers AI',
             self::OpenRouter => 'OpenRouter',
             self::Mistral => 'Mistral',
             self::Groq => 'Groq',

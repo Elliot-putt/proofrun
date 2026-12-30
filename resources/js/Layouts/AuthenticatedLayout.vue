@@ -4,7 +4,8 @@ import { computed } from 'vue';
 
 const page = usePage();
 const user = computed(() => page.props.auth.user);
-const status = computed(() => (page.props.flash as { status?: string } | undefined)?.status);
+const status = computed(() => page.props.flash.status);
+const error = computed(() => page.props.flash.error);
 
 const links = [
     { name: 'dashboard', label: 'Dashboard', match: 'dashboard' },
@@ -42,6 +43,7 @@ const links = [
 
         <main class="mx-auto max-w-6xl space-y-6 px-4 py-6">
             <p v-if="status" class="rounded-md border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800" role="status">{{ status }}</p>
+            <p v-if="error" class="rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800" role="alert">{{ error }}</p>
             <slot />
         </main>
     </div>

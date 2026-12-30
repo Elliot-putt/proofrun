@@ -17,7 +17,7 @@ declare module '@inertiajs/core' {
             appName: string;
             auth: Auth;
             csrf_token: string;
-            flash: { status: string | null };
+            flash: { status: string | null; error: string | null };
             githubLogin: boolean;
             ziggy: Config & { location: string };
         };

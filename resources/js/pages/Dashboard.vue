@@ -39,7 +39,16 @@ const steps = computed(() => [
         </template>
 
         <section v-if="steps.some((step) => !step.done)" class="card">
-            <h2 class="card-title">Get set up</h2>
+            <div class="flex items-center justify-between gap-3">
+                <h2 class="card-title">Get set up</h2>
+                <span class="text-sm text-gray-500">{{ steps.filter((step) => step.done).length }} of {{ steps.length }} done</span>
+            </div>
+            <div class="mt-3 h-1.5 overflow-hidden rounded-full bg-gray-100">
+                <div
+                    class="h-full bg-green-500 transition-all"
+                    :style="{ width: `${(steps.filter((step) => step.done).length / steps.length) * 100}%` }"
+                ></div>
+            </div>
             <ol class="mt-4 space-y-3">
                 <li v-for="(step, index) in steps" :key="step.title" class="flex items-start gap-3">
                     <span

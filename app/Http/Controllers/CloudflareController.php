@@ -37,7 +37,7 @@ class CloudflareController extends Controller
             $reason = Str::limit((string) ($request->query('error_description') ?: $request->query('error')), 300);
             Log::warning('Cloudflare sign-in was refused.', ['error' => $request->query('error'), 'reason' => $reason]);
 
-            return redirect()->route('connections.index')->with('status', "Cloudflare refused the sign-in: {$reason}");
+            return redirect()->route('connections.index')->with('error', "Cloudflare refused the sign-in: {$reason}");
         }
 
         try {
@@ -50,11 +50,11 @@ class CloudflareController extends Controller
                 Log::warning('Cloudflare sign-in was refused.', ['body' => (string) $exception->getResponse()?->getBody()]);
             }
 
-            return redirect()->route('connections.index')->with('status', 'Cloudflare sign-in did not complete. Try again.');
+            return redirect()->route('connections.index')->with('error', 'Cloudflare sign-in did not complete. Try again.');
         }
 
         if ($accounts === []) {
-            return redirect()->route('connections.index')->with('status', 'That Cloudflare sign-in has no accounts it can use.');
+            return redirect()->route('connections.index')->with('error', 'That Cloudflare sign-in has no accounts it can use.');
         }
 
         $this->connect($request->user(), [

@@ -39,7 +39,7 @@ class GitHubController extends Controller
         } catch (Throwable $exception) {
             report($exception);
 
-            return redirect()->route($request->user() ? 'connections.index' : 'login')->with('status', 'GitHub sign-in did not complete. Try again.');
+            return redirect()->route($request->user() ? 'connections.index' : 'login')->with('error', 'GitHub sign-in did not complete. Try again.');
         }
 
         $owner = GitHubAccount::query()->where('github_id', $github->getId())->first()?->user;
@@ -48,7 +48,7 @@ class GitHubController extends Controller
             abort_unless($current->hasVerifiedEmail(), 403, 'Verify your email address before connecting GitHub.');
 
             if ($owner && $owner->isNot($current)) {
-                return redirect()->route('connections.index')->with('status', 'That GitHub account is already connected to another user.');
+                return redirect()->route('connections.index')->with('error', 'That GitHub account is already connected to another user.');
             }
 
             $this->link($current, $github);
