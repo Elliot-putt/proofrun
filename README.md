@@ -182,7 +182,7 @@ The API uses Laravel Sanctum bearer tokens. Create a personal token under your p
 
 - **Instructions:** on a project's settings, **Generate from your repository** has your model read the code and draft how to get around the app. Nothing is saved until you do.
 - **Slack:** connect a bot token under Connections and pick a channel per project. A failed run is posted once per commit.
-- **Automatic fixes** (off by default): after a failure the runner downloads the repository with a read-only token, and your model edits files without running anything. Proofrun checks the changes, opens a draft pull request and links it from the run and the Slack post. CI, container and environment files are never changed, fork changes and failed fixes are left for a person, and the GitHub App needs **Contents: write**. Your CI runs on the branch it opens, so treat it like a pull request from someone you have not met.
+- **Automatic fixes** (off by default): after a failure the runner downloads the repository with a read-only token, and your model edits files without running anything. Proofrun checks the changes, opens a draft pull request and links it from the run and the Slack post. CI, build, dependency, script, container and environment files are never changed (where a private repository cannot hold drafts, the pull request is opened titled `[Unreviewed]`), fork changes and failed fixes are left for a person, and the GitHub App needs **Contents: write**. Your CI runs on the branch it opens, so treat it like a pull request from someone you have not met.
 
 ## Cloudflare login
 

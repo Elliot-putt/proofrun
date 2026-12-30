@@ -4,13 +4,26 @@ import { lstat, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises
 import path from 'node:path';
 import { promisify } from 'node:util';
 import { buildFixConfig } from './opencode.js';
+import { createRedactor } from './redact.js';
 import { Run } from './run.js';
 
 const MAX_ARCHIVE_BYTES = 100 * 1024 * 1024;
 const MAX_FILES = 20;
 const MAX_FILE_BYTES = 200 * 1024;
-const PROTECTED = /^(\.github|\.gitlab|\.circleci|\.buildkite|\.husky|\.githooks|\.git)\/|(^|\/)\.env|(^|\/)(\.gitlab-ci\.yml|bitbucket-pipelines\.yml|azure-pipelines\.yml|Jenkinsfile|Dockerfile|docker-compose[^/]*\.ya?ml)$/i;
+const PROTECTED = /(^|\/)(\.github|\.gitlab|\.circleci|\.buildkite|\.husky|\.githooks|\.git|\.devcontainer|\.vscode|bin|scripts)\/|(^|\/)(\.env[^\/]*|\.gitlab-ci\.yml|\.gitmodules|\.npmrc|bitbucket-pipelines\.yml|azure-pipelines\.yml|Jenkinsfile|Dockerfile[^\/]*|docker-compose[^\/]*\.ya?ml|Makefile|justfile|Rakefile|Procfile|package\.json|composer\.json|[^\/]*[.-]lock(\.[a-z]+)?|[^\/]*\.lockb|go\.(mod|sum)|Gemfile|requirements[^\/]*\.txt|pyproject\.toml|setup\.py|conftest\.py|phpunit\.xml[^\/]*|[^\/]*\.config\.[cm]?[jt]s|[^\/]*\.(sh|bash|ps1))$/i;
 const IGNORED = new Set(['node_modules', 'vendor', '.opencode']);
+
+async function removeLinks(directory) {
+    for (const entry of await readdir(directory, { withFileTypes: true })) {
+        const target = path.join(directory, entry.name);
+
+        if (entry.isSymbolicLink()) {
+            await rm(target, { force: true });
+        } else if (entry.isDirectory()) {
+            await removeLinks(target);
+        }
+    }
+}
 
 async function filesIn(root, directory = '') {
     const found = [];
@@ -95,6 +108,7 @@ export class FixRun extends Run {
         await writeFile(archive, Buffer.concat(chunks), { mode: 0o600 });
         await promisify(execFile)('tar', ['-xzf', archive, '-C', this.workDir, '--strip-components=1', '--no-same-owner']);
         await rm(archive);
+        await removeLinks(this.workDir);
     }
 
     async conclude(code) {
@@ -116,6 +130,8 @@ export class FixRun extends Run {
     }
 
     async collect() {
+        const { AWS_REGION, CLOUDFLARE_ACCOUNT_ID, ...credentials } = this.request.env;
+        const scrub = createRedactor({ ...credentials, ...this.request.secrets });
         const after = await fingerprints(this.workDir);
         const changed = [...after].filter(([file, print]) => this.before.get(file) !== print).map(([file]) => file);
         const deleted = [...this.before.keys()].filter((file) => !after.has(file));
@@ -137,7 +153,7 @@ export class FixRun extends Run {
             const bytes = await readFile(path.join(this.workDir, file));
             const content = bytes.toString('utf8');
 
-            if (size > MAX_FILE_BYTES || bytes.includes(0) || !Buffer.from(content, 'utf8').equals(bytes) || this.redact(content) !== content) {
+            if (size > MAX_FILE_BYTES || bytes.includes(0) || !Buffer.from(content, 'utf8').equals(bytes) || scrub(content) !== content) {
                 return this.refuse(`The fix wrote ${file} in a form Proofrun will not commit`);
             }
 

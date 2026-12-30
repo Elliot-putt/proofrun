@@ -5,6 +5,7 @@ namespace Tests\Feature\Proofrun;
 use App\Actions\Fixes\CollectFix;
 use App\Actions\Fixes\LaunchFix;
 use App\Actions\Runs\PublishRunResult;
+use App\Data\Integrations\FixStateData;
 use App\Enums\FixStatus;
 use App\Enums\RunStatus;
 use App\Jobs\PollFix;
@@ -52,6 +53,15 @@ class AutoFixTest extends ProofrunTestCase
 
         $this->assertSame(FixStatus::Failed, $attempt->refresh()->status);
         Http::assertNotSent(fn ($request) => str_contains($request->url(), 'git/trees') && $request->method() === 'POST');
+    }
+
+    public function test_files_that_ci_executes_are_refused(): void
+    {
+        foreach (['package.json', 'deploy.sh', 'Makefile', 'vite.config.ts', 'src/../x.php', '.devcontainer/a.json'] as $path) {
+            $this->assertSame([], FixStateData::fromRunner(['changes' => [['path' => $path, 'content' => 'x']]])->changes, $path);
+        }
+
+        $this->assertCount(1, FixStateData::fromRunner(['changes' => [['path' => 'app/Order.php', 'content' => 'x']]])->changes);
     }
 
     public function test_a_failing_fix_is_not_fixed_again(): void

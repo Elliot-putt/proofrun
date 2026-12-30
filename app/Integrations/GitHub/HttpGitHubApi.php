@@ -161,6 +161,10 @@ class HttpGitHubApi implements GitHubApi
         $baseTree = $github()->get("{$repository}/git/commits/{$baseSha}")->throw()->json('tree.sha');
         $modes = collect($github()->get("{$repository}/git/trees/{$baseTree}", ['recursive' => 1])->throw()->json('tree'))->pluck('mode', 'path');
 
+        if (collect($changes)->contains(fn (array $change) => in_array($modes->get($change['path']), ['120000', '160000'], true))) {
+            throw new ConnectionFailed('The fix replaced a link or submodule, which Proofrun will not commit.');
+        }
+
         $entries = collect($changes)->map(fn (array $change) => [
             'path' => $change['path'],
             'mode' => $modes->get($change['path'], '100644'),
@@ -175,8 +179,8 @@ class HttpGitHubApi implements GitHubApi
         $pullRequest = ['title' => $title, 'head' => $branch, 'base' => $project->deploy_branch, 'body' => $body];
         $response = $github()->post("{$repository}/pulls", [...$pullRequest, 'draft' => true]);
 
-        if ($response->status() === 422) {
-            $response = $github()->post("{$repository}/pulls", $pullRequest);
+        if ($response->status() === 422 && Str::contains($response->body(), 'Draft pull requests are not supported', true)) {
+            $response = $github()->post("{$repository}/pulls", [...$pullRequest, 'title' => "[Unreviewed] {$title}"]);
         }
 
         $this->written($response);

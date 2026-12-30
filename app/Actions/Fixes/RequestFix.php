@@ -9,6 +9,7 @@ use App\Integrations\Runner\RunnerEndpointResolver;
 use App\Jobs\StartFix;
 use App\Models\FixAttempt;
 use App\Models\TestRun;
+use Illuminate\Support\Facades\Cache;
 
 readonly class RequestFix
 {
@@ -48,6 +49,11 @@ readonly class RequestFix
 
     public function handle(TestRun $run): ?FixAttempt
     {
+        return Cache::lock("fix:{$run->project_id}:{$run->pull_request_number}", 60)->get(fn () => $this->queue($run)) ?: null;
+    }
+
+    private function queue(TestRun $run): ?FixAttempt
+    {
         if ($this->refusal($run) !== null) {
             return null;
         }
@@ -65,7 +71,7 @@ readonly class RequestFix
             ->where('status', '!=', FixStatus::Failed)
             ->whereHas('testRun', fn ($runs) => $runs
                 ->where('project_id', $run->project_id)
-                ->where(fn ($same) => $same->whereKey($run->id)->when($run->commit_sha, fn ($query, string $sha) => $query->orWhere('commit_sha', $sha))))
+                ->where(fn ($same) => $same->whereKey($run->id)->orWhere('pull_request_number', $run->pull_request_number)->when($run->commit_sha, fn ($query, string $sha) => $query->orWhere('commit_sha', $sha))))
             ->exists();
     }
 }

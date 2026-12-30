@@ -13,7 +13,7 @@ class FixStateData extends Data
 
     private const MAX_BYTES = 200 * 1024;
 
-    private const PROTECTED = '#^(\.github|\.gitlab|\.circleci|\.buildkite|\.husky|\.githooks|\.git)/|(^|/)\.env|(^|/)(\.gitlab-ci\.yml|bitbucket-pipelines\.yml|azure-pipelines\.yml|Jenkinsfile|Dockerfile|docker-compose[^/]*\.ya?ml)$#i';
+    private const PROTECTED = '#(^|/)(\.github|\.gitlab|\.circleci|\.buildkite|\.husky|\.githooks|\.git|\.devcontainer|\.vscode|bin|scripts)/|(^|/)(\.env[^/]*|\.gitlab-ci\.yml|\.gitmodules|\.npmrc|bitbucket-pipelines\.yml|azure-pipelines\.yml|Jenkinsfile|Dockerfile[^/]*|docker-compose[^/]*\.ya?ml|Makefile|justfile|Rakefile|Procfile|package\.json|composer\.json|[^/]*[.-]lock(\.[a-z]+)?|[^/]*\.lockb|go\.(mod|sum)|Gemfile|requirements[^/]*\.txt|pyproject\.toml|setup\.py|conftest\.py|phpunit\.xml[^/]*|[^/]*\.config\.[cm]?[jt]s|[^/]*\.(sh|bash|ps1))$#i';
 
     /** @param list<array{path: string, content: string|null}> $changes */
     public function __construct(
