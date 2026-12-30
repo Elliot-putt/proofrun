@@ -3,6 +3,8 @@
 namespace Tests\Feature\Proofrun;
 
 use App\Enums\RunStatus;
+use App\Models\Project;
+use App\Models\TestRun;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Inertia\Testing\AssertableInertia;
@@ -15,9 +17,8 @@ class RunsTest extends ProofrunTestCase
         $project = $this->project($user);
         $other = $this->project(User::factory()->create());
 
-        foreach ([[$project, RunStatus::Passed], [$project, RunStatus::Errored], [$other, RunStatus::Errored]] as [$owner, $status]) {
-            $owner->runs()->create(['status' => $status, 'trigger' => 'manual', 'finished_at' => now()]);
-        }
+        collect([[$project, RunStatus::Passed], [$project, RunStatus::Errored], [$other, RunStatus::Errored]])
+            ->eachSpread(fn (Project $owner, RunStatus $status) => TestRun::factory()->for($owner)->finished($status)->create());
 
         $this->actingAs($user)->get('/runs?status=untested&since=24h&on=finished')->assertOk()->assertInertia(
             fn (AssertableInertia $page) => $page->has('runs.data', 1)->where('runs.data.0.status', 'errored')
@@ -27,7 +28,7 @@ class RunsTest extends ProofrunTestCase
     public function test_a_conversation_is_encrypted_and_private(): void
     {
         $user = User::factory()->create();
-        $run = $this->project($user)->runs()->create(['status' => RunStatus::Failed, 'trigger' => 'manual']);
+        $run = $this->testRun($this->project($user), RunStatus::Failed);
         $run->events()->create(['seq' => 1, 'kind' => 'assistant', 'payload' => ['text' => 'The button is missing'], 'created_at' => now()]);
 
         $this->assertStringNotContainsString('button', DB::table('run_events')->value('payload'));

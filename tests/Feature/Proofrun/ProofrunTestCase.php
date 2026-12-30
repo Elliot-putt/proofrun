@@ -2,8 +2,10 @@
 
 namespace Tests\Feature\Proofrun;
 
+use App\Enums\RunStatus;
 use App\Models\GitHubApp;
 use App\Models\Project;
+use App\Models\TestRun;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
@@ -45,18 +47,20 @@ abstract class ProofrunTestCase extends TestCase
         $user->githubAccounts()->firstOrCreate(['github_id' => 1000 + $user->id], ['login' => 'octo']);
         $user->aiConnections()->firstOrCreate(['provider' => 'anthropic', 'model' => 'claude-test'], ['api_key' => 'sk-test']);
 
-        $project = $user->projects()->create([
-            'name' => 'Shop',
-            'repository' => 'acme/shop',
-            'installation_id' => 99,
-            'deploy_branch' => 'main',
-            'app_url' => 'https://staging.example.com/login',
-            'instructions' => 'Sign in as Admin & open <Orders>.',
-            'deploy_token_hash' => Project::hashToken(self::TOKEN.(Project::count() ?: '')),
-        ]);
+        $project = Project::factory()->for($user)->withDeployToken(self::TOKEN.(Project::count() ?: ''))->create();
         $project->credentials()->create(['name' => 'Admin', 'username' => 'admin@example.com', 'password' => 'hunter2-secret']);
 
         return $project;
+    }
+
+    protected function testRun(Project $project, RunStatus $status = RunStatus::Passed): TestRun
+    {
+        return TestRun::factory()->for($project)->status($status)->create();
+    }
+
+    protected function png(): string
+    {
+        return "\x89PNG\r\n\x1a\n".'pixels';
     }
 
     /** @return array<string, mixed> */

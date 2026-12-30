@@ -19,6 +19,7 @@ declare module '@inertiajs/core' {
             csrf_token: string;
             flash: { status: string | null; error: string | null };
             githubLogin: boolean;
+            sidebar: App.Data.Dashboard.SidebarData | null;
             ziggy: Config & { location: string };
         };
     }

@@ -1,0 +1,36 @@
+<?php
+
+namespace App\Actions\Runs;
+
+use App\Contracts\GitHubApi;
+use App\Enums\RunStatus;
+use App\Models\TestRun;
+use App\Services\Runs\ResultComment;
+use Illuminate\Support\Str;
+
+readonly class PublishRunResult
+{
+    public function __construct(
+        private GitHubApi $github,
+        private ResultComment $comment,
+    ) {
+    }
+
+    public function handle(TestRun $run): void
+    {
+        if ($run->pull_request_number === null) {
+            return;
+        }
+
+        rescue(function () use ($run) {
+            $project = $run->project;
+            $label = 'proofrun: '.Str::replace('_', ' ', $run->status->value);
+
+            $this->github->setResultLabel($project, $run->pull_request_number, $label);
+
+            if ($project->comment_on_pull_request && $run->status !== RunStatus::Skipped) {
+                $this->github->comment($project, $run->pull_request_number, $this->comment->for($run));
+            }
+        });
+    }
+}

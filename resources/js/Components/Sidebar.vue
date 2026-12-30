@@ -4,16 +4,7 @@ import StatusBadge from '@/Components/StatusBadge.vue';
 import { Link, usePage, usePoll } from '@inertiajs/vue3';
 import { computed } from 'vue';
 
-interface Status {
-    running: number;
-    queued: number;
-    waiting: number;
-    failed: number;
-    runner: boolean;
-    model: boolean;
-    github: boolean;
-    latest: { id: string; status: string; statusLabel: string; pullRequestNumber: number | null; title: string | null } | null;
-}
+type Status = App.Data.Dashboard.SidebarData;
 
 const page = usePage();
 const status = computed(() => (page.props as unknown as { sidebar: Status }).sidebar);

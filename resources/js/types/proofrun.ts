@@ -1,17 +1,9 @@
-export interface RunSummary {
-    id: string;
-    status: string;
-    statusLabel: string;
-    pullRequestNumber: number | null;
-    title: string | null;
-    commit: string | null;
-    project: { id: string; name: string };
-    createdAt: string;
-}
-
-export interface AiConnection {
-    id: number;
-    provider: string;
-    label: string;
-    model: string;
-}
+export type RunSummary = App.Data.Runs.RunSummaryData;
+export type RunDetail = App.Data.Runs.RunDetailData;
+export type RunEvent = App.Data.Runs.RunEventData;
+export type RunFilters = App.Data.Runs.RunFiltersData;
+export type AiConnection = App.Data.Connections.AiConnectionData;
+export type AiProviderOption = App.Data.Connections.AiProviderData;
+export type Dashboard = App.Data.Dashboard.DashboardData;
+export type SidebarStatus = App.Data.Dashboard.SidebarData;
+export type User = App.Data.UserData;

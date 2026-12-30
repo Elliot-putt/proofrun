@@ -1,0 +1,252 @@
+<?php
+
+namespace App\Integrations\GitHub;
+
+use App\Contracts\GitHubApi;
+use App\Data\Integrations\GitHubAppRegistrationData;
+use App\Data\Integrations\PullRequestData;
+use App\Data\Integrations\PullRequestFileData;
+use App\Data\Integrations\RepositoryData;
+use App\Exceptions\ConnectionFailed;
+use App\Models\GitHubAccount;
+use App\Models\Project;
+use App\Models\User;
+use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Http\Client\PendingRequest;
+use Illuminate\Http\Client\Pool;
+use Illuminate\Http\Client\RequestException;
+use Illuminate\Http\Client\Response;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Str;
+use Throwable;
+
+class HttpGitHubApi implements GitHubApi
+{
+    private const PAGE_SIZE = 100;
+
+    private const MAXIMUM_PAGES = 20;
+
+    private const LABEL_PREFIX = 'proofrun:';
+
+    public function __construct(
+        private readonly GitHubAppCredentials $credentials,
+        private readonly GitHubAppJwt $jwt,
+    ) {
+    }
+
+    public function repositoriesFor(User $user, bool $fresh = false): Collection
+    {
+        $accounts = $user->githubAccounts()->orderBy('id')->get();
+        $failures = collect();
+
+        $repositories = $accounts->flatMap(function (GitHubAccount $account) use ($fresh, $failures) {
+            try {
+                return $this->cachedRepositories($account, $fresh);
+            } catch (ConnectionFailed|RequestException|ConnectionException $exception) {
+                report($exception);
+                $failures->push($exception);
+
+                return [];
+            }
+        });
+
+        if ($failures->count() === $accounts->count()) {
+            throw $failures->first() ?? new ConnectionFailed('Connect your GitHub account first.');
+        }
+
+        return $repositories->unique('fullName')->values();
+    }
+
+    public function forgetRepositories(GitHubAccount $account): void
+    {
+        Cache::forget($this->repositoriesCacheKey($account));
+    }
+
+    public function canWrite(Project $project): bool
+    {
+        return $project->user->githubAccounts()->pluck('login')->contains(
+            fn (string $login) => in_array(
+                $this->asInstallation($project)->get("/repos/{$project->repository}/collaborators/{$login}/permission")->json('permission'),
+                ['admin', 'write'],
+                true,
+            )
+        );
+    }
+
+    public function pullRequest(Project $project, int $number): ?PullRequestData
+    {
+        $response = $this->asInstallation($project)->get("/repos/{$project->repository}/pulls/{$number}");
+
+        return $response->successful() ? PullRequestData::fromGitHub($response->json()) : null;
+    }
+
+    public function pullRequestFiles(Project $project, int $number): Collection
+    {
+        $files = $this->asInstallation($project)
+            ->get("/repos/{$project->repository}/pulls/{$number}/files", ['per_page' => self::PAGE_SIZE])
+            ->throw()
+            ->json();
+
+        return collect($files)->map(fn (array $file) => PullRequestFileData::fromGitHub($file));
+    }
+
+    public function pullRequestNumberForCommit(Project $project, string $sha): ?int
+    {
+        $response = $this->asInstallation($project)->get("/repos/{$project->repository}/commits/{$sha}/pulls");
+
+        return $response->successful() ? $response->json('0.number') : null;
+    }
+
+    public function comment(Project $project, int $number, string $body): void
+    {
+        $this->asInstallation($project)
+            ->post("/repos/{$project->repository}/issues/{$number}/comments", ['body' => $body])
+            ->throw();
+    }
+
+    public function setResultLabel(Project $project, int $number, string $label): void
+    {
+        $request = $this->asInstallation($project);
+        $labels = "/repos/{$project->repository}/issues/{$number}/labels";
+
+        collect($request->get($labels)->throw()->json())
+            ->pluck('name')
+            ->filter(fn (string $name) => Str::startsWith($name, self::LABEL_PREFIX) && $name !== $label)
+            ->each(fn (string $name) => $request->delete($labels.'/'.rawurlencode($name)));
+
+        $request->post($labels, ['labels' => [$label]])->throw();
+    }
+
+    public function registerApp(string $manifestCode): GitHubAppRegistrationData
+    {
+        return GitHubAppRegistrationData::fromGitHub(
+            $this->http()->send('POST', "/app-manifests/{$manifestCode}/conversions")->throw()->json()
+        );
+    }
+
+    /** @return Collection<int, RepositoryData> */
+    private function cachedRepositories(GitHubAccount $account, bool $fresh): Collection
+    {
+        if ($fresh) {
+            $this->forgetRepositories($account);
+        }
+
+        return Cache::remember($this->repositoriesCacheKey($account), now()->addMinutes(10), fn () => $this->repositoriesOf($account));
+    }
+
+    private function repositoriesCacheKey(GitHubAccount $account): string
+    {
+        return "github.accounts.{$account->id}.repositories";
+    }
+
+    /** @return Collection<int, RepositoryData> */
+    private function repositoriesOf(GitHubAccount $account): Collection
+    {
+        $installations = $this->asAccount($account)
+            ->get('/user/installations', ['per_page' => self::PAGE_SIZE])
+            ->throw()
+            ->json('installations');
+
+        return collect($installations)
+            ->pluck('id')
+            ->flatMap(fn (int $installationId) => $this->installationRepositories($account, $installationId)
+                ->filter(fn (array $repository) => data_get($repository, 'permissions.push') || data_get($repository, 'permissions.admin'))
+                ->map(fn (array $repository) => new RepositoryData(
+                    fullName: $repository['full_name'],
+                    defaultBranch: $repository['default_branch'],
+                    installationId: $installationId,
+                    private: $repository['private'],
+                )))
+            ->unique('fullName')
+            ->values();
+    }
+
+    /** @return Collection<int, array<string, mixed>> */
+    private function installationRepositories(GitHubAccount $account, int $installationId): Collection
+    {
+        $path = "/user/installations/{$installationId}/repositories";
+        $first = $this->asAccount($account)->get($path, ['per_page' => self::PAGE_SIZE, 'page' => 1])->throw();
+        $pages = min(self::MAXIMUM_PAGES, (int) ceil($first->json('total_count', 0) / self::PAGE_SIZE));
+
+        if ($pages < 2) {
+            return collect($first->json('repositories'));
+        }
+
+        $responses = Http::pool(fn (Pool $pool) => collect(range(2, $pages))
+            ->map(fn (int $page) => $this->configure($pool->as((string) $page))
+                ->withToken($account->token)
+                ->get($path, ['per_page' => self::PAGE_SIZE, 'page' => $page]))
+            ->all());
+
+        return collect($first->json('repositories'))->concat(
+            collect($responses)->flatMap(fn (Response|Throwable $response) => $response instanceof Response
+                ? $response->throw()->json('repositories')
+                : throw new ConnectionFailed('GitHub could not be reached.'))
+        );
+    }
+
+    private function asAccount(GitHubAccount $account): PendingRequest
+    {
+        if ($account->token === null) {
+            throw new ConnectionFailed("Connect {$account->login} again.");
+        }
+
+        if ($account->token_expires_at?->subMinute()->isPast()) {
+            $this->refreshToken($account);
+        }
+
+        return $this->http()->withToken($account->token);
+    }
+
+    private function refreshToken(GitHubAccount $account): void
+    {
+        $app = $this->credentials->current();
+
+        $response = Http::acceptJson()->asForm()->post('https://github.com/login/oauth/access_token', [
+            'client_id' => $app?->client_id,
+            'client_secret' => $app?->client_secret,
+            'grant_type' => 'refresh_token',
+            'refresh_token' => $account->refresh_token,
+        ]);
+
+        if (blank($response->json('access_token'))) {
+            throw new ConnectionFailed("The GitHub session for {$account->login} expired. Connect it again.");
+        }
+
+        $account->update([
+            'token' => $response->json('access_token'),
+            'refresh_token' => $response->json('refresh_token'),
+            'token_expires_at' => now()->addSeconds($response->json('expires_in', 28800)),
+        ]);
+    }
+
+    private function asInstallation(Project $project): PendingRequest
+    {
+        $token = Cache::remember(
+            "github.installation.{$project->installation_id}",
+            now()->addMinutes(50),
+            fn () => $this->http()
+                ->withToken($this->jwt->for($this->credentials->current() ?? throw new ConnectionFailed('The GitHub App is not set up yet.')))
+                ->send('POST', "/app/installations/{$project->installation_id}/access_tokens")
+                ->throw()
+                ->json('token'),
+        );
+
+        return $this->http()->withToken($token);
+    }
+
+    private function http(): PendingRequest
+    {
+        return $this->configure(Http::createPendingRequest());
+    }
+
+    private function configure(PendingRequest $request): PendingRequest
+    {
+        return $request->baseUrl(config('proofrun.github.api_url'))
+            ->accept('application/vnd.github+json')
+            ->withHeaders(['X-GitHub-Api-Version' => '2022-11-28', 'User-Agent' => 'Proofrun'])
+            ->timeout(20);
+    }
+}

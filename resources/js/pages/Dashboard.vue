@@ -11,7 +11,7 @@ import { Head, Link, router, usePoll } from '@inertiajs/vue3';
 import { computed, ref, watch } from 'vue';
 
 const props = defineProps<{
-    setup: { github: boolean; ai: boolean; runner: boolean; project: boolean };
+    setup: App.Data.Dashboard.SetupData;
     dashboard: Dashboard;
 }>();
 

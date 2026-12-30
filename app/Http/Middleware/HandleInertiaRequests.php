@@ -2,41 +2,32 @@
 
 namespace App\Http\Middleware;
 
-use App\Services\Dashboard\SidebarStatus;
-use App\Services\GitHub\GitHubAppCredentials;
+use App\Actions\Dashboard\BuildSidebarStatus;
+use App\Data\Dashboard\SidebarData;
+use App\Data\UserData;
+use App\Integrations\GitHub\GitHubAppCredentials;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 use Tighten\Ziggy\Ziggy;
 
 class HandleInertiaRequests extends Middleware
 {
-    /**
-     * The root template that is loaded on the first page visit.
-     *
-     * @var string
-     */
+    /** @var string */
     protected $rootView = 'app';
 
-    public function version(Request $request): ?string
-    {
-        return parent::version($request);
-    }
-
-    /**
-     * Define the props that are shared by default.
-     *
-     * @return array<string, mixed>
-     */
+    /** @return array<string, mixed> */
     public function share(Request $request): array
     {
+        $user = $request->user();
+
         return [
             ...parent::share($request),
             'appName' => config('app.name'),
             'auth' => [
-                'user' => $request->user(),
+                'user' => $user ? UserData::fromModel($user) : null,
             ],
             'csrf_token' => csrf_token(),
-            'sidebar' => fn (): ?array => $request->user() ? app(SidebarStatus::class)->for($request->user()) : null,
+            'sidebar' => fn (): ?SidebarData => $user ? app(BuildSidebarStatus::class)->handle($user) : null,
             'flash' => [
                 'status' => fn () => $request->session()->get('status'),
                 'error' => fn () => $request->session()->get('error'),

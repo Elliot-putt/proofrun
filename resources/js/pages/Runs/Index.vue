@@ -5,15 +5,10 @@ import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 import { Head, Link, router } from '@inertiajs/vue3';
 import { computed, ref, watch } from 'vue';
 
-interface Row extends Omit<DashboardRun, 'finishedAt'> {
-    trigger: string;
-    seconds: number | null;
-}
-
 const props = defineProps<{
-    runs: { data: Row[]; total: number; from: number | null; to: number | null; prev_page_url: string | null; next_page_url: string | null };
-    filters: { status?: string; on?: string; since?: string; hour?: string; project?: string; q?: string; pr?: string };
-    projects: { id: string; name: string }[];
+    runs: { data: DashboardRun[]; total: number; from: number | null; to: number | null; prev_page_url: string | null; next_page_url: string | null };
+    filters: App.Data.Runs.RunFiltersData;
+    projects: App.Data.Runs.ProjectReferenceData[];
 }>();
 
 const statuses = [
@@ -81,10 +76,10 @@ const value = (event: Event) => (event.target as HTMLSelectElement).value;
             </select>
         </div>
 
-        <div v-if="hourLabel || filters.pr || Object.keys(filters).length" class="flex flex-wrap items-center gap-2 text-sm">
+        <div v-if="hourLabel || filters.pr || Object.values(filters).some(Boolean)" class="flex flex-wrap items-center gap-2 text-sm">
             <span v-if="hourLabel" class="bg-sunk rounded-full px-3 py-1">Finished in the hour from {{ hourLabel }}</span>
             <span v-if="filters.pr" class="bg-sunk rounded-full px-3 py-1">Pull requests only</span>
-            <Link v-if="Object.keys(filters).length" :href="route('runs.index')" class="text-brand underline">Clear filters</Link>
+            <Link v-if="Object.values(filters).some(Boolean)" :href="route('runs.index')" class="text-brand underline">Clear filters</Link>
         </div>
 
         <div class="dash-list tone-brand !p-0">

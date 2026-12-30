@@ -2,22 +2,13 @@
 import Conversation, { type TranscriptEvent } from '@/Components/Conversation.vue';
 import StatusBadge from '@/Components/StatusBadge.vue';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
-import type { RunSummary } from '@/types/proofrun';
+import type { RunDetail } from '@/types/proofrun';
 import { Head, Link, usePoll } from '@inertiajs/vue3';
 import { watch } from 'vue';
 
 const props = defineProps<{
     transcript: TranscriptEvent[];
-    run: RunSummary & {
-        finished: boolean;
-        trigger: string;
-        summary: string | null;
-        error: string | null;
-        repository: string;
-        steps: { title: string; status: string; detail: string; screenshot: string | null }[];
-        log: { at: string; type: string; text: string }[];
-        screenshots: { name: string; url: string }[];
-    };
+    run: RunDetail;
 }>();
 
 const { stop } = usePoll(4000, { only: ['run', 'transcript'] });
@@ -58,7 +49,7 @@ const screenshotUrl = (name: string | null) => props.run.screenshots.find((shot)
             <div class="min-w-0 space-y-5">
                 <section v-if="run.status === 'awaiting_deploy'" class="card">
                     <p class="text-sm text-gray-600">Merged and waiting for your deploy call. If it is already live, start the test now.</p>
-                    <Link :href="route('runs.deployed', run.id)" method="post" as="button" class="btn-primary mt-4">It is deployed, test it</Link>
+                    <Link :href="route('runs.release', run.id)" method="post" as="button" class="btn-primary mt-4">It is deployed, test it</Link>
                 </section>
 
                 <section v-if="run.summary || run.error" class="card">

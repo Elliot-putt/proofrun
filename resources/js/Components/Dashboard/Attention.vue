@@ -21,7 +21,7 @@ defineProps<{ runs: DashboardRun[] }>();
                     <span>{{ run.statusLabel }} · {{ ago(run.createdAt) }}</span>
                     <Link
                         v-if="run.status === 'awaiting_deploy'"
-                        :href="route('runs.deployed', run.id)"
+                        :href="route('runs.release', run.id)"
                         method="post"
                         as="button"
                         class="btn-secondary !px-3 !py-1 !text-xs"

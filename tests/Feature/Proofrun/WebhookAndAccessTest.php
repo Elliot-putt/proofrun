@@ -2,10 +2,10 @@
 
 namespace Tests\Feature\Proofrun;
 
+use App\Contracts\GitHubApi;
 use App\Enums\RunStatus;
 use App\Models\TestRun;
 use App\Models\User;
-use App\Services\GitHub\GitHubClient;
 use Illuminate\Support\Facades\Http;
 use Laravel\Socialite\Facades\Socialite;
 use Laravel\Socialite\Two\GithubProvider;
@@ -63,7 +63,7 @@ class WebhookAndAccessTest extends ProofrunTestCase
     public function test_another_user_cannot_see_or_change_a_project(): void
     {
         $project = $this->project();
-        $run = $project->runs()->create(['status' => RunStatus::Passed, 'trigger' => 'manual']);
+        $run = $this->testRun($project);
         $this->actingAs(User::factory()->create());
 
         $this->get("/projects/{$project->public_id}")->assertForbidden();
@@ -77,12 +77,11 @@ class WebhookAndAccessTest extends ProofrunTestCase
         $user = User::factory()->create(['email' => 'owner@example.com']);
         $user->githubAccounts()->create(['github_id' => 5, 'login' => 'octo-private', 'token' => 'gho_private_token']);
         $project = $this->project($user);
-        $run = $project->runs()->create(['status' => RunStatus::Passed, 'trigger' => 'manual']);
+        $run = $this->testRun($project);
         $this->actingAs($user);
 
-        foreach (['/dashboard', '/connections', '/projects', '/projects/create', "/projects/{$project->public_id}", "/runs/{$run->public_id}"] as $url) {
-            $this->get($url)->assertOk()->assertDontSee('hunter2-secret')->assertDontSee('gho_private_token')->assertDontSee('sk-test');
-        }
+        collect(['/dashboard', '/connections', '/projects', '/projects/create', "/projects/{$project->public_id}", "/runs/{$run->public_id}", '/runs'])
+            ->each(fn (string $url) => $this->get($url)->assertOk()->assertDontSee('hunter2-secret')->assertDontSee('gho_private_token')->assertDontSee('sk-test'));
     }
 
     public function test_github_sign_in_creates_an_account(): void
@@ -153,7 +152,7 @@ class WebhookAndAccessTest extends ProofrunTestCase
             ], range(1, 100))]);
         });
 
-        $github = app(GitHubClient::class);
+        $github = app(GitHubApi::class);
 
         $this->assertCount(500, $github->repositoriesFor($user));
         $this->assertCount(500, $github->repositoriesFor($user));

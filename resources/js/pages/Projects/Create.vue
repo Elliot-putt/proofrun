@@ -8,7 +8,7 @@ import { Head, Link, router, useForm } from '@inertiajs/vue3';
 import { computed, ref, watch } from 'vue';
 
 const props = defineProps<{
-    repositories?: { items: { full_name: string; default_branch: string; private: boolean }[]; error: string | null };
+    repositories?: App.Data.Projects.RepositoryListData;
     githubConnected: boolean;
     installUrl: string | null;
     aiConnections: AiConnection[];

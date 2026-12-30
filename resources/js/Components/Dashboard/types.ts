@@ -1,33 +1,12 @@
 import type { RunSummary } from '@/types/proofrun';
 
-export interface DashboardRun extends RunSummary {
-    reason: string | null;
-    finishedAt: string | null;
-}
+export type DashboardRun = RunSummary;
 
-export interface Stage {
-    status: string;
-    note: string;
-    day: number;
-    now: number;
-}
+export type Stage = App.Data.Dashboard.StageData;
 
-export interface Hour {
-    hour: string;
-    passed: number;
-    failed: number;
-    other: number;
-}
+export type Hour = App.Data.Dashboard.HourData;
 
-export interface Dashboard {
-    today: { deployed: number; passed: number; failed: number; couldNotTest: number };
-    attention: DashboardRun[];
-    stages: Stage[];
-    hours: Hour[];
-    failing: DashboardRun[];
-    recent: DashboardRun[];
-    metrics: { median: number | null; p95: number | null; runs: number; passRate: number | null; reasons: { reason: string; count: number }[] };
-}
+export type Dashboard = App.Data.Dashboard.DashboardData;
 
 export const runName = (run: Pick<DashboardRun, 'pullRequestNumber' | 'title'>) =>
     run.pullRequestNumber ? `#${run.pullRequestNumber} ${run.title ?? ''}` : 'Smoke test';

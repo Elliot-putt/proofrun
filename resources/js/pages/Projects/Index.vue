@@ -3,7 +3,7 @@ import ProviderIcon from '@/Components/ProviderIcon.vue';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 import { Head, Link } from '@inertiajs/vue3';
 
-defineProps<{ projects: { id: string; name: string; repository: string; branch: string; enabled: boolean; runs: number }[] }>();
+defineProps<{ projects: App.Data.Projects.ProjectListItemData[] }>();
 </script>
 
 <template>

@@ -9,19 +9,8 @@ import { Head, Link, router, useForm, usePoll } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
 
 const props = defineProps<{
-    project: {
-        id: string;
-        name: string;
-        repository: string;
-        deploy_branch: string;
-        app_url: string;
-        instructions: string | null;
-        allowed_hosts: string | null;
-        ai_connection_id: number | null;
-        enabled: boolean;
-        comment_on_pull_request: boolean;
-    };
-    credentials: { id: number; name: string; username: string; notes: string | null }[];
+    project: App.Data.Projects.ProjectData;
+    credentials: App.Data.Projects.CredentialData[];
     runs: RunSummary[];
     aiConnections: AiConnection[];
     deployToken: string | null;
@@ -115,7 +104,9 @@ const remove = () => {
             </div>
             <pre class="mt-3 overflow-x-auto rounded-md bg-gray-900 p-4 text-xs text-gray-100">{{ curl }}</pre>
             <CopyButton :text="curl" class="mt-3 mr-3" />
-            <Link :href="route('projects.token', project.id)" method="post" as="button" class="btn-secondary mt-3">Create a new token</Link>
+            <Link :href="route('projects.deploy-token.store', project.id)" method="post" as="button" class="btn-secondary mt-3"
+                >Create a new token</Link
+            >
         </section>
 
         <section v-show="tab === 'accounts'" class="card">

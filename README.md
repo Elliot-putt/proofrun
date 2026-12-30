@@ -14,7 +14,7 @@ A pull request merges, your pipeline says it is live, and an AI reads the change
 
 ## Safety
 
-**Model conversations.** Each run keeps the full conversation with the model, including page contents the browser read from your site. Secrets are blanked out before it leaves the runner, and it is encrypted in the database. It is deleted after 30 days (`PROOFRUN_TRANSCRIPT_DAYS`) by the Laravel scheduler, so run `php artisan schedule:work` or add the scheduler cron.
+**Model conversations.** Each run keeps the full conversation with the model, including page contents the browser read from your site. Secrets are blanked out before it leaves the runner, and it is encrypted in the database. It is deleted after 30 days (`PROOFRUN_TRANSCRIPT_DAYS`), together with the run's screenshots, by the Laravel scheduler, so run `php artisan schedule:work` or add the scheduler cron.
 
 The tester reads pull request text, which anyone contributing to your repository may have written, so treat it as hostile.
 
@@ -26,7 +26,7 @@ The tester reads pull request text, which anyone contributing to your repository
 
 Use test accounts on a test environment. A tester that has been talked into it could still type a password into the wrong field of your own app.
 
-On a public install keep `APP_ENV=production`, so email verification is on (this needs working mail), set `PROOFRUN_ADMIN_EMAIL` and leave the local runner driver off.
+On a public install keep `APP_ENV=production`, so email verification is on (this needs working mail), set `PROOFRUN_ADMIN_EMAIL` and leave the local runner driver off. Behind a load balancer or CDN, list its addresses in `PROOFRUN_TRUSTED_PROXIES` (comma separated, or `*`) so rate limits see the real visitor. A deployed runner is only called over https on a host in `PROOFRUN_RUNNER_HOSTS` (default `workers.dev`); add your own domain there if the runner sits behind one.
 
 ## Run it locally
 

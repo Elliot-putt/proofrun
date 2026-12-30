@@ -9,28 +9,12 @@ import type { AiConnection } from '@/types/proofrun';
 import { Head, Link, router, useForm, usePoll } from '@inertiajs/vue3';
 import { computed, ref, watch } from 'vue';
 
-interface Provider {
-    value: string;
-    label: string;
-    needsKey: boolean;
-    needsRegion: boolean;
-}
+type Provider = App.Data.Connections.AiProviderData;
 
 const props = defineProps<{
-    github: { configured: boolean; accounts: { id: number; login: string }[]; installUrl: string | null; canDisconnect: boolean };
-    cloudflare: {
-        oauthAvailable: boolean;
-        localRunner: boolean;
-        connection: null | {
-            authType: string;
-            accountId: string;
-            accountName: string;
-            runnerStatus: string;
-            runnerUrl: string | null;
-            runnerError: string | null;
-        };
-    };
-    cloudflareAccounts?: { id: string; name: string }[];
+    github: App.Data.Connections.GitHubConnectionData;
+    cloudflare: App.Data.Connections.CloudflareConnectionData;
+    cloudflareAccounts?: App.Data.Integrations.CloudflareAccountData[];
     providers: Provider[];
     aiConnections: AiConnection[];
 }>();
@@ -45,7 +29,7 @@ watch(
 
 const tokenForm = useForm({ api_token: '', account_id: '' });
 const aiForm = useForm({ provider: 'anthropic', model: '', api_key: '', region: 'us-east-1' });
-const models = ref<{ id: string; name: string }[]>([]);
+const models = ref<App.Data.Integrations.AiModelData[]>([]);
 const provider = computed(() => props.providers.find((item) => item.value === aiForm.provider));
 
 watch(
@@ -54,7 +38,7 @@ watch(
         aiForm.model = '';
         models.value = [];
 
-        const response = await fetch(route('ai.models', value), { headers: { Accept: 'application/json' } });
+        const response = await fetch(route('connections.ai.models.index', value), { headers: { Accept: 'application/json' } });
 
         if (response.ok && aiForm.provider === value) {
             models.value = await response.json();
@@ -64,10 +48,10 @@ watch(
     { immediate: true },
 );
 
-const saveToken = () => tokenForm.post(route('cloudflare.store'), { preserveScroll: true, onSuccess: () => tokenForm.reset() });
-const saveModel = () => aiForm.post(route('ai.store'), { preserveScroll: true, onSuccess: () => aiForm.reset('api_key') });
+const saveToken = () => tokenForm.post(route('connections.cloudflare.store'), { preserveScroll: true, onSuccess: () => tokenForm.reset() });
+const saveModel = () => aiForm.post(route('connections.ai.store'), { preserveScroll: true, onSuccess: () => aiForm.reset('api_key') });
 const changeAccount = (event: Event) =>
-    router.put(route('cloudflare.account'), { account_id: (event.target as HTMLSelectElement).value }, { preserveScroll: true });
+    router.put(route('connections.cloudflare.account.update'), { account_id: (event.target as HTMLSelectElement).value }, { preserveScroll: true });
 </script>
 
 <template>
@@ -152,7 +136,9 @@ const changeAccount = (event: Event) =>
                         <option v-for="account in cloudflareAccounts" :key="account.id" :value="account.id">{{ account.name }}</option>
                     </select>
                     <StatusBadge
-                        :status="{ ready: 'passed', deploying: 'running', failed: 'failed' }[cloudflare.connection.runnerStatus] ?? 'skipped'"
+                        :status="
+                            { ready: 'passed', deploying: 'running', failed: 'failed', not_deployed: 'skipped' }[cloudflare.connection.runnerStatus]
+                        "
                         :label="`Runner: ${cloudflare.connection.runnerStatus.replace('_', ' ')}`"
                     />
                 </div>
@@ -163,7 +149,7 @@ const changeAccount = (event: Event) =>
                     >{{ cloudflare.connection.runnerError }}</pre>
                 <div class="flex flex-wrap gap-3">
                     <Link
-                        :href="route('cloudflare.deploy')"
+                        :href="route('connections.cloudflare.runner.store')"
                         method="post"
                         as="button"
                         class="btn-primary"
@@ -171,12 +157,12 @@ const changeAccount = (event: Event) =>
                     >
                         {{ cloudflare.connection.runnerStatus === 'ready' ? 'Redeploy runner' : 'Deploy runner' }}
                     </Link>
-                    <Link :href="route('cloudflare.destroy')" method="delete" as="button" class="btn-danger">Disconnect</Link>
+                    <Link :href="route('connections.cloudflare.destroy')" method="delete" as="button" class="btn-danger">Disconnect</Link>
                 </div>
             </div>
 
             <div v-else class="mt-4 space-y-5">
-                <a v-if="cloudflare.oauthAvailable" :href="route('cloudflare.redirect')" class="btn-primary">Log in with Cloudflare</a>
+                <a v-if="cloudflare.oauthAvailable" :href="route('connections.cloudflare.redirect')" class="btn-primary">Log in with Cloudflare</a>
                 <p v-else class="rounded-md border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-700">
                     "Log in with Cloudflare" appears once this install has a Cloudflare OAuth client. Create one under Manage Account, OAuth clients,
                     then set <code>CLOUDFLARE_CLIENT_ID</code> and <code>CLOUDFLARE_CLIENT_SECRET</code> in <code>.env</code>. Until then, use an API
@@ -210,7 +196,9 @@ const changeAccount = (event: Event) =>
                         <strong>{{ connection.label }}</strong>
                         <span class="truncate text-gray-600">{{ connection.model }}</span>
                     </span>
-                    <Link :href="route('ai.destroy', connection.id)" method="delete" as="button" class="text-red-700 hover:underline">Remove</Link>
+                    <Link :href="route('connections.ai.destroy', connection.id)" method="delete" as="button" class="text-red-700 hover:underline"
+                        >Remove</Link
+                    >
                 </li>
             </ul>
 

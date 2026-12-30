@@ -1,20 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 
-export interface TranscriptEvent {
-    seq: number;
-    at: string;
-    kind: string;
-    text?: string;
-    tool?: string;
-    status?: string;
-    input?: string | number;
-    output?: string | number;
-    ms?: number;
-    reasoning?: number;
-    cached?: number;
-    cost?: number;
-}
+export type TranscriptEvent = App.Data.Runs.RunEventData;
 
 const props = defineProps<{ events: TranscriptEvent[]; finished: boolean; download: string }>();
 
@@ -111,7 +98,7 @@ const clock = (iso: string) => new Date(iso).toLocaleTimeString();
                         :open="failed(event)"
                     >
                         <summary class="flex cursor-pointer items-center gap-3 px-3 py-2 text-sm">
-                            <span class="font-mono font-semibold">{{ toolName(event.tool) }}</span>
+                            <span class="font-mono font-semibold">{{ toolName(event.tool ?? undefined) }}</span>
                             <span class="text-ink-soft min-w-0 flex-1 truncate font-mono text-xs">{{ event.input }}</span>
                             <span class="text-ink-soft shrink-0 text-xs">
                                 <template v-if="failed(event)">failed · </template>{{ event.ms ? `${(event.ms / 1000).toFixed(1)}s · ` : ''

@@ -2,15 +2,16 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
+#[Fillable(['name', 'username', 'password', 'notes'])]
+#[Hidden(['password'])]
 class ProjectCredential extends Model
 {
-    protected $guarded = [];
-
-    protected $hidden = ['password'];
-
+    /** @return array<string, string> */
     protected function casts(): array
     {
         return ['username' => 'encrypted', 'password' => 'encrypted'];
@@ -23,6 +24,6 @@ class ProjectCredential extends Model
 
     public function secretPrefix(): string
     {
-        return 'CRED_'.$this->id;
+        return "CRED_{$this->id}";
     }
 }

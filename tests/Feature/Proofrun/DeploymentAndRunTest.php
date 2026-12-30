@@ -26,10 +26,10 @@ class DeploymentAndRunTest extends ProofrunTestCase
         Queue::fake();
         $this->githubApp();
         $project = $this->project();
-        $run = $project->runs()->create(['status' => RunStatus::AwaitingDeploy, 'trigger' => 'merge', 'pull_request_number' => 7]);
+        $run = TestRun::factory()->for($project)->awaitingDeploy()->forPullRequest(7)->create();
 
         $this->withToken(self::TOKEN)->postJson('/api/deployments', ['pull_request' => 7])
-            ->assertStatus(202)
+            ->assertAccepted()
             ->assertJsonPath('runs.0.id', $run->public_id);
 
         $this->assertSame(RunStatus::Queued, $run->refresh()->status);
@@ -43,7 +43,7 @@ class DeploymentAndRunTest extends ProofrunTestCase
         $this->project();
         Http::fake($this->githubFakes());
 
-        $this->withToken(self::TOKEN)->postJson('/api/deployments', ['pull_request' => 7])->assertStatus(202);
+        $this->withToken(self::TOKEN)->postJson('/api/deployments', ['pull_request' => 7])->assertAccepted();
 
         $this->assertSame('Show order totals', TestRun::sole()->pull_request_title);
     }
@@ -52,7 +52,7 @@ class DeploymentAndRunTest extends ProofrunTestCase
     {
         $this->project();
         $other = $this->project();
-        $run = $other->runs()->create(['status' => RunStatus::Passed, 'trigger' => 'manual']);
+        $run = $this->testRun($other);
 
         $this->withToken(self::TOKEN)->getJson("/api/runs/{$run->public_id}")->assertNotFound();
     }
@@ -63,10 +63,10 @@ class DeploymentAndRunTest extends ProofrunTestCase
         Storage::fake('local');
         $this->githubApp();
         $project = $this->project();
-        $run = $project->runs()->create(['status' => RunStatus::Queued, 'trigger' => 'manual', 'pull_request_number' => 7]);
+        $run = TestRun::factory()->for($project)->forPullRequest(7)->create();
 
         Http::fake($this->githubFakes() + [
-            "runner.test/runs/{$run->public_id}/screenshots/*" => Http::response('png-bytes'),
+            "runner.test/runs/{$run->public_id}/screenshots/*" => Http::response($this->png()),
             "runner.test/runs/{$run->public_id}/transcript*" => Http::response(['events' => [['seq' => 1, 'at' => now()->toIso8601String(), 'kind' => 'assistant', 'text' => 'Checking totals']]]),
             "runner.test/runs/{$run->public_id}" => Http::sequence()
                 ->push(['id' => $run->public_id, 'status' => 'running'], 202)
@@ -95,7 +95,7 @@ class DeploymentAndRunTest extends ProofrunTestCase
                 && str_contains($prompt, $secret)
                 && ! str_contains($prompt, 'hunter2-secret')
                 && str_contains($prompt, 'Sign in as Admin & open <Orders>.')
-                && substr_count($prompt, '</pull_request>') === 1;
+                && preg_match_all('#</pull_request_[a-z0-9]{16}>#', $prompt) === 2;
         });
         Queue::assertPushed(PollTestRun::class);
 
@@ -113,7 +113,7 @@ class DeploymentAndRunTest extends ProofrunTestCase
     public function test_a_runner_without_a_verdict_is_an_error(): void
     {
         $project = $this->project();
-        $run = $project->runs()->create(['status' => RunStatus::Running, 'trigger' => 'manual', 'started_at' => now()]);
+        $run = TestRun::factory()->for($project)->running()->create();
         Http::fake(['runner.test/runs/*/transcript*' => Http::response(['events' => []]), "runner.test/runs/{$run->public_id}" => Http::sequence()->push(['status' => 'errored', 'error' => 'Model key rejected.', 'result' => null])->push([])]);
 
         app()->call([new PollTestRun($run), 'handle']);

@@ -3,15 +3,16 @@
 namespace App\Models;
 
 use App\Enums\AiProvider;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
+#[Fillable(['provider', 'model', 'api_key', 'region'])]
+#[Hidden(['api_key'])]
 class AiConnection extends Model
 {
-    protected $guarded = [];
-
-    protected $hidden = ['api_key'];
-
+    /** @return array<string, string> */
     protected function casts(): array
     {
         return ['provider' => AiProvider::class, 'api_key' => 'encrypted'];
@@ -24,6 +25,6 @@ class AiConnection extends Model
 
     public function modelId(): string
     {
-        return $this->provider->value.'/'.$this->model;
+        return "{$this->provider->value}/{$this->model}";
     }
 }
