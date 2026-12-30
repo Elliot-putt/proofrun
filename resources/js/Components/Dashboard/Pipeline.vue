@@ -1,44 +1,50 @@
 <script setup lang="ts">
+import CountUp from '@/Components/Dashboard/CountUp.vue';
 import type { Stage } from '@/Components/Dashboard/types';
 
 defineProps<{ stages: Stage[] }>();
 
 const names: Record<string, string> = { awaiting_deploy: 'Merged', queued: 'Queued', running: 'Testing', passed: 'Passed', failed: 'Failed' };
-const badges: Record<string, string> = { awaiting_deploy: 'bg-waiting', queued: 'bg-brand', running: 'bg-brand', failed: 'bg-fail' };
+const tones: Record<string, string> = { awaiting_deploy: 'waiting', queued: 'brand', running: 'brand', passed: 'pass', failed: 'fail' };
+const icons: Record<string, string> = {
+    awaiting_deploy: 'M7 4v16M7 7a3 3 0 100-.1M7 18a3 3 0 100-.1M17 18a3 3 0 100-.1M17 15V9a3 3 0 00-3-3h-3',
+    queued: 'M12 7v5l3 3M12 3a9 9 0 100 18 9 9 0 000-18z',
+    running: 'M3 6h18v13H3zM3 10h18M10 13l5 2.5-2 .5-1 2z',
+    passed: 'M5 13l5 5L20 7',
+    failed: 'M6 6l12 12M18 6L6 18',
+};
 </script>
 
 <template>
-    <section aria-labelledby="pipeline">
+    <section class="rise" style="--step: 3" aria-labelledby="pipeline">
         <div class="flex flex-wrap items-baseline justify-between gap-4">
-            <h2 id="pipeline" class="text-3xl font-semibold">The pipeline</h2>
-            <p class="text-ink-soft text-[0.65rem] font-medium tracking-[0.22em] uppercase">Last 24h counts · badge is right now</p>
+            <h2 id="pipeline" class="text-3xl font-bold sm:text-4xl"><span class="highlight">The pipeline</span></h2>
+            <p class="font-hand text-brand -rotate-2 text-2xl">merge at one end, proof at the other</p>
         </div>
-        <div class="relative mt-10">
-            <div class="bg-line absolute top-5 right-[8%] left-[8%] hidden h-px md:block" aria-hidden="true"></div>
-            <ol class="relative grid grid-cols-2 gap-x-4 gap-y-12 md:grid-cols-5">
-                <li v-for="(stage, index) in stages" :key="stage.status" class="flex flex-col items-center text-center">
-                    <div class="bg-paper ring-line text-ink-soft relative flex h-10 w-10 items-center justify-center rounded-full ring-1">
-                        <span
-                            v-if="stage.status === 'running' && stage.now"
-                            class="bg-brand-tint absolute inset-1 rounded-full motion-safe:animate-pulse"
-                            aria-hidden="true"
-                        ></span>
-                        <span class="relative">{{ index + 1 }}</span>
-                        <span
-                            v-if="stage.now && badges[stage.status]"
-                            class="text-card absolute -top-1 -right-1.5 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[0.6rem] font-semibold"
-                            :class="badges[stage.status]"
-                            >{{ stage.now }}</span
-                        >
-                    </div>
-                    <p class="mt-4 text-sm font-semibold">{{ names[stage.status] }}</p>
-                    <p class="text-ink-soft mt-0.5 max-w-[18ch] text-xs">{{ stage.note }}</p>
-                    <p class="font-display mt-5 text-3xl tabular-nums" :class="{ 'text-fail': stage.status === 'failed' && stage.day }">
-                        {{ stage.day }}
-                    </p>
-                    <p class="text-ink-soft mt-1 text-[0.65rem] tracking-widest uppercase">last 24h · {{ stage.now }} now</p>
-                </li>
-            </ol>
-        </div>
+        <ol class="mt-8 grid grid-cols-2 gap-5 md:grid-cols-5">
+            <li
+                v-for="(stage, index) in stages"
+                :key="stage.status"
+                class="dash-stage"
+                :class="[`tone-${tones[stage.status]}`, { 'is-live': stage.now && !['passed', 'failed'].includes(stage.status) }]"
+            >
+                <span v-if="index < stages.length - 1" class="dash-wire" aria-hidden="true"></span>
+                <span class="dash-icon" aria-hidden="true">
+                    <svg
+                        viewBox="0 0 24 24"
+                        class="h-6 w-6 fill-none stroke-current"
+                        stroke-width="2.2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                    >
+                        <path :d="icons[stage.status]" />
+                    </svg>
+                </span>
+                <p class="font-display mt-4 text-4xl font-bold tabular-nums"><CountUp :value="stage.day" /></p>
+                <p class="text-sm font-bold">{{ names[stage.status] }}</p>
+                <p class="text-ink-soft mt-1 text-xs">{{ stage.note }}</p>
+                <p v-if="stage.now && !['passed', 'failed'].includes(stage.status)" class="dash-now">{{ stage.now }} right now</p>
+            </li>
+        </ol>
     </section>
 </template>

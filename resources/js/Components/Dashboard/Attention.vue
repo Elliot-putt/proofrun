@@ -6,10 +6,10 @@ defineProps<{ runs: DashboardRun[] }>();
 </script>
 
 <template>
-    <section class="border-waiting/30 overflow-hidden rounded-xl border" role="region" aria-labelledby="attention">
+    <section class="dash-attention rise" style="--step: 2" role="region" aria-labelledby="attention">
         <header class="bg-waiting-tint flex flex-wrap items-center gap-3 px-5 py-3">
             <span class="bg-waiting h-1.5 w-1.5 rounded-full" aria-hidden="true"></span>
-            <h2 id="attention" class="text-waiting font-sans text-sm font-semibold">Waiting on you · {{ runs.length }}</h2>
+            <h2 id="attention" class="text-waiting text-xl font-bold">Waiting on you · {{ runs.length }}</h2>
             <p class="text-waiting text-xs">Merged but not deployed, or stuck for over 30 minutes</p>
         </header>
         <ul class="divide-line bg-card divide-y">

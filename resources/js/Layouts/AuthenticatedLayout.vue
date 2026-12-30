@@ -25,8 +25,8 @@ const links = [
                         v-for="link in links"
                         :key="link.name"
                         :href="route(link.name)"
-                        class="text-sm font-medium"
-                        :class="route().current(link.match) ? 'text-black underline underline-offset-8' : 'text-gray-500 hover:text-black'"
+                        class="rounded-full px-3 py-1.5 text-sm font-semibold transition"
+                        :class="route().current(link.match) ? 'bg-brand text-card' : 'text-ink-soft hover:bg-sunk hover:text-ink'"
                     >
                         {{ link.label }}
                     </Link>

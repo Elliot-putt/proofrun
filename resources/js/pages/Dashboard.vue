@@ -46,35 +46,31 @@ const steps = computed(() => [
     <Head title="Dashboard" />
 
     <AuthenticatedLayout>
-        <div class="space-y-16 pt-4 pb-8">
-            <section v-if="steps.some((step) => !step.done)" class="card">
-                <div class="flex items-center justify-between gap-3">
-                    <h2 class="card-title">Get set up</h2>
-                    <span class="text-sm text-gray-500">{{ steps.filter((step) => step.done).length }} of {{ steps.length }} done</span>
+        <div class="space-y-12 pb-8">
+            <Verdict
+                :today="dashboard.today"
+                :waiting="dashboard.attention.length"
+                :runs="dashboard.recent.length"
+                :pass-rate="dashboard.metrics.passRate"
+            />
+
+            <section v-if="steps.some((step) => !step.done)" class="dash-list tone-brand rise" style="--step: 1">
+                <div class="flex flex-wrap items-baseline justify-between gap-3">
+                    <h2 class="text-2xl font-bold">Get set up</h2>
+                    <span class="font-hand text-brand -rotate-2 text-2xl">{{ steps.filter((step) => !step.done).length }} to go</span>
                 </div>
-                <div class="mt-3 h-1.5 overflow-hidden rounded-full bg-gray-100">
-                    <div
-                        class="h-full bg-green-500 transition-all"
-                        :style="{ width: `${(steps.filter((step) => step.done).length / steps.length) * 100}%` }"
-                    ></div>
-                </div>
-                <ol class="mt-4 space-y-3">
-                    <li v-for="(step, index) in steps" :key="step.title" class="flex items-start gap-3">
-                        <span
-                            class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-semibold"
-                            :class="step.done ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-600'"
-                        >
-                            {{ step.done ? '✓' : index + 1 }}
-                        </span>
-                        <span>
-                            <Link :href="route(step.to)" class="text-sm font-medium text-gray-900 hover:underline">{{ step.title }}</Link>
-                            <span class="block text-sm text-gray-600">{{ step.text }}</span>
-                        </span>
+                <ol class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                    <li v-for="(step, index) in steps" :key="step.title">
+                        <Link :href="route(step.to)" class="dash-run h-full !flex-nowrap !items-start" :class="{ 'ring-brand ring-2': !step.done }">
+                            <span class="dash-dot" :class="{ 'is-passed': step.done }">{{ step.done ? '✓' : index + 1 }}</span>
+                            <span>
+                                <span class="block text-sm font-bold">{{ step.title }}</span>
+                                <span class="text-ink-soft block text-xs">{{ step.text }}</span>
+                            </span>
+                        </Link>
                     </li>
                 </ol>
             </section>
-
-            <Verdict :today="dashboard.today" :waiting="dashboard.attention.length" :runs="dashboard.recent.length" />
             <Attention v-if="dashboard.attention.length" :runs="dashboard.attention" />
             <Pipeline :stages="dashboard.stages" />
             <Throughput :hours="dashboard.hours" />

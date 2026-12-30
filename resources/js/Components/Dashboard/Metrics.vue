@@ -10,9 +10,12 @@ const most = computed(() => Math.max(1, ...props.metrics.reasons.map((item) => i
 </script>
 
 <template>
-    <details class="group">
-        <summary class="border-line text-ink-soft hover:text-ink flex cursor-pointer list-none items-baseline justify-between border-t pt-4">
-            <span><span class="text-ink mr-3">Metrics</span><span class="text-[0.65rem] tracking-[0.22em] uppercase">last 7 days</span></span>
+    <details class="group dash-list rise" style="--step: 6" open>
+        <summary class="text-ink-soft hover:text-ink flex cursor-pointer list-none items-baseline justify-between">
+            <span
+                ><span class="font-display text-ink mr-3 text-2xl font-bold">Metrics</span
+                ><span class="text-[0.65rem] tracking-[0.22em] uppercase">last 7 days</span></span
+            >
             <span class="text-xs transition-transform group-open:rotate-180" aria-hidden="true">▾</span>
         </summary>
         <div class="mt-7 grid gap-10 md:grid-cols-3">
@@ -38,7 +41,7 @@ const most = computed(() => Math.max(1, ...props.metrics.reasons.map((item) => i
                             <span class="min-w-0 break-words">{{ item.reason }}</span><span class="tabular-nums">{{ item.count }}</span>
                         </div>
                         <span class="bg-sunk mt-1.5 block h-1.5 overflow-hidden rounded-full" aria-hidden="true">
-                            <span class="bg-fail block h-full rounded-full" :style="{ width: `${(item.count / most) * 100}%` }"></span>
+                            <span class="bg-fail dash-grow block h-full rounded-full" :style="{ width: `${(item.count / most) * 100}%` }"></span>
                         </span>
                     </li>
                 </ul>

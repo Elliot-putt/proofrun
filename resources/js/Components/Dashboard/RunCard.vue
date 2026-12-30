@@ -3,15 +3,29 @@ import { ago, runName, type DashboardRun } from '@/Components/Dashboard/types';
 import StatusBadge from '@/Components/StatusBadge.vue';
 import { Link } from '@inertiajs/vue3';
 
+const marks: Record<string, string> = {
+    passed: '✓',
+    failed: '✕',
+    errored: '!',
+    could_not_test: '?',
+    running: '▶',
+    queued: '…',
+    awaiting_deploy: '⏸',
+};
+
 defineProps<{ title: string; empty: string; runs: DashboardRun[]; rerun?: boolean }>();
 </script>
 
 <template>
-    <section class="border-line bg-card min-w-0 rounded-xl border p-5">
-        <h2 class="text-xl font-semibold">{{ title }}</h2>
-        <p v-if="!runs.length" class="text-ink-soft mt-4 text-sm">{{ empty }}</p>
-        <ul v-else class="divide-line mt-4 max-h-[30rem] divide-y overflow-y-auto">
-            <li v-for="run in runs" :key="run.id" class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 py-3 first:pt-0">
+    <section class="dash-list rise" style="--step: 5" :class="rerun ? 'tone-fail' : 'tone-brand'">
+        <h2 class="text-2xl font-bold">{{ title }}</h2>
+        <div v-if="!runs.length" class="py-8 text-center">
+            <p class="font-hand text-brand -rotate-2 text-3xl">{{ rerun ? 'nothing to fix, nice' : 'waiting for the first one' }}</p>
+            <p class="text-ink-soft mt-1 text-sm">{{ empty }}</p>
+        </div>
+        <ul v-else class="mt-4 max-h-[30rem] space-y-2 overflow-y-auto pr-1">
+            <li v-for="run in runs" :key="run.id" class="dash-run">
+                <span class="dash-dot" :class="`is-${run.status}`" aria-hidden="true">{{ marks[run.status] ?? '•' }}</span>
                 <div class="min-w-0 flex-[1_1_14rem]">
                     <Link :href="route('runs.show', run.id)" class="block truncate text-sm font-medium hover:underline">{{ runName(run) }}</Link>
                     <p class="text-ink-soft truncate text-xs">

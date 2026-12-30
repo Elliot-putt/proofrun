@@ -1,0 +1,356 @@
+.dash-hero {
+    position: relative;
+    overflow: hidden;
+    border-radius: 1.75rem;
+    padding: clamp(1.5rem, 4vw, 3rem);
+    color: var(--color-card);
+    background:
+        radial-gradient(circle at 85% 0%, rgb(255 216 77 / 0.22), transparent 45%),
+        radial-gradient(rgb(255 253 249 / 0.14) 1px, transparent 1.5px) 0 0 / 22px 22px,
+        var(--color-brand);
+    box-shadow: 0 30px 60px -35px rgb(39 53 143 / 0.8);
+}
+
+.dash-hero.is-failing {
+    background:
+        radial-gradient(circle at 85% 0%, rgb(255 216 77 / 0.25), transparent 45%),
+        radial-gradient(rgb(255 253 249 / 0.14) 1px, transparent 1.5px) 0 0 / 22px 22px,
+        var(--color-fail);
+    box-shadow: 0 30px 60px -35px rgb(168 54 42 / 0.8);
+}
+
+.dash-mark {
+    background: linear-gradient(var(--color-highlight), var(--color-highlight)) 0 92% / 0% 0.14em no-repeat;
+    box-decoration-break: clone;
+    animation: dash-mark 0.8s 0.35s ease-out forwards;
+}
+
+.dash-orbit {
+    position: relative;
+    display: none;
+    height: 14rem;
+    place-items: center;
+    perspective: 800px;
+}
+
+.dash-tilt {
+    width: 10.5rem;
+    height: 10.5rem;
+    transform-style: preserve-3d;
+    animation: dash-float 6s ease-in-out infinite;
+}
+
+.dash-box {
+    --radius: 36px;
+    --side: var(--color-ink);
+    --face: rgb(36 33 29 / 0.88);
+    --rim: rgb(255 253 249 / 0.2);
+    width: 100%;
+    height: 100%;
+}
+
+.dash-draw {
+    stroke-dasharray: 1 1;
+    animation: dash-draw 0.8s 0.3s ease-out both;
+}
+
+.dash-draw-late {
+    animation-delay: 0.9s;
+}
+
+.dash-rate {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    display: flex;
+    flex-direction: column;
+    border-radius: 0.9rem;
+    background: var(--color-card);
+    padding: 0.6rem 0.9rem;
+    box-shadow: 0 6px 0 rgb(36 33 29 / 0.25);
+    transform: rotate(4deg);
+}
+
+.dash-chip {
+    display: flex;
+    flex-direction: column;
+    border-radius: 1rem;
+    background: var(--color-card);
+    padding: 1rem 1.25rem;
+    box-shadow: 0 6px 0 rgb(36 33 29 / 0.22);
+    transition: translate 0.2s;
+}
+
+.dash-chip:hover {
+    translate: 0 -4px;
+}
+
+.tone-brand {
+    --tone: var(--color-brand);
+    --tint: var(--color-brand-tint);
+}
+
+.tone-pass {
+    --tone: var(--color-pass);
+    --tint: var(--color-pass-tint);
+}
+
+.tone-fail {
+    --tone: var(--color-fail);
+    --tint: var(--color-fail-tint);
+}
+
+.tone-waiting {
+    --tone: var(--color-waiting);
+    --tint: var(--color-waiting-tint);
+}
+
+.dash-stage {
+    position: relative;
+    border: 1.5px solid var(--color-line);
+    border-radius: 1.1rem;
+    background: var(--color-card);
+    padding: 1.1rem;
+    box-shadow: 0 5px 0 var(--color-line);
+    transition:
+        translate 0.2s,
+        box-shadow 0.2s;
+}
+
+.dash-stage:hover {
+    translate: 0 -4px;
+    box-shadow: 0 9px 0 var(--tone);
+}
+
+.dash-stage.is-live {
+    border-color: var(--tone);
+    box-shadow: 0 5px 0 var(--tone);
+}
+
+.dash-icon {
+    display: grid;
+    width: 2.75rem;
+    height: 2.75rem;
+    place-items: center;
+    border-radius: 0.8rem;
+    background: var(--tint);
+    color: var(--tone);
+}
+
+.dash-now {
+    display: inline-block;
+    margin-top: 0.6rem;
+    border-radius: 999px;
+    background: var(--tone);
+    color: var(--color-card);
+    padding: 0.1rem 0.6rem;
+    font-size: 0.7rem;
+    font-weight: 700;
+    animation: dash-breathe 2s ease-in-out infinite;
+}
+
+.dash-wire {
+    position: absolute;
+    top: 2.4rem;
+    left: calc(100% + 1.5px);
+    display: none;
+    width: 1.25rem;
+    height: 3px;
+    background: repeating-linear-gradient(90deg, var(--color-brand) 0 4px, transparent 4px 9px);
+    animation: dash-march 0.6s linear infinite;
+}
+
+.dash-chart {
+    border-radius: 1.5rem;
+    background: var(--color-ink);
+    color: var(--color-card);
+    padding: clamp(1.25rem, 3vw, 2rem);
+    box-shadow: 0 30px 60px -35px rgb(36 33 29 / 0.7);
+}
+
+.dash-bar {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+    animation: dash-rise-bar 0.6s calc(var(--step) * 25ms + 0.3s) ease-out both;
+}
+
+.dash-bar-pass {
+    fill: #5fd394;
+}
+
+.dash-bar-fail {
+    fill: #ff7a68;
+}
+
+.dash-bar-other {
+    fill: var(--color-highlight);
+}
+
+.dash-key-pass {
+    background: #5fd394;
+}
+
+.dash-key-fail {
+    background: #ff7a68;
+}
+
+.dash-key-other {
+    background: var(--color-highlight);
+}
+
+.dash-list {
+    min-width: 0;
+    border: 1.5px solid var(--color-line);
+    border-top: 6px solid var(--tone, var(--color-brand));
+    border-radius: 1.25rem;
+    background: var(--color-card);
+    padding: 1.25rem;
+    box-shadow: 0 20px 45px -35px rgb(36 33 29 / 0.5);
+}
+
+.dash-run {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 0.75rem;
+    border-radius: 0.9rem;
+    background: var(--color-paper);
+    padding: 0.7rem 0.85rem;
+    transition:
+        translate 0.2s,
+        background-color 0.2s;
+}
+
+.dash-run:hover {
+    translate: 4px 0;
+    background: var(--color-sunk);
+}
+
+.dash-dot {
+    display: grid;
+    flex: none;
+    width: 2rem;
+    height: 2rem;
+    place-items: center;
+    border-radius: 0.6rem;
+    background: var(--color-brand);
+    color: var(--color-card);
+    font-weight: 700;
+}
+
+.dash-dot.is-passed {
+    background: var(--color-pass);
+}
+
+.dash-dot.is-failed,
+.dash-dot.is-errored {
+    background: var(--color-fail);
+}
+
+.dash-dot.is-could_not_test,
+.dash-dot.is-awaiting_deploy {
+    background: var(--color-waiting);
+}
+
+.dash-attention {
+    overflow: hidden;
+    border: 2px solid var(--color-highlight);
+    border-radius: 1.25rem;
+    box-shadow: 0 6px 0 var(--color-highlight);
+}
+
+.dash-grow {
+    animation: dash-grow 0.8s 0.5s ease-out both;
+}
+
+.rise {
+    animation: dash-enter 0.6s calc(var(--step, 0) * 90ms) cubic-bezier(0.2, 0.9, 0.3, 1.2) backwards;
+}
+
+@media (min-width: 48rem) {
+    .dash-wire {
+        display: block;
+    }
+}
+
+@media (min-width: 64rem) {
+    .dash-orbit {
+        display: grid;
+    }
+}
+
+@keyframes dash-enter {
+    from {
+        opacity: 0;
+        transform: translateY(24px);
+    }
+}
+
+@keyframes dash-mark {
+    to {
+        background-size: 100% 0.14em;
+    }
+}
+
+@keyframes dash-float {
+    0%,
+    100% {
+        transform: rotateX(14deg) rotateY(-22deg) translateY(0);
+    }
+
+    50% {
+        transform: rotateX(8deg) rotateY(14deg) translateY(-10px);
+    }
+}
+
+@keyframes dash-draw {
+    from {
+        stroke-dashoffset: 1;
+        opacity: 0;
+    }
+}
+
+@keyframes dash-march {
+    to {
+        background-position: 9px 0;
+    }
+}
+
+@keyframes dash-breathe {
+    50% {
+        scale: 1.08;
+    }
+}
+
+@keyframes dash-rise-bar {
+    from {
+        transform: scaleY(0);
+    }
+}
+
+@keyframes dash-grow {
+    from {
+        width: 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .rise,
+    .dash-tilt,
+    .dash-draw,
+    .dash-wire,
+    .dash-now,
+    .dash-bar,
+    .dash-grow {
+        animation: none;
+    }
+
+    .dash-mark {
+        animation: none;
+        background-size: 100% 0.14em;
+    }
+
+    .dash-tilt {
+        transform: rotateX(14deg) rotateY(-18deg);
+    }
+}

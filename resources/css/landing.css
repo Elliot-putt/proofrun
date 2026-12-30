@@ -40,32 +40,6 @@
     font-size: 1rem;
 }
 
-.slab {
-    position: relative;
-    transform-style: preserve-3d;
-    border-radius: var(--radius, 14px);
-}
-
-.slab-side {
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    background: var(--side, #cfc5b2);
-}
-
-.slab-face {
-    position: relative;
-    display: flex;
-    height: 100%;
-    width: 100%;
-    align-items: center;
-    justify-content: center;
-    gap: 0.5rem;
-    border-radius: inherit;
-    border: 1px solid var(--rim, var(--line));
-    background: var(--face, var(--card));
-}
-
 .hero-stage {
     position: relative;
     display: grid;
