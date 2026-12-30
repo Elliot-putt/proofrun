@@ -11,6 +11,7 @@ const MAX_ARCHIVE_BYTES = 100 * 1024 * 1024;
 const MAX_FILES = 20;
 const MAX_FILE_BYTES = 200 * 1024;
 const PROTECTED = /(^|\/)(\.github|\.gitlab|\.circleci|\.buildkite|\.husky|\.githooks|\.git|\.devcontainer|\.vscode|bin|scripts)\/|(^|\/)(\.env[^\/]*|\.gitlab-ci\.yml|\.gitmodules|\.npmrc|bitbucket-pipelines\.yml|azure-pipelines\.yml|Jenkinsfile|Dockerfile[^\/]*|docker-compose[^\/]*\.ya?ml|Makefile|justfile|Rakefile|Procfile|package\.json|composer\.json|[^\/]*[.-]lock(\.[a-z]+)?|[^\/]*\.lockb|go\.(mod|sum)|Gemfile|requirements[^\/]*\.txt|pyproject\.toml|setup\.py|conftest\.py|phpunit\.xml[^\/]*|[^\/]*\.config\.[cm]?[jt]s|[^\/]*\.(sh|bash|ps1))$/i;
+const PUBLIC_SETTINGS = ['AWS_REGION', 'CLOUDFLARE_ACCOUNT_ID'];
 const IGNORED = new Set(['node_modules', 'vendor', '.opencode']);
 
 async function removeLinks(directory) {
@@ -130,7 +131,7 @@ export class FixRun extends Run {
     }
 
     async collect() {
-        const { AWS_REGION, CLOUDFLARE_ACCOUNT_ID, ...credentials } = this.request.env;
+        const credentials = Object.fromEntries(Object.entries(this.request.env).filter(([name]) => !PUBLIC_SETTINGS.includes(name)));
         const scrub = createRedactor({ ...credentials, ...this.request.secrets });
         const after = await fingerprints(this.workDir);
         const changed = [...after].filter(([file, print]) => this.before.get(file) !== print).map(([file]) => file);
