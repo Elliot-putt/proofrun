@@ -1,0 +1,25 @@
+export const icons = {
+    rules: 'M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z',
+    task: 'M9 4h6v3H9zM9 5H6v16h12V5h-3M9 12h6M9 16h4',
+    thought: 'M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10c1 1 1 2 1 3h6c0-1 0-2 1-3a6 6 0 0 0-4-10z',
+    model: 'M5 8h14v11H5zM12 8V4M9 13h.01M15 13h.01M9 16h6M2 12v3M22 12v3',
+    error: 'M12 4l9 16H3zM12 10v4M12 17h.01',
+    usage: 'M5 20v-6M12 20V4M19 20v-9',
+    globe: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18',
+    back: 'M19 12H5M11 6l-6 6 6 6',
+    page: 'M6 3h9l4 4v14H6zM15 3v4h4M9 12h7M9 16h7',
+    search: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4',
+    pointer: 'M6 3l13 9-6 1 3 6-3 1.5-3-6-4 4z',
+    keyboard: 'M3 6h18v12H3zM7 10h.01M11 10h.01M15 10h.01M8 14h8',
+    camera: 'M4 8h4l2-3h4l2 3h4v11H4zM12 10a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7z',
+    clock: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3 2',
+    terminal: 'M3 5h18v14H3zM7 9l3 3-3 3M13 15h4',
+    check: 'M5 12l5 5 9-10',
+    cross: 'M6 6l12 12M18 6L6 18',
+    skip: 'M6 12h12',
+    left: 'M15 5l-7 7 7 7',
+    right: 'M9 5l7 7-7 7',
+    chevron: 'M6 9l6 6 6-6',
+};
+
+export type IconName = keyof typeof icons;

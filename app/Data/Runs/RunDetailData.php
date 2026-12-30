@@ -24,6 +24,7 @@ class RunDetailData extends Data
         public RunStatus $status,
         public string $statusLabel,
         public RunTrigger $trigger,
+        public string $triggerLabel,
         public ?int $pullRequestNumber,
         public ?string $title,
         public ?string $commit,
@@ -31,6 +32,7 @@ class RunDetailData extends Data
         public ?string $reason,
         public ?int $seconds,
         public string $createdAt,
+        public ?string $startedAt,
         public ?string $finishedAt,
         public bool $finished,
         public ?string $summary,
@@ -50,6 +52,8 @@ class RunDetailData extends Data
     {
         return new self(
             ...RunSummaryData::fromModel($run)->all(),
+            triggerLabel: $run->trigger->label(),
+            startedAt: $run->started_at?->toIso8601String(),
             finished: $run->status->isFinished(),
             summary: $run->summary,
             error: $run->error,

@@ -226,6 +226,7 @@ declare namespace App {
                 status: App.Enums.RunStatus;
                 statusLabel: string;
                 trigger: App.Enums.RunTrigger;
+                triggerLabel: string;
                 pullRequestNumber: number | null;
                 title: string | null;
                 commit: string | null;
@@ -233,6 +234,7 @@ declare namespace App {
                 reason: string | null;
                 seconds: number | null;
                 createdAt: string;
+                startedAt: string | null;
                 finishedAt: string | null;
                 finished: boolean;
                 summary: string | null;

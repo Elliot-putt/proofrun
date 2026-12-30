@@ -1,18 +1,11 @@
 <script setup lang="ts">
 import { money } from '@/utils/money';
 import StatusBadge from '@/Components/StatusBadge.vue';
+import { fixBadges } from '@/utils/fix';
 import { ago, runName } from '@/utils/format';
 import { Link } from '@inertiajs/vue3';
 
 defineProps<{ fixes: App.Data.Runs.FixListItemData[] }>();
-
-const badges: Record<App.Enums.FixStatus, { tone: string; label: string }> = {
-    queued: { tone: 'queued', label: 'Queued' },
-    running: { tone: 'running', label: 'Fixing' },
-    opened: { tone: 'passed', label: 'Pull request open' },
-    no_fix: { tone: 'could_not_test', label: 'No fix found' },
-    failed: { tone: 'failed', label: 'Fix failed' },
-};
 </script>
 
 <template>
@@ -28,7 +21,7 @@ const badges: Record<App.Enums.FixStatus, { tone: string; label: string }> = {
                     }}<template v-if="fix.summary"> · {{ fix.summary }}</template>
                 </span>
             </Link>
-            <StatusBadge :status="badges[fix.status].tone" :label="badges[fix.status].label" />
+            <StatusBadge :status="fixBadges[fix.status].tone" :label="fixBadges[fix.status].label" />
             <a v-if="fix.pullRequestUrl" :href="fix.pullRequestUrl" target="_blank" rel="noreferrer" class="btn-secondary btn-sm"
                 >Review pull request</a
             >

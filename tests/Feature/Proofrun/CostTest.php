@@ -56,7 +56,7 @@ class CostTest extends ProofrunTestCase
 
         $this->assertSame(RunStatus::Errored, $run->refresh()->status);
         $this->assertEqualsWithDelta(3.3, $run->charge->pounds(), 0.000001);
-        $this->actingAs($project->user)->get("/runs/{$run->public_id}")->assertInertia(fn ($page) => $page->where('run.cost.pounds', 3.3)->where('run.fixCost.sessions', 0));
+        $this->actingAs($project->user)->get("/runs/{$run->public_id}")->assertInertia(fn ($page) => $page->where('run.cost.pounds', 3.3)->where('run.fixCost.sessions', 0)->where('run.triggerLabel', $run->trigger->label())->where('run.startedAt', $run->started_at?->toIso8601String()));
     }
 
     public function test_an_errored_fix_keeps_what_it_spent(): void
