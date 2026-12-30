@@ -1,5 +1,4 @@
 import type { Config, route as routeFn } from 'ziggy-js';
-import type { Auth } from '.';
 
 declare global {
     const route: typeof routeFn;
@@ -15,7 +14,7 @@ declare module '@inertiajs/core' {
     export interface InertiaConfig {
         sharedPageProps: {
             appName: string;
-            auth: Auth;
+            auth: { user: App.Data.UserData | null };
             csrf_token: string;
             flash: { status: string | null; error: string | null };
             githubLogin: boolean;

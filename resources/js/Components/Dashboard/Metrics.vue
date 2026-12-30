@@ -1,13 +1,21 @@
 <script setup lang="ts">
-import type { Dashboard } from '@/Components/Dashboard/types';
+import { duration } from '@/utils/format';
 import { Link } from '@inertiajs/vue3';
 import { computed } from 'vue';
 
-const props = defineProps<{ metrics: Dashboard['metrics'] }>();
+const props = defineProps<{ metrics: App.Data.Dashboard.MetricsData }>();
 
-const duration = (seconds: number | null) =>
-    seconds === null ? '—' : seconds < 60 ? `${seconds}s` : `${Math.floor(seconds / 60)}m ${seconds % 60}s`;
 const most = computed(() => Math.max(1, ...props.metrics.reasons.map((item) => item.count)));
+const groups = computed(() => ({
+    time: [
+        { label: 'Median', value: duration(props.metrics.median) },
+        { label: '95th percentile', value: duration(props.metrics.p95) },
+    ],
+    results: [
+        { label: 'Pass rate', value: props.metrics.passRate === null ? '—' : `${props.metrics.passRate}%` },
+        { label: 'Finished runs', value: props.metrics.runs },
+    ],
+}));
 </script>
 
 <template>
@@ -23,13 +31,9 @@ const most = computed(() => Math.max(1, ...props.metrics.reasons.map((item) => i
             <div>
                 <h3 class="text-xl">Test time</h3>
                 <dl class="divide-line mt-3 divide-y">
-                    <div class="flex items-baseline justify-between py-2.5">
-                        <dt class="text-ink-soft text-sm">Median</dt>
-                        <dd class="font-display text-2xl">{{ duration(metrics.median) }}</dd>
-                    </div>
-                    <div class="flex items-baseline justify-between py-2.5">
-                        <dt class="text-ink-soft text-sm">95th percentile</dt>
-                        <dd class="font-display text-2xl">{{ duration(metrics.p95) }}</dd>
+                    <div v-for="row in groups.time" :key="row.label" class="flex items-baseline justify-between py-2.5">
+                        <dt class="text-ink-soft text-sm">{{ row.label }}</dt>
+                        <dd class="font-display text-2xl">{{ row.value }}</dd>
                     </div>
                 </dl>
             </div>
@@ -53,13 +57,9 @@ const most = computed(() => Math.max(1, ...props.metrics.reasons.map((item) => i
             <div>
                 <h3 class="text-xl">Results</h3>
                 <dl class="divide-line mt-3 divide-y">
-                    <div class="flex items-baseline justify-between py-2.5">
-                        <dt class="text-ink-soft text-sm">Pass rate</dt>
-                        <dd class="font-display text-2xl">{{ metrics.passRate === null ? '—' : `${metrics.passRate}%` }}</dd>
-                    </div>
-                    <div class="flex items-baseline justify-between py-2.5">
-                        <dt class="text-ink-soft text-sm">Finished runs</dt>
-                        <dd class="font-display text-2xl">{{ metrics.runs }}</dd>
+                    <div v-for="row in groups.results" :key="row.label" class="flex items-baseline justify-between py-2.5">
+                        <dt class="text-ink-soft text-sm">{{ row.label }}</dt>
+                        <dd class="font-display text-2xl">{{ row.value }}</dd>
                     </div>
                 </dl>
             </div>

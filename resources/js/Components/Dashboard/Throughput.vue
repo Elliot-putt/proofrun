@@ -1,12 +1,11 @@
 <script setup lang="ts">
-import type { Hour } from '@/Components/Dashboard/types';
 import { Link } from '@inertiajs/vue3';
 import { computed } from 'vue';
 
-const props = defineProps<{ hours: Hour[] }>();
+const props = defineProps<{ hours: App.Data.Dashboard.HourData[] }>();
 
 const kinds = ['passed', 'failed', 'other'] as const;
-const total = (hour: Hour) => hour.passed + hour.failed + hour.other;
+const total = (hour: App.Data.Dashboard.HourData) => hour.passed + hour.failed + hour.other;
 const scale = computed(() => Math.max(1, Math.ceil(Math.max(0, ...props.hours.map(total)) / 3)) * 3);
 const ticks = computed(() => [3, 2, 1, 0].map((n) => (n * scale.value) / 3));
 const bars = computed(() =>

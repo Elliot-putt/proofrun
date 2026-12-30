@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { ago, runName, type DashboardRun } from '@/Components/Dashboard/types';
+import { ago, runName } from '@/utils/format';
 import StatusBadge from '@/Components/StatusBadge.vue';
 import { Link } from '@inertiajs/vue3';
 
-const marks: Record<string, string> = {
+const marks: Record<App.Enums.RunStatus, string> = {
     passed: '✓',
     failed: '✕',
     errored: '!',
@@ -11,9 +11,10 @@ const marks: Record<string, string> = {
     running: '▶',
     queued: '…',
     awaiting_deploy: '⏸',
+    skipped: '•',
 };
 
-defineProps<{ title: string; empty: string; runs: DashboardRun[]; rerun?: boolean; query?: Record<string, string> }>();
+defineProps<{ title: string; empty: string; runs: App.Data.Runs.RunSummaryData[]; rerun?: boolean; query?: Record<string, string> }>();
 </script>
 
 <template>
@@ -28,7 +29,7 @@ defineProps<{ title: string; empty: string; runs: DashboardRun[]; rerun?: boolea
         </div>
         <ul v-else class="mt-4 max-h-[30rem] space-y-2 overflow-y-auto pr-1">
             <li v-for="run in runs" :key="run.id" class="dash-run">
-                <span class="dash-dot" :class="`is-${run.status}`" aria-hidden="true">{{ marks[run.status] ?? '•' }}</span>
+                <span class="dash-dot" :class="`is-${run.status}`" aria-hidden="true">{{ marks[run.status] }}</span>
                 <div class="min-w-0 flex-[1_1_14rem]">
                     <Link :href="route('runs.show', run.id)" class="block truncate text-sm font-medium hover:underline">{{ runName(run) }}</Link>
                     <p class="text-ink-soft truncate text-xs">
@@ -44,7 +45,7 @@ defineProps<{ title: string; empty: string; runs: DashboardRun[]; rerun?: boolea
                         method="post"
                         :data="{ pull_request_number: run.pullRequestNumber }"
                         as="button"
-                        class="btn-secondary !px-3 !py-1 !text-xs"
+                        class="btn-secondary btn-sm"
                     >
                         Run again
                     </Link>

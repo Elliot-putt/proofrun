@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import InputError from '@/Components/InputError.vue';
 import ProviderIcon from '@/Components/ProviderIcon.vue';
 import { computed, nextTick, ref, useId, watch } from 'vue';
 
@@ -14,6 +15,7 @@ const props = withDefaults(
         options: Option[];
         label: string;
         placeholder?: string;
+        error?: string;
         loading?: boolean;
         allowCustom?: boolean;
         pageSize?: number;
@@ -81,7 +83,7 @@ const choose = (option: Option | undefined) => {
 };
 
 const move = async (step: number) => {
-    active.value = Math.min(Math.max(active.value + step, 0), visible.value.length - 1);
+    active.value = Math.max(0, Math.min(active.value + step, visible.value.length - 1));
     await nextTick();
     list.value?.children[active.value]?.scrollIntoView({ block: 'nearest' });
 };
@@ -106,7 +108,7 @@ const leave = (event: FocusEvent) => {
         <button
             ref="button"
             type="button"
-            class="field flex items-center justify-between gap-3 border bg-white px-3 py-2 text-left font-normal"
+            class="field bg-card flex items-center justify-between gap-3 border px-3 py-2 text-left font-normal"
             aria-haspopup="listbox"
             :aria-expanded="open"
             :aria-labelledby="`${id}-label ${id}-value`"
@@ -115,20 +117,20 @@ const leave = (event: FocusEvent) => {
         >
             <span class="flex min-w-0 items-center gap-2">
                 <ProviderIcon v-if="current?.icon" :name="current.icon" />
-                <span :id="`${id}-value`" class="truncate" :class="selected ? 'text-gray-900' : 'text-gray-500'">
+                <span :id="`${id}-value`" class="truncate" :class="selected ? 'text-ink' : 'text-gray-500'">
                     {{ selected || (loading ? 'Loading…' : placeholder) }}
                 </span>
             </span>
-            <span aria-hidden="true" class="text-gray-400">▾</span>
+            <span aria-hidden="true" class="text-edge">▾</span>
         </button>
 
-        <div v-if="open" class="absolute z-20 mt-1 w-full overflow-hidden rounded-md border border-gray-200 bg-white shadow-lg">
+        <div v-if="open" class="border-line bg-card absolute z-20 mt-1 w-full overflow-hidden rounded-md border shadow-lg">
             <input
                 ref="search"
                 v-model="query"
                 type="text"
                 role="combobox"
-                class="block w-full border-0 border-b border-gray-200 text-sm focus:border-gray-200 focus:ring-0"
+                class="border-line focus:border-line block w-full border-0 border-b text-sm focus:ring-0"
                 :placeholder="allowCustom ? 'Search or type your own' : 'Search'"
                 aria-label="Search"
                 aria-expanded="true"
@@ -151,8 +153,8 @@ const leave = (event: FocusEvent) => {
                     :key="option.value"
                     role="option"
                     :aria-selected="option.value === model"
-                    class="flex cursor-pointer items-center justify-between gap-3 px-3 py-2 text-sm font-normal text-gray-900"
-                    :class="{ 'bg-gray-100': index === active, 'font-semibold': option.value === model }"
+                    class="text-ink flex cursor-pointer items-center justify-between gap-3 px-3 py-2 text-sm font-normal"
+                    :class="{ 'bg-sunk': index === active, 'font-semibold': option.value === model }"
                     @mousedown.prevent="choose(option)"
                     @mousemove="active = index"
                 >
@@ -164,7 +166,7 @@ const leave = (event: FocusEvent) => {
                 </li>
             </ul>
 
-            <div v-if="!loading && options.length" class="flex items-center justify-between border-t border-gray-200 px-3 py-2 text-xs text-gray-600">
+            <div v-if="!loading && options.length" class="border-line text-ink-soft flex items-center justify-between border-t px-3 py-2 text-xs">
                 <span>{{ matches.length }} of {{ options.length }}</span>
                 <span v-if="pages > 1" class="flex items-center gap-3">
                     <button type="button" class="font-medium disabled:opacity-40" :disabled="page === 0" @click="turn(-1)">Previous</button>
@@ -173,5 +175,7 @@ const leave = (event: FocusEvent) => {
                 </span>
             </div>
         </div>
+
+        <InputError :message="error" />
     </div>
 </template>

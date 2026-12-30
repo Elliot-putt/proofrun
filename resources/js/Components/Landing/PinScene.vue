@@ -1,9 +1,11 @@
 <script setup lang="ts">
-import { clamp, ease, pinnedKey } from '@/composables/landing/pinned';
+import { pinnedKey } from '@/landing/pinned';
+import { clamp, ease } from '@/utils/easing';
 import { useEventListener } from '@vueuse/core';
 import { computed, inject, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 
 const props = defineProps<{ hold: number; first?: boolean; last?: boolean; anchor?: string; settle?: number; tone?: string }>();
+const emit = defineEmits<{ progress: [value: number] }>();
 
 const overlap = 0.4;
 const pinned = inject(pinnedKey, ref(false));
@@ -92,6 +94,7 @@ const bodyStyle = computed(() => {
 useEventListener('scroll', schedule, { passive: true });
 useEventListener('resize', schedule, { passive: true });
 watch(pinned, () => nextTick(update));
+watch(progress, (value) => emit('progress', value));
 onMounted(update);
 onBeforeUnmount(() => cancelAnimationFrame(frame));
 </script>

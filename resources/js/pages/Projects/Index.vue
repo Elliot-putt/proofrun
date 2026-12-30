@@ -12,18 +12,18 @@ defineProps<{ projects: App.Data.Projects.ProjectListItemData[] }>();
     <AuthenticatedLayout>
         <template #header>
             <div class="flex items-center justify-between">
-                <h1 class="text-2xl font-semibold text-gray-900">Projects</h1>
+                <h1 class="page-title">Projects</h1>
                 <Link :href="route('projects.create')" class="btn-primary">New project</Link>
             </div>
         </template>
 
         <div v-if="projects.length === 0" class="card text-center">
-            <p class="text-sm text-gray-600">No projects yet. A project links a repository to the site you want tested.</p>
+            <p class="text-ink-soft text-sm">No projects yet. A project links a repository to the site you want tested.</p>
             <Link :href="route('projects.create')" class="btn-primary mt-4">Create your first project</Link>
         </div>
 
         <div class="grid gap-4 md:grid-cols-2">
-            <Link v-for="project in projects" :key="project.id" :href="route('projects.show', project.id)" class="card hover:border-gray-400">
+            <Link v-for="project in projects" :key="project.id" :href="route('projects.show', project.id)" class="card hover:border-edge">
                 <h2 class="card-title">{{ project.name }}</h2>
                 <p class="hint flex items-center gap-2">
                     <ProviderIcon name="github" />

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import Slab from '@/Components/Landing/Slab.vue';
-import { prefersReducedMotion } from '@/composables/landing/motion';
+import { prefersReducedMotion } from '@/utils/motion';
 import { useEventListener } from '@vueuse/core';
 import { onMounted, ref } from 'vue';
 
@@ -14,7 +14,7 @@ const fine = ref(false);
 
 onMounted(() => (fine.value = window.matchMedia('(pointer: fine)').matches && !prefersReducedMotion()));
 
-const clamp = (value: number) => Math.max(-8, Math.min(8, value));
+const limit = (value: number) => Math.max(-8, Math.min(8, value));
 
 useEventListener('pointermove', (event: PointerEvent) => {
     if (!fine.value || !stage.value) {
@@ -23,8 +23,8 @@ useEventListener('pointermove', (event: PointerEvent) => {
 
     const box = stage.value.getBoundingClientRect();
     tilt.value = {
-        x: clamp(-(event.clientY - box.top - box.height / 2) / 40),
-        y: clamp((event.clientX - box.left - box.width / 2) / 50),
+        x: limit(-(event.clientY - box.top - box.height / 2) / 40),
+        y: limit((event.clientX - box.left - box.width / 2) / 50),
     };
 });
 </script>

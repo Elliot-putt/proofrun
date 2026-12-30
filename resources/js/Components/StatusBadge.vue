@@ -15,9 +15,12 @@ const colours: Record<string, string> = {
 <template>
     <span
         class="inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-medium"
-        :class="colours[status] ?? 'bg-gray-100 text-gray-700'"
+        :class="colours[status] ?? 'bg-sunk text-gray-700'"
     >
-        <span class="h-1.5 w-1.5 rounded-full bg-current" :class="{ 'animate-pulse': status === 'running' || status === 'queued' }"></span>
+        <span
+            class="h-1.5 w-1.5 rounded-full bg-current"
+            :class="{ 'motion-safe:animate-pulse': status === 'running' || status === 'queued' }"
+        ></span>
         {{ label ?? status.replaceAll('_', ' ') }}
     </span>
 </template>

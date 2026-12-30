@@ -1,12 +1,19 @@
 <script setup lang="ts">
-import { ago, runName, type DashboardRun } from '@/Components/Dashboard/types';
+import { ago, duration, runName } from '@/utils/format';
 import StatusBadge from '@/Components/StatusBadge.vue';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 import { Head, Link, router } from '@inertiajs/vue3';
-import { computed, ref, watch } from 'vue';
+import { computed, onBeforeUnmount, ref, watch } from 'vue';
 
 const props = defineProps<{
-    runs: { data: DashboardRun[]; total: number; from: number | null; to: number | null; prev_page_url: string | null; next_page_url: string | null };
+    runs: {
+        data: App.Data.Runs.RunSummaryData[];
+        total: number;
+        from: number | null;
+        to: number | null;
+        prev_page_url: string | null;
+        next_page_url: string | null;
+    };
     filters: App.Data.Runs.RunFiltersData;
     projects: App.Data.Runs.ProjectReferenceData[];
 }>();
@@ -34,10 +41,10 @@ watch(search, (value) => {
     clearTimeout(timer);
     timer = setTimeout(() => value !== (props.filters.q ?? '') && apply({ q: value }), 300);
 });
+onBeforeUnmount(() => clearTimeout(timer));
 
 const hourLabel = computed(() => (props.filters.hour ? new Date(props.filters.hour).toLocaleString() : null));
-const duration = (seconds: number | null) =>
-    seconds === null ? '—' : seconds < 60 ? `${seconds}s` : `${Math.floor(seconds / 60)}m ${seconds % 60}s`;
+const filtered = computed(() => Object.values(props.filters).some(Boolean));
 const value = (event: Event) => (event.target as HTMLSelectElement).value;
 </script>
 
@@ -76,10 +83,10 @@ const value = (event: Event) => (event.target as HTMLSelectElement).value;
             </select>
         </div>
 
-        <div v-if="hourLabel || filters.pr || Object.values(filters).some(Boolean)" class="flex flex-wrap items-center gap-2 text-sm">
+        <div v-if="filtered" class="flex flex-wrap items-center gap-2 text-sm">
             <span v-if="hourLabel" class="bg-sunk rounded-full px-3 py-1">Finished in the hour from {{ hourLabel }}</span>
             <span v-if="filters.pr" class="bg-sunk rounded-full px-3 py-1">Pull requests only</span>
-            <Link v-if="Object.values(filters).some(Boolean)" :href="route('runs.index')" class="text-brand underline">Clear filters</Link>
+            <Link :href="route('runs.index')" class="text-brand underline">Clear filters</Link>
         </div>
 
         <div class="dash-list tone-brand !p-0">

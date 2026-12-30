@@ -30,5 +30,5 @@ const icons: Record<string, string> = {
 </script>
 
 <template>
-    <span aria-hidden="true" class="inline-flex shrink-0 text-gray-900 [&>svg]:h-[1em] [&>svg]:w-[1em]" v-html="icons[name]"></span>
+    <span aria-hidden="true" class="text-ink inline-flex shrink-0 [&>svg]:h-[1em] [&>svg]:w-[1em]" v-html="icons[name]"></span>
 </template>

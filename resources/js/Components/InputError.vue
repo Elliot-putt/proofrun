@@ -1,14 +1,7 @@
-<template>
-    <div v-if="message" class="text-sm text-red-600">
-        {{ message }}
-    </div>
-</template>
-
 <script setup lang="ts">
-defineProps({
-    message: {
-        type: String,
-        default: null,
-    },
-});
+defineProps<{ message?: string }>();
 </script>
+
+<template>
+    <span v-if="message" class="block text-sm text-red-600" role="alert">{{ message }}</span>
+</template>

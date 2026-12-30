@@ -1,17 +1,16 @@
 <script setup lang="ts">
 import ApplicationLogo from '@/Components/ApplicationLogo.vue';
+import Notice from '@/Components/Notice.vue';
 import Sidebar from '@/Components/Sidebar.vue';
 import { Link, router, usePage } from '@inertiajs/vue3';
 import { computed, onBeforeUnmount, ref } from 'vue';
 
-defineProps<{ wide?: boolean }>();
+const props = defineProps<{ wide?: boolean }>();
 
 const page = usePage();
 const menuOpen = ref(false);
 onBeforeUnmount(router.on('navigate', () => (menuOpen.value = false)));
-const user = computed(() => page.props.auth.user);
-const status = computed(() => page.props.flash.status);
-const error = computed(() => page.props.flash.error);
+const width = computed(() => (props.wide ? 'max-w-[100rem]' : 'max-w-6xl'));
 
 const links = [
     { name: 'dashboard', label: 'Dashboard', match: 'dashboard' },
@@ -22,7 +21,7 @@ const links = [
 </script>
 
 <template>
-    <div class="min-h-screen bg-gray-50 lg:grid lg:grid-cols-[15rem_minmax(0,1fr)]">
+    <div class="bg-paper min-h-screen lg:grid lg:grid-cols-[15rem_minmax(0,1fr)]">
         <aside
             class="border-line bg-card border-b lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col lg:gap-6 lg:overflow-y-auto lg:border-r lg:border-b-0 lg:p-4"
         >
@@ -50,28 +49,27 @@ const links = [
                         :href="route(link.name)"
                         class="rounded-lg px-3 py-2 text-sm font-semibold transition"
                         :class="route().current(link.match) ? 'bg-brand text-card' : 'text-ink-soft hover:bg-sunk hover:text-ink'"
+                        :aria-current="route().current(link.match) ? 'page' : undefined"
                     >
                         {{ link.label }}
                     </Link>
                 </nav>
                 <Sidebar />
                 <div class="border-line flex items-center justify-between gap-3 border-t px-3 pt-3 text-sm lg:mt-auto">
-                    <Link :href="route('profile.edit')" class="min-w-0 truncate text-gray-700 hover:text-black">{{ user.name }}</Link>
-                    <Link :href="route('logout')" method="post" as="button" class="shrink-0 text-gray-500 hover:text-black">Log out</Link>
+                    <Link :href="route('profile.edit')" class="hover:text-ink min-w-0 truncate text-gray-700">{{ page.props.auth.user?.name }}</Link>
+                    <Link :href="route('logout')" method="post" as="button" class="hover:text-ink shrink-0 text-gray-500">Log out</Link>
                 </div>
             </div>
         </aside>
 
         <div class="min-w-0">
-            <header v-if="$slots.header" class="mx-auto px-4 pt-8 sm:px-8 xl:px-10" :class="wide ? 'max-w-[100rem]' : 'max-w-6xl'">
+            <header v-if="$slots.header" class="mx-auto px-4 pt-8 sm:px-8 xl:px-10" :class="width">
                 <slot name="header" />
             </header>
 
-            <main class="mx-auto space-y-6 px-4 py-8 sm:px-8 xl:px-10" :class="wide ? 'max-w-[100rem]' : 'max-w-6xl'">
-                <p v-if="status" class="rounded-md border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800" role="status">
-                    {{ status }}
-                </p>
-                <p v-if="error" class="rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800" role="alert">{{ error }}</p>
+            <main class="mx-auto space-y-6 px-4 py-8 sm:px-8 xl:px-10" :class="width">
+                <Notice v-if="page.props.flash.status" tone="success" class="px-4 py-3" role="status">{{ page.props.flash.status }}</Notice>
+                <Notice v-if="page.props.flash.error" tone="error" class="px-4 py-3" role="alert">{{ page.props.flash.error }}</Notice>
                 <slot />
             </main>
         </div>

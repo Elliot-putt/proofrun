@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import FlowCard from '@/Components/Landing/FlowCard.vue';
 import PinScene from '@/Components/Landing/PinScene.vue';
-import ScrubProgress from '@/Components/Landing/ScrubProgress';
-import { useOnceInView } from '@/composables/landing/motion';
-import { clamp, pinnedKey } from '@/composables/landing/pinned';
+import { useOnceInView } from '@/composables/useOnceInView';
+import { pinnedKey } from '@/landing/pinned';
+import { clamp } from '@/utils/easing';
 import { useRafFn } from '@vueuse/core';
 import { inject, ref, watch } from 'vue';
 
@@ -56,8 +56,7 @@ useOnceInView(root, {
 </script>
 
 <template>
-    <PinScene v-slot="{ progress }" :hold="170" anchor="how-it-works" tone="bg-card">
-        <ScrubProgress :progress="progress" @scrub="scrub" />
+    <PinScene v-slot="{ progress }" :hold="170" anchor="how-it-works" tone="bg-card" @progress="scrub">
         <section class="landing-section bg-card py-20" aria-labelledby="flow-title">
             <div class="mx-auto max-w-6xl px-4 sm:px-6">
                 <div class="flex flex-wrap items-end justify-between gap-4">

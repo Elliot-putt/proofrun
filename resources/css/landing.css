@@ -3,20 +3,11 @@
 }
 
 .lp {
-    --ink: var(--color-ink, #24211d);
-    --card: var(--color-card, #fffdf9);
-    --line: var(--color-line, #e4dccd);
-    --edge: var(--color-edge, #8c8373);
-    --brand: var(--color-brand, #3446b8);
-    --deep: var(--color-brand-deep, #27358f);
-    --mark: var(--color-highlight, #ffd84d);
-    --pass: var(--color-pass, #1f6b45);
-    --fail: var(--color-fail, #a8362a);
     overflow-x: clip;
 }
 
 .lp :focus-visible {
-    outline: 3px solid var(--brand);
+    outline: 3px solid var(--color-brand);
     outline-offset: 3px;
 }
 
@@ -26,8 +17,8 @@
     top: -4rem;
     z-index: 50;
     border-radius: 0.5rem;
-    background: var(--ink);
-    color: var(--card);
+    background: var(--color-ink);
+    color: var(--color-card);
     padding: 0.5rem 1rem;
 }
 
@@ -64,8 +55,8 @@
 
 .hero-box {
     --radius: 44px;
-    --side: var(--deep);
-    --face: var(--brand);
+    --side: var(--color-brand-deep);
+    --face: var(--color-brand);
     --rim: #5263cf;
     height: 100%;
     width: 100%;
@@ -75,8 +66,8 @@
     position: absolute;
     inset: 0;
     border-radius: inherit;
-    background: var(--card);
-    border: 10px solid var(--brand);
+    background: var(--color-card);
+    border: 10px solid var(--color-brand);
     opacity: 0;
 }
 
@@ -93,12 +84,12 @@
 }
 
 .hero-stroke {
-    stroke: var(--card);
+    stroke: var(--color-card);
     stroke-width: 22;
 }
 
 .hero-swipe {
-    stroke: var(--mark);
+    stroke: var(--color-highlight);
     stroke-width: 18;
 }
 
@@ -121,14 +112,14 @@
 }
 
 .hero-link {
-    stroke: var(--brand);
+    stroke: var(--color-brand);
     stroke-width: 2.5;
     stroke-dasharray: 2 8;
     opacity: 0.6;
 }
 
 .hero-pulse {
-    stroke: var(--brand);
+    stroke: var(--color-brand);
     stroke-width: 7;
     stroke-dasharray: 1 200;
     opacity: 0;
@@ -183,11 +174,11 @@
 }
 
 .wire-base {
-    background: var(--line);
+    background: var(--color-line);
 }
 
 .wire-lit {
-    background: repeating-linear-gradient(90deg, var(--brand) 0 18px, var(--deep) 18px 28px);
+    background: repeating-linear-gradient(90deg, var(--color-brand) 0 18px, var(--color-brand-deep) 18px 28px);
 }
 
 .wire-node {
@@ -197,16 +188,16 @@
     height: 18px;
     margin-left: -9px;
     border-radius: 50%;
-    border: 4px solid var(--line);
-    background: var(--card);
+    border: 4px solid var(--color-line);
+    background: var(--color-card);
     transition:
         border-color 0.25s,
         background-color 0.25s;
 }
 
 .wire-node.is-lit {
-    border-color: var(--brand);
-    background: var(--mark);
+    border-color: var(--color-brand);
+    background: var(--color-highlight);
 }
 
 .flow-card {
@@ -216,8 +207,8 @@
     justify-content: space-between;
     gap: 0.75rem;
     border-radius: 1.25rem;
-    border: 1.5px solid var(--line);
-    background: var(--card);
+    border: 1.5px solid var(--color-line);
+    background: var(--color-card);
     padding: 1.25rem 1.1rem 1rem;
     box-shadow: 0 18px 30px -24px rgb(36 33 29 / 0.45);
     transition:
@@ -228,16 +219,16 @@
 
 .flow-card.is-active {
     translate: 0 -10px;
-    border-color: var(--brand);
+    border-color: var(--color-brand);
     box-shadow: 0 28px 40px -24px rgb(52 70 184 / 0.55);
 }
 
 .flow-card.is-done {
-    border-color: var(--pass);
+    border-color: var(--color-pass);
 }
 
 .flow-card.is-failed.is-done {
-    border-color: var(--fail);
+    border-color: var(--color-fail);
 }
 
 .flow-badge {
@@ -251,26 +242,26 @@
 }
 
 .flow-ring {
-    stroke: var(--line);
+    stroke: var(--color-line);
     stroke-width: 3;
 }
 
 .flow-disc {
-    fill: var(--pass);
+    fill: var(--color-pass);
 }
 
 .is-failed .flow-disc {
-    fill: var(--fail);
+    fill: var(--color-fail);
 }
 
 .flow-mark {
-    stroke: var(--card);
+    stroke: var(--color-card);
     stroke-width: 4;
     stroke-dasharray: 1 1;
 }
 
 .flow-burst {
-    stroke: var(--brand);
+    stroke: var(--color-brand);
     stroke-width: 3;
 }
 
@@ -279,7 +270,7 @@
     height: auto;
     border-radius: 0.8rem;
     background: var(--color-paper, #faf7f1);
-    fill: var(--ink);
+    fill: var(--color-ink);
     font-size: 12px;
     font-weight: 600;
 }
@@ -291,62 +282,62 @@
 }
 
 .art-line {
-    stroke: var(--ink);
+    stroke: var(--color-ink);
     stroke-width: 4;
 }
 
 .art-ghost {
-    stroke: var(--line);
+    stroke: var(--color-line);
     stroke-width: 4;
 }
 
 .art-branch {
-    stroke: var(--brand);
+    stroke: var(--color-brand);
     stroke-width: 4;
     stroke-dasharray: 1 1;
 }
 
 .art-rule {
-    stroke: var(--line);
+    stroke: var(--color-line);
     stroke-width: 1.5;
 }
 
 .art-wave {
-    stroke: var(--brand);
+    stroke: var(--color-brand);
     stroke-width: 2;
 }
 
 .art-check {
-    stroke: var(--card);
+    stroke: var(--color-card);
     stroke-width: 2.2;
 }
 
 .art-node {
-    fill: var(--card);
-    stroke: var(--brand);
+    fill: var(--color-card);
+    stroke: var(--color-brand);
     stroke-width: 3.5;
 }
 
 .art-merged,
 .art-avatar,
 .art-fill {
-    fill: var(--brand);
+    fill: var(--color-brand);
 }
 
 .art-ok {
-    fill: var(--pass);
+    fill: var(--color-pass);
 }
 
 .art-bad {
-    fill: var(--fail);
+    fill: var(--color-fail);
 }
 
 .art-wait {
-    fill: var(--edge);
+    fill: var(--color-edge);
 }
 
 .art-track {
-    fill: var(--line);
+    fill: var(--color-line);
 }
 
 .art-pill {
@@ -355,27 +346,27 @@
 
 .art-pill-ok {
     fill: var(--color-pass-tint, #e3f1e7);
-    stroke: var(--pass);
+    stroke: var(--color-pass);
 }
 
 .art-pill-bad {
     fill: var(--color-fail-tint, #f9e6e2);
-    stroke: var(--fail);
+    stroke: var(--color-fail);
 }
 
 .art-window,
 .art-input {
-    fill: var(--card);
-    stroke: var(--edge);
+    fill: var(--color-card);
+    stroke: var(--color-edge);
     stroke-width: 1.2;
 }
 
 .art-button {
-    fill: var(--ink);
+    fill: var(--color-ink);
 }
 
 .flow-art .art-inverse {
-    fill: var(--card);
+    fill: var(--color-card);
 }
 
 .art-mono {
@@ -384,12 +375,12 @@
 }
 
 .art-caret {
-    fill: var(--brand);
+    fill: var(--color-brand);
 }
 
 .art-cursor {
-    fill: var(--ink);
-    stroke: var(--card);
+    fill: var(--color-ink);
+    stroke: var(--color-card);
     stroke-width: 1.5;
 }
 
@@ -397,12 +388,12 @@
     width: 34px;
     height: 34px;
     border-radius: 50%;
-    border: 4px solid var(--line);
+    border: 4px solid var(--color-line);
 }
 
 .shop-reload .flip-spinner {
-    border-top-color: var(--brand);
-    animation: spin 0.8s linear infinite;
+    border-top-color: var(--color-brand);
+    animation: lp-spin 0.8s linear infinite;
 }
 
 .switch span {
@@ -415,19 +406,19 @@
 }
 
 .switch input:checked + span {
-    color: var(--card);
+    color: var(--color-card);
 }
 
 .switch-passed input:checked + span {
-    background: var(--pass);
+    background: var(--color-pass);
 }
 
 .switch-failed input:checked + span {
-    background: var(--fail);
+    background: var(--color-fail);
 }
 
 .switch input:focus-visible + span {
-    outline: 3px solid var(--brand);
+    outline: 3px solid var(--color-brand);
     outline-offset: 2px;
 }
 
@@ -435,8 +426,8 @@
     position: relative;
     overflow: hidden;
     border-radius: 1rem;
-    border: 1px solid var(--edge);
-    background: var(--card);
+    border: 1px solid var(--color-edge);
+    background: var(--color-card);
     box-shadow: 0 30px 60px -35px rgb(36 33 29 / 0.45);
     transform-origin: 50% 100%;
 }
@@ -448,20 +439,20 @@
     height: 1.1rem;
     place-items: center;
     border-radius: 0.3rem;
-    border: 1.5px solid var(--edge);
+    border: 1.5px solid var(--color-edge);
     color: transparent;
     font-size: 0.75rem;
 }
 
 .demo-tick.is-done {
-    border-color: var(--pass);
-    background: var(--pass);
-    color: var(--card);
-    animation: pop 0.3s ease-out;
+    border-color: var(--color-pass);
+    background: var(--color-pass);
+    color: var(--color-card);
+    animation: lp-pop 0.3s ease-out;
 }
 
 .demo-pop {
-    animation: pop 0.45s cubic-bezier(0.3, 1.8, 0.5, 1);
+    animation: lp-pop 0.45s cubic-bezier(0.3, 1.8, 0.5, 1);
 }
 
 .shop {
@@ -473,7 +464,7 @@
     margin-inline: auto;
     overflow: hidden;
     border-radius: 0.6rem;
-    border: 1px solid var(--line);
+    border: 1px solid var(--color-line);
     background: #fff;
     font-size: 12px;
 }
@@ -485,7 +476,7 @@
     display: flex;
     align-items: center;
     padding-inline: 3%;
-    background: var(--line);
+    background: var(--color-line);
     font-family: var(--font-mono, monospace);
     font-size: 2.6cqw;
 }
@@ -520,17 +511,17 @@
 .shop-field {
     left: 27%;
     width: 46%;
-    border: 1px solid var(--edge);
+    border: 1px solid var(--color-edge);
     padding-inline: 2cqw;
 }
 
 .shop-placeholder {
-    color: var(--edge);
+    color: var(--color-edge);
 }
 
 .shop-button {
     justify-content: center;
-    background: var(--ink);
+    background: var(--color-ink);
     color: #fff;
     font-weight: 600;
 }
@@ -550,7 +541,7 @@
     width: 44%;
     display: flex;
     justify-content: space-between;
-    border-top: 2px solid var(--ink);
+    border-top: 2px solid var(--color-ink);
     padding-top: 1.5cqw;
     font-size: 4cqw;
     font-weight: 700;
@@ -558,7 +549,7 @@
 
 .shop-bump {
     display: inline-block;
-    animation: pop 0.4s ease-out;
+    animation: lp-pop 0.4s ease-out;
 }
 
 .shop-cursor {
@@ -582,9 +573,9 @@
     width: 6cqw;
     height: 6cqw;
     border-radius: 50%;
-    border: 2px solid var(--brand);
+    border: 2px solid var(--color-brand);
     opacity: 0;
-    animation: ripple 0.5s ease-out;
+    animation: lp-ripple 0.5s ease-out;
 }
 
 .shop-reload {
@@ -599,9 +590,9 @@
     position: absolute;
     inset: 0;
     pointer-events: none;
-    background: var(--mark);
+    background: var(--color-highlight);
     opacity: 0;
-    animation: flash 0.5s ease-out;
+    animation: lp-flash 0.5s ease-out;
 }
 
 .demo-shot {
@@ -612,20 +603,20 @@
     height: 40px;
     padding: 6px;
     border-radius: 5px;
-    border: 1px solid var(--edge);
+    border: 1px solid var(--color-edge);
     background: #fff;
-    animation: fly 0.6s cubic-bezier(0.3, 1.2, 0.5, 1);
+    animation: lp-fly 0.6s cubic-bezier(0.3, 1.2, 0.5, 1);
 }
 
 .demo-shot i {
     height: 4px;
     border-radius: 2px;
-    background: var(--line);
+    background: var(--color-line);
 }
 
 .demo-shot i:last-child {
     width: 60%;
-    background: var(--brand);
+    background: var(--color-brand);
 }
 
 .demo-comment {
@@ -634,8 +625,8 @@
     max-width: 30rem;
     margin-inline: auto;
     border-radius: 0.75rem;
-    border: 1px solid var(--edge);
-    background: var(--card);
+    border: 1px solid var(--color-edge);
+    background: var(--color-card);
     padding: 0.75rem 1rem;
     font-size: 0.75rem;
     box-shadow: 0 16px 30px -16px rgb(36 33 29 / 0.5);
@@ -686,7 +677,7 @@
     display: block;
     height: 7px;
     border-radius: 4px;
-    background-color: var(--line);
+    background-color: var(--color-line);
 }
 
 .tile-chip {
@@ -702,7 +693,7 @@
     display: flex;
     flex-direction: column;
     gap: 0.25rem;
-    border: 2px solid var(--ink);
+    border: 2px solid var(--color-ink);
     border-top-width: 10px;
     border-radius: 0.5rem;
     padding: 0.4rem 0.5rem;
@@ -716,15 +707,15 @@
     width: 12px;
     height: 12px;
     border-radius: 50%;
-    background: var(--fail);
+    background: var(--color-fail);
 }
 
 .story-static {
     min-height: 9rem;
     border-radius: 0.75rem;
-    border: 1px solid var(--line);
+    border: 1px solid var(--color-line);
     border-bottom-width: 6px;
-    background: var(--card);
+    background: var(--color-card);
 }
 
 .pin {
@@ -771,7 +762,7 @@
 }
 
 .is-pinned .pin-stage.bg-card {
-    background-color: var(--card);
+    background-color: var(--color-card);
 }
 
 .is-pinned .pin-stage.bg-brand-tint {
@@ -834,8 +825,8 @@
 }
 
 .story-mark {
-    background: linear-gradient(var(--mark), var(--mark)) 0 92% / 0% 0.4em no-repeat;
-    color: var(--ink);
+    background: linear-gradient(var(--color-highlight), var(--color-highlight)) 0 92% / 0% 0.4em no-repeat;
+    color: var(--color-ink);
     transition: background-size 0.7s ease-out 0.2s;
 }
 
@@ -855,11 +846,11 @@
     width: 0.7rem;
     height: 0.7rem;
     border-radius: 999px;
-    border: 2px solid var(--brand);
+    border: 2px solid var(--color-brand);
 }
 
 .story-dot[aria-current]::after {
-    background: var(--brand);
+    background: var(--color-brand);
 }
 
 .story-stage {
@@ -906,8 +897,8 @@
 }
 
 .story-piece.is-active .slab {
-    --side: var(--brand);
-    --rim: var(--brand);
+    --side: var(--color-brand);
+    --rim: var(--color-brand);
 }
 
 .story-piece-0 {
@@ -947,9 +938,9 @@
     height: 120px;
     place-items: center;
     border-radius: 30px;
-    border: 5px solid var(--brand);
-    background: var(--card);
-    box-shadow: 0 12px 0 var(--deep);
+    border: 5px solid var(--color-brand);
+    background: var(--color-card);
+    box-shadow: 0 12px 0 var(--color-brand-deep);
     transition:
         transform 0.15s,
         background-color 0.2s;
@@ -960,14 +951,14 @@
 }
 
 .big-check input:focus-visible + .big-check-box {
-    outline: 3px solid var(--ink);
+    outline: 3px solid var(--color-ink);
     outline-offset: 6px;
 }
 
 .big-check-box svg {
     width: 80px;
     fill: none;
-    stroke: var(--card);
+    stroke: var(--color-card);
     stroke-width: 5;
     stroke-linecap: round;
     stroke-linejoin: round;
@@ -981,7 +972,7 @@
 }
 
 .big-check.is-ticked .big-check-box {
-    background: var(--brand);
+    background: var(--color-brand);
 }
 
 .big-check.is-ticked path {
@@ -996,10 +987,10 @@
     width: 10px;
     height: 10px;
     border-radius: 3px;
-    background: var(--mark);
-    border: 1px solid var(--ink);
+    background: var(--color-highlight);
+    border: 1px solid var(--color-ink);
     opacity: 0;
-    animation: spark 0.7s ease-out;
+    animation: lp-spark 0.7s ease-out;
 }
 
 @media (min-width: 1024px) {
@@ -1024,15 +1015,15 @@
 
 @media (prefers-reduced-motion: no-preference) {
     .hero-drop {
-        animation: drop 1s cubic-bezier(0.4, 0, 0.6, 1) both;
+        animation: lp-drop 1s cubic-bezier(0.4, 0, 0.6, 1) both;
     }
 
     .hero-fill {
-        animation: unfill 1.4s step-end both;
+        animation: lp-unfill 1.4s step-end both;
     }
 
     .hero-tick path {
-        animation: draw 0.45s ease-out 1s both;
+        animation: lp-draw 0.45s ease-out 1s both;
     }
 
     .hero-tick .hero-stroke-head {
@@ -1045,16 +1036,16 @@
     }
 
     .hero-links {
-        animation: appear 0.6s ease-out 1.5s both;
+        animation: lp-appear 0.6s ease-out 1.5s both;
     }
 
     .hero-pulse {
-        animation: pulse-along 3.6s linear infinite;
+        animation: lp-pulse-along 3.6s linear infinite;
         animation-delay: calc(2s + var(--step) * 1.2s);
     }
 
     .hero-chip .slab {
-        animation: float 5s ease-in-out infinite;
+        animation: lp-float 5s ease-in-out infinite;
     }
 
     .hero-chip-b .slab {
@@ -1066,7 +1057,7 @@
     }
 
     .story-piece.is-active .tile-stray {
-        animation: stray 1.6s ease-in infinite;
+        animation: lp-stray 1.6s ease-in infinite;
     }
 }
 
@@ -1079,7 +1070,7 @@
     }
 }
 
-@keyframes drop {
+@keyframes lp-drop {
     0% {
         transform: translateY(-520px);
     }
@@ -1101,7 +1092,7 @@
     }
 }
 
-@keyframes unfill {
+@keyframes lp-unfill {
     0% {
         opacity: 1;
     }
@@ -1112,7 +1103,7 @@
     }
 }
 
-@keyframes draw {
+@keyframes lp-draw {
     from {
         stroke-dashoffset: 1;
         opacity: 0;
@@ -1127,13 +1118,13 @@
     }
 }
 
-@keyframes appear {
+@keyframes lp-appear {
     from {
         opacity: 0;
     }
 }
 
-@keyframes pulse-along {
+@keyframes lp-pulse-along {
     0% {
         stroke-dashoffset: 0;
         opacity: 1;
@@ -1151,19 +1142,19 @@
     }
 }
 
-@keyframes float {
+@keyframes lp-float {
     50% {
         transform: translate3d(0, -10px, 8px);
     }
 }
 
-@keyframes spin {
+@keyframes lp-spin {
     to {
         transform: rotate(360deg);
     }
 }
 
-@keyframes pop {
+@keyframes lp-pop {
     0% {
         transform: scale(0.6);
     }
@@ -1173,7 +1164,7 @@
     }
 }
 
-@keyframes ripple {
+@keyframes lp-ripple {
     from {
         opacity: 1;
         transform: scale(0.3);
@@ -1185,20 +1176,20 @@
     }
 }
 
-@keyframes flash {
+@keyframes lp-flash {
     from {
         opacity: 0.55;
     }
 }
 
-@keyframes fly {
+@keyframes lp-fly {
     from {
         transform: translate(120px, -140px) scale(3);
         opacity: 0;
     }
 }
 
-@keyframes stray {
+@keyframes lp-stray {
     0% {
         transform: translate(70px, 40px);
     }
@@ -1213,7 +1204,7 @@
     }
 }
 
-@keyframes spark {
+@keyframes lp-spark {
     from {
         opacity: 1;
         transform: rotate(var(--angle)) translateY(-50px);

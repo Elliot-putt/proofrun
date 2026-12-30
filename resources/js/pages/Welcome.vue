@@ -7,7 +7,7 @@ import Footer from '@/Components/Landing/Footer.vue';
 import Hero from '@/Components/Landing/Hero.vue';
 import Nav from '@/Components/Landing/Nav.vue';
 import Story from '@/Components/Landing/Story.vue';
-import { pinnedKey, pinnedQuery } from '@/composables/landing/pinned';
+import { pinnedKey, pinnedQuery } from '@/landing/pinned';
 import { Head } from '@inertiajs/vue3';
 import { useMediaQuery, useMounted } from '@vueuse/core';
 import { computed, provide } from 'vue';

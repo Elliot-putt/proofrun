@@ -1,9 +1,7 @@
 <script setup lang="ts">
-import InputError from '@/Components/InputError.vue';
 import ProjectFields from '@/Components/ProjectFields.vue';
 import SearchSelect from '@/Components/SearchSelect.vue';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
-import type { AiConnection } from '@/types/proofrun';
 import { Head, Link, router, useForm } from '@inertiajs/vue3';
 import { computed, ref, watch } from 'vue';
 
@@ -11,7 +9,7 @@ const props = defineProps<{
     repositories?: App.Data.Projects.RepositoryListData;
     githubConnected: boolean;
     installUrl: string | null;
-    aiConnections: AiConnection[];
+    aiConnections: App.Data.Connections.AiConnectionData[];
 }>();
 
 const form = useForm({
@@ -55,32 +53,31 @@ watch(
 
     <AuthenticatedLayout>
         <template #header>
-            <h1 class="text-2xl font-semibold text-gray-900">New project</h1>
+            <h1 class="page-title">New project</h1>
         </template>
 
         <section v-if="!githubConnected" class="card">
-            <p class="text-sm text-gray-600">Connect GitHub before creating a project.</p>
+            <p class="text-ink-soft text-sm">Connect GitHub before creating a project.</p>
             <Link :href="route('connections.index')" class="btn-primary mt-4">Go to Connections</Link>
         </section>
 
         <section v-else class="card">
             <p v-if="repositories?.error" class="mb-4 text-sm text-red-700">{{ repositories.error }}</p>
-            <p class="mb-4 text-sm text-gray-600">
+            <p class="text-ink-soft mb-4 text-sm">
                 Missing a repository?
-                <a v-if="installUrl" :href="installUrl" class="font-medium text-black underline">Give Proofrun access to it</a>, then
-                <button type="button" class="font-medium text-black underline" :disabled="loading" @click="refresh">refresh the list</button>.
+                <a v-if="installUrl" :href="installUrl" class="text-ink font-medium underline">Give Proofrun access to it</a>, then
+                <button type="button" class="text-ink font-medium underline" :disabled="loading" @click="refresh">refresh the list</button>.
             </p>
             <form class="grid gap-4 md:grid-cols-2" @submit.prevent="form.post(route('projects.store'))">
-                <div class="md:col-span-2">
-                    <SearchSelect
-                        v-model="form.repository"
-                        label="Repository"
-                        placeholder="Choose a repository"
-                        :options="options"
-                        :loading="loading"
-                    />
-                    <InputError :message="form.errors.repository" />
-                </div>
+                <SearchSelect
+                    v-model="form.repository"
+                    label="Repository"
+                    placeholder="Choose a repository"
+                    :options="options"
+                    :loading="loading"
+                    :error="form.errors.repository"
+                    class="md:col-span-2"
+                />
                 <ProjectFields v-model:form="form" :ai-connections="aiConnections" />
                 <div class="md:col-span-2"><button class="btn-primary" :disabled="form.processing">Create project</button></div>
             </form>

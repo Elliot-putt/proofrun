@@ -1,11 +1,10 @@
 <script setup lang="ts">
 import CountUp from '@/Components/Dashboard/CountUp.vue';
-import type { Dashboard } from '@/Components/Dashboard/types';
 import Slab from '@/Components/Landing/Slab.vue';
 import { Link } from '@inertiajs/vue3';
 import { computed } from 'vue';
 
-const props = defineProps<{ today: Dashboard['today']; waiting: number; runs: number; passRate: number | null }>();
+const props = defineProps<{ today: App.Data.Dashboard.TodayData; waiting: number; runs: number; passRate: number | null }>();
 
 const healthy = computed(() => props.today.failed === 0);
 const headline = computed(() => {
@@ -79,12 +78,12 @@ const chips = computed(() => [
                     <span class="font-display text-ink text-2xl font-bold">
                         <template v-if="passRate === null">—</template><template v-else><CountUp :value="passRate" />%</template>
                     </span>
-                    <span class="text-ink-soft text-[0.65rem] font-semibold tracking-widest uppercase">pass rate, 7 days</span>
+                    <span class="eyebrow">pass rate, 7 days</span>
                 </div>
             </div>
         </div>
         <ul class="relative mt-4 grid grid-cols-2 gap-4 sm:grid-cols-4">
-            <li v-for="(chip, index) in chips" :key="chip.dot" class="rise" :style="{ '--step': index + 2 }">
+            <li v-for="(chip, index) in chips" :key="chip.label" class="rise" :style="{ '--step': index + 2 }">
                 <Link :href="route('runs.index', chip.query)" class="dash-chip h-full">
                     <span class="font-display text-ink text-3xl font-bold tabular-nums"><CountUp :value="chip.value" /></span>
                     <span class="text-ink-soft mt-1 flex items-center gap-2 text-sm font-semibold">

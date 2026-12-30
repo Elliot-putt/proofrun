@@ -1,7 +1,6 @@
+import { prefersReducedMotion } from '@/utils/motion';
 import { useIntersectionObserver } from '@vueuse/core';
 import { onMounted, type Ref } from 'vue';
-
-export const prefersReducedMotion = (): boolean => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 export function useOnceInView(target: Ref<HTMLElement | null>, options: { rewind: () => void; play: () => void; threshold?: number }): void {
     onMounted(() => {

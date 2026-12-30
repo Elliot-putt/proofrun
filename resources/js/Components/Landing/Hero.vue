@@ -2,7 +2,7 @@
 import HeroCheckbox from '@/Components/Landing/HeroCheckbox.vue';
 import Note from '@/Components/Landing/Note.vue';
 import PinScene from '@/Components/Landing/PinScene.vue';
-import { span } from '@/composables/landing/pinned';
+import { span } from '@/utils/easing';
 import { repository } from '@/landing/links';
 import { Link } from '@inertiajs/vue3';
 
@@ -29,7 +29,7 @@ const boxStyle = (progress: number) =>
                     the PR. You write no test scripts.
                 </p>
                 <div class="mt-8 flex flex-wrap gap-3">
-                    <Link v-if="canRegister" href="/register" class="btn-primary lp-btn">Get started</Link>
+                    <Link v-if="canRegister" :href="route('register')" class="btn-primary lp-btn">Get started</Link>
                     <a :href="repository" class="btn-secondary lp-btn">Read the code</a>
                 </div>
                 <p class="text-ink-soft mt-4 text-sm">Proofrun is free. You pay your AI provider and Cloudflare.</p>

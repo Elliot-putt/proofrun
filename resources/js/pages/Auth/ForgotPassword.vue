@@ -1,28 +1,12 @@
 <script setup lang="ts">
+import FormField from '@/Components/FormField.vue';
+import Notice from '@/Components/Notice.vue';
 import GuestLayout from '@/Layouts/GuestLayout.vue';
-import InputError from '@/Components/InputError.vue';
-import InputLabel from '@/Components/InputLabel.vue';
-import PrimaryButton from '@/Components/PrimaryButton.vue';
-import TextInput from '@/Components/TextInput.vue';
-import { Head, Link, useForm, usePage } from '@inertiajs/vue3';
-import { route } from 'ziggy-js';
+import { Head, Link, useForm } from '@inertiajs/vue3';
 
-const page = usePage();
+defineProps<{ status?: string }>();
 
-defineProps({
-    status: {
-        type: String,
-    },
-});
-
-const form = useForm({
-    _token: page.props.csrf_token,
-    email: '',
-});
-
-const submit = () => {
-    form.post(route('password.email'));
-};
+const form = useForm({ email: '' });
 </script>
 
 <template>
@@ -30,43 +14,32 @@ const submit = () => {
         <Head title="Forgot Password" />
 
         <div class="mb-6 text-center">
-            <h2 class="mt-2 text-xl font-semibold text-gray-900">Password Recovery</h2>
+            <h1 class="text-ink mt-2 text-xl font-semibold">Password Recovery</h1>
         </div>
 
-        <div class="mb-6 text-sm text-gray-600">
-            Forgot your password? No problem. Enter your email address and we'll send you a password reset link.
-        </div>
+        <p class="text-ink-soft mb-6 text-sm">Forgot your password? No problem. Enter your email address and we'll send you a password reset link.</p>
 
-        <div v-if="status" class="mb-4 rounded-md border border-green-200 bg-green-50 p-3 text-sm font-medium text-green-800">
-            {{ status }}
-        </div>
+        <Notice v-if="status" tone="success" class="mb-4 font-medium">{{ status }}</Notice>
 
-        <form @submit.prevent="submit">
-            <div>
-                <InputLabel for="email" value="Email" />
-
-                <TextInput
-                    id="email"
-                    type="email"
-                    class="mt-1 block w-full"
+        <form class="grid gap-4" @submit.prevent="form.post(route('password.email'))">
+            <FormField label="Email" :error="form.errors.email">
+                <input
                     v-model="form.email"
+                    type="email"
+                    class="field"
                     required
                     autofocus
                     autocomplete="username"
                     placeholder="Enter your email address"
                 />
+            </FormField>
 
-                <InputError class="mt-2" :message="form.errors.email" />
-            </div>
+            <button class="btn-primary mt-2 w-full" :class="{ 'opacity-70': form.processing }" :disabled="form.processing">
+                {{ form.processing ? 'Sending...' : 'Send Password Reset Link' }}
+            </button>
 
-            <div class="mt-6">
-                <PrimaryButton class="w-full justify-center" :class="{ 'opacity-70': form.processing }" :disabled="form.processing">
-                    {{ form.processing ? 'Sending...' : 'Send Password Reset Link' }}
-                </PrimaryButton>
-            </div>
-
-            <div class="mt-4 text-center">
-                <Link :href="route('login')" class="text-sm text-gray-600 transition-colors hover:text-black"> Return to login </Link>
+            <div class="text-center">
+                <Link :href="route('login')" class="text-ink-soft hover:text-ink text-sm transition-colors">Return to login</Link>
             </div>
         </form>
     </GuestLayout>

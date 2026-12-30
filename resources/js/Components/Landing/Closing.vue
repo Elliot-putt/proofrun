@@ -2,7 +2,7 @@
 import CopyButton from '@/Components/CopyButton.vue';
 import Note from '@/Components/Landing/Note.vue';
 import PinScene from '@/Components/Landing/PinScene.vue';
-import { span } from '@/composables/landing/pinned';
+import { span } from '@/utils/easing';
 import { runLocally } from '@/landing/links';
 import { Link } from '@inertiajs/vue3';
 import { ref } from 'vue';
@@ -44,7 +44,7 @@ const curl = `curl --fail-with-body -X POST https://your-proofrun.example/api/de
                         </li>
                     </ol>
                     <div class="mt-6 flex flex-wrap gap-3">
-                        <Link v-if="canRegister" href="/register" class="btn-primary lp-btn">Get started</Link>
+                        <Link v-if="canRegister" :href="route('register')" class="btn-primary lp-btn">Get started</Link>
                         <a :href="runLocally" class="btn-secondary lp-btn">Run it on your laptop</a>
                     </div>
                     <p class="text-ink-soft mt-3 text-sm">

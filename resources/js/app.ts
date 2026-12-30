@@ -1,22 +1,16 @@
 import '../css/app.css';
 
-import { createInertiaApp, Head, Link } from '@inertiajs/vue3';
-import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
-import type { DefineComponent } from 'vue';
+import { createInertiaApp } from '@inertiajs/vue3';
 import { createApp, h } from 'vue';
 import { ZiggyVue } from 'ziggy-js';
-import { initializeTheme } from './composables/useAppearance';
-
-const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
+import { resolve, title } from './inertia';
 
 createInertiaApp({
-    title: (title) => (title ? `${appName} - ${title}` : appName),
-    resolve: (name) => resolvePageComponent(`./pages/${name}.vue`, import.meta.glob<DefineComponent>('./pages/**/*.vue')),
+    title,
+    resolve,
     setup({ el, App, props, plugin }) {
         createApp({ render: () => h(App, props) })
             .use(plugin)
-            .component('Link', Link)
-            .component('Head', Head)
             .use(ZiggyVue)
             .mount(el);
     },
@@ -25,5 +19,3 @@ createInertiaApp({
         showSpinner: true,
     },
 });
-
-initializeTheme();

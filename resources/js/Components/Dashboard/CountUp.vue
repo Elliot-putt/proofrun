@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { prefersReducedMotion } from '@/composables/landing/motion';
+import { prefersReducedMotion } from '@/utils/motion';
 import { TransitionPresets, useTransition } from '@vueuse/core';
 import { computed, onMounted, ref, watch } from 'vue';
 

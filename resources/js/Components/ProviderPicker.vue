@@ -13,8 +13,8 @@ const model = defineModel<string>({ required: true });
             <label
                 v-for="provider in providers"
                 :key="provider.value"
-                class="flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-3 text-sm font-medium text-gray-900 transition has-focus-visible:ring-2 has-focus-visible:ring-black"
-                :class="model === provider.value ? 'border-black bg-gray-50 ring-1 ring-black' : 'border-gray-200 hover:border-gray-400'"
+                class="text-ink has-focus-visible:ring-ink flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-3 text-sm font-medium transition has-focus-visible:ring-2"
+                :class="model === provider.value ? 'border-ink bg-paper ring-ink ring-1' : 'border-line hover:border-edge'"
             >
                 <input v-model="model" type="radio" name="provider" :value="provider.value" class="sr-only" />
                 <ProviderIcon :name="provider.value" class="text-xl" />

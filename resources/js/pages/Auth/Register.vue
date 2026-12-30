@@ -1,12 +1,9 @@
 <script setup lang="ts">
+import FormField from '@/Components/FormField.vue';
 import GitHubButton from '@/Components/GitHubButton.vue';
+import Notice from '@/Components/Notice.vue';
 import GuestLayout from '@/Layouts/GuestLayout.vue';
-import InputError from '@/Components/InputError.vue';
-import InputLabel from '@/Components/InputLabel.vue';
-import PrimaryButton from '@/Components/PrimaryButton.vue';
-import TextInput from '@/Components/TextInput.vue';
 import { Head, Link, useForm } from '@inertiajs/vue3';
-import { route } from 'ziggy-js';
 
 const form = useForm({
     name: '',
@@ -15,11 +12,7 @@ const form = useForm({
     password_confirmation: '',
 });
 
-const submit = () => {
-    form.post(route('register'), {
-        onFinish: () => form.reset('password', 'password_confirmation'),
-    });
-};
+const submit = () => form.post(route('register'), { onFinish: () => form.reset('password', 'password_confirmation') });
 </script>
 
 <template>
@@ -27,8 +20,8 @@ const submit = () => {
         <Head title="Register" />
 
         <div class="mb-8 text-center">
-            <h2 class="mt-2 text-2xl font-semibold text-gray-900">Create Account</h2>
-            <p class="text-sm text-gray-600">Sign up to get started</p>
+            <h1 class="page-title mt-2">Create Account</h1>
+            <p class="text-ink-soft text-sm">Sign up to get started</p>
         </div>
 
         <div v-if="$page.props.githubLogin" class="mb-6">
@@ -36,86 +29,38 @@ const submit = () => {
             <p class="mt-4 text-center text-xs text-gray-500">or use your email</p>
         </div>
 
-        <div v-if="$page.props.flash?.status" class="mb-4 rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
-            {{ $page.props.flash.status }}
-        </div>
+        <Notice v-if="$page.props.flash.status" tone="warning" class="mb-4">{{ $page.props.flash.status }}</Notice>
 
-        <form @submit.prevent="submit">
-            <div>
-                <InputLabel for="name" value="Name" />
+        <form class="grid gap-4" @submit.prevent="submit">
+            <FormField label="Name" :error="form.errors.name">
+                <input v-model="form.name" type="text" class="field" required autofocus autocomplete="name" placeholder="Enter your full name" />
+            </FormField>
 
-                <TextInput
-                    id="name"
-                    type="text"
-                    class="mt-1 block w-full"
-                    v-model="form.name"
-                    required
-                    autofocus
-                    autocomplete="name"
-                    placeholder="Enter your full name"
-                />
+            <FormField label="Email" :error="form.errors.email">
+                <input v-model="form.email" type="email" class="field" required autocomplete="username" placeholder="Enter your email address" />
+            </FormField>
 
-                <InputError class="mt-2" :message="form.errors.name" />
-            </div>
+            <FormField label="Password" :error="form.errors.password">
+                <input v-model="form.password" type="password" class="field" required autocomplete="new-password" placeholder="Create a password" />
+            </FormField>
 
-            <div class="mt-4">
-                <InputLabel for="email" value="Email" />
-
-                <TextInput
-                    id="email"
-                    type="email"
-                    class="mt-1 block w-full"
-                    v-model="form.email"
-                    required
-                    autocomplete="username"
-                    placeholder="Enter your email address"
-                />
-
-                <InputError class="mt-2" :message="form.errors.email" />
-            </div>
-
-            <div class="mt-4">
-                <InputLabel for="password" value="Password" />
-
-                <TextInput
-                    id="password"
-                    type="password"
-                    class="mt-1 block w-full"
-                    v-model="form.password"
-                    required
-                    autocomplete="new-password"
-                    placeholder="Create a password"
-                />
-
-                <InputError class="mt-2" :message="form.errors.password" />
-            </div>
-
-            <div class="mt-4">
-                <InputLabel for="password_confirmation" value="Confirm Password" />
-
-                <TextInput
-                    id="password_confirmation"
-                    type="password"
-                    class="mt-1 block w-full"
+            <FormField label="Confirm Password" :error="form.errors.password_confirmation">
+                <input
                     v-model="form.password_confirmation"
+                    type="password"
+                    class="field"
                     required
                     autocomplete="new-password"
                     placeholder="Confirm your password"
                 />
+            </FormField>
 
-                <InputError class="mt-2" :message="form.errors.password_confirmation" />
-            </div>
+            <button class="btn-primary mt-2 w-full" :class="{ 'opacity-70': form.processing }" :disabled="form.processing">
+                {{ form.processing ? 'Creating account...' : 'Register' }}
+            </button>
 
-            <div class="mt-6">
-                <PrimaryButton class="w-full justify-center" :class="{ 'opacity-70': form.processing }" :disabled="form.processing">
-                    {{ form.processing ? 'Creating account...' : 'Register' }}
-                </PrimaryButton>
-            </div>
-
-            <div class="mt-4 text-center">
-                <Link :href="route('login')" class="text-sm text-gray-600 transition-colors hover:text-black">
-                    Already have an account? Sign in
-                </Link>
+            <div class="text-center">
+                <Link :href="route('login')" class="text-ink-soft hover:text-ink text-sm transition-colors">Already have an account? Sign in</Link>
             </div>
         </form>
     </GuestLayout>

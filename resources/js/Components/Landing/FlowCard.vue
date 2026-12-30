@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { clamp, span } from '@/composables/landing/pinned';
+import { clamp, span } from '@/utils/easing';
 import { computed } from 'vue';
 
 const props = defineProps<{ index: number; t: number; failed: boolean; name: string; detail: string }>();

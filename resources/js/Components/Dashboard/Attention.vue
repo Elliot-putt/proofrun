@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { ago, runName, type DashboardRun } from '@/Components/Dashboard/types';
+import { ago, runName } from '@/utils/format';
 import { Link } from '@inertiajs/vue3';
 
-defineProps<{ runs: DashboardRun[] }>();
+defineProps<{ runs: App.Data.Runs.RunSummaryData[] }>();
 </script>
 
 <template>
@@ -24,7 +24,7 @@ defineProps<{ runs: DashboardRun[] }>();
                         :href="route('runs.release', run.id)"
                         method="post"
                         as="button"
-                        class="btn-secondary !px-3 !py-1 !text-xs"
+                        class="btn-secondary btn-sm"
                     >
                         Test it now
                     </Link>

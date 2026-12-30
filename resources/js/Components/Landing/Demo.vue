@@ -2,7 +2,7 @@
 import DemoShop from '@/Components/Landing/DemoShop.vue';
 import Note from '@/Components/Landing/Note.vue';
 import PinScene from '@/Components/Landing/PinScene.vue';
-import { prefersReducedMotion } from '@/composables/landing/motion';
+import { prefersReducedMotion } from '@/utils/motion';
 import { duration, planSteps, stateAt } from '@/landing/demo';
 import { useDocumentVisibility, useIntersectionObserver, useRafFn } from '@vueuse/core';
 import { computed, onMounted, ref, watch } from 'vue';

@@ -63,7 +63,7 @@
     ::before,
     ::backdrop,
     ::file-selector-button {
-        border-color: var(--color-gray-200, currentColor);
+        border-color: var(--color-line, currentColor);
     }
 
     body {
@@ -92,12 +92,20 @@
         @apply border-line bg-card rounded-xl border p-6;
     }
 
+    .page-title {
+        @apply text-ink text-2xl font-semibold;
+    }
+
+    .eyebrow {
+        @apply text-ink-soft text-[0.65rem] font-semibold tracking-widest uppercase;
+    }
+
     .card-title {
-        @apply text-lg font-medium text-gray-900;
+        @apply text-ink text-lg font-medium;
     }
 
     .hint {
-        @apply mt-1 text-sm text-gray-600;
+        @apply text-ink-soft mt-1 text-sm;
     }
 
     .field {
@@ -118,5 +126,9 @@
 
     .btn-danger {
         @apply btn border-fail/40 bg-card text-fail hover:bg-fail-tint;
+    }
+
+    .btn-sm {
+        @apply px-3 py-1 text-xs;
     }
 }

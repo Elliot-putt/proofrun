@@ -1,18 +1,18 @@
 <script setup lang="ts">
 import CopyButton from '@/Components/CopyButton.vue';
-import InputError from '@/Components/InputError.vue';
+import FormField from '@/Components/FormField.vue';
+import Notice from '@/Components/Notice.vue';
 import ProjectFields from '@/Components/ProjectFields.vue';
 import RunList from '@/Components/RunList.vue';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
-import type { AiConnection, RunSummary } from '@/types/proofrun';
 import { Head, Link, router, useForm, usePoll } from '@inertiajs/vue3';
-import { computed, ref } from 'vue';
+import { computed, nextTick, onMounted, ref } from 'vue';
 
 const props = defineProps<{
     project: App.Data.Projects.ProjectData;
     credentials: App.Data.Projects.CredentialData[];
-    runs: RunSummary[];
-    aiConnections: AiConnection[];
+    runs: App.Data.Runs.RunSummaryData[];
+    aiConnections: App.Data.Connections.AiConnectionData[];
     deployToken: string | null;
     deployUrl: string;
 }>();
@@ -25,12 +25,26 @@ const tabs = [
     { key: 'deploy', label: 'Deploy trigger' },
     { key: 'settings', label: 'Settings' },
 ];
-const fromUrl = window.location.hash.slice(1);
-const tab = ref(props.deployToken ? 'deploy' : tabs.some((item) => item.key === fromUrl) ? fromUrl : 'runs');
+const tab = ref(props.deployToken ? 'deploy' : 'runs');
 const open = (key: string) => {
     tab.value = key;
     window.history.replaceState(window.history.state, '', `#${key}`);
 };
+const step = async (offset: number) => {
+    const index = tabs.findIndex((item) => item.key === tab.value);
+
+    open(tabs[(index + offset + tabs.length) % tabs.length].key);
+    await nextTick();
+    document.getElementById(`tab-${tab.value}`)?.focus();
+};
+
+onMounted(() => {
+    const fromUrl = window.location.hash.slice(1);
+
+    if (!props.deployToken && tabs.some((item) => item.key === fromUrl)) {
+        tab.value = fromUrl;
+    }
+});
 
 const settings = useForm({ ...props.project });
 const account = useForm({ name: '', username: '', password: '', notes: '' });
@@ -58,61 +72,64 @@ const remove = () => {
 
     <AuthenticatedLayout>
         <template #header>
-            <h1 class="text-2xl font-semibold text-gray-900">{{ project.name }}</h1>
+            <h1 class="page-title">{{ project.name }}</h1>
             <p class="hint">{{ project.repository }} · {{ project.deploy_branch }} · {{ project.app_url }}</p>
         </template>
 
-        <div class="flex gap-1 overflow-x-auto border-b border-gray-200" role="tablist">
+        <div class="border-line flex gap-1 overflow-x-auto border-b" role="tablist">
             <button
                 v-for="item in tabs"
+                :id="`tab-${item.key}`"
                 :key="item.key"
                 type="button"
                 role="tab"
                 :aria-selected="tab === item.key"
+                :aria-controls="`panel-${item.key}`"
+                :tabindex="tab === item.key ? 0 : -1"
                 class="-mb-px shrink-0 border-b-2 px-3 py-2 text-sm font-medium"
-                :class="tab === item.key ? 'border-black text-black' : 'border-transparent text-gray-500 hover:text-black'"
+                :class="tab === item.key ? 'border-ink text-ink' : 'hover:text-ink border-transparent text-gray-500'"
                 @click="open(item.key)"
+                @keydown.right.prevent="step(1)"
+                @keydown.left.prevent="step(-1)"
             >
                 {{ item.label }}
-                <span v-if="item.key === 'accounts'" class="ml-1 text-xs text-gray-400">{{ credentials.length }}</span>
+                <span v-if="item.key === 'accounts'" class="text-edge ml-1 text-xs">{{ credentials.length }}</span>
             </button>
         </div>
 
-        <section v-show="tab === 'runs'" class="card">
+        <section v-show="tab === 'runs'" id="panel-runs" role="tabpanel" aria-labelledby="tab-runs" class="card">
             <h2 class="card-title">Test runs</h2>
             <form class="mt-3 flex flex-wrap items-end gap-3" @submit.prevent="run.post(route('projects.runs.store', project.id))">
-                <label class="field-label">
-                    Pull request number (empty runs a smoke test)
+                <FormField label="Pull request number (empty runs a smoke test)" :error="run.errors.pull_request_number">
                     <input v-model="run.pull_request_number" type="number" min="1" class="field" />
-                    <InputError :message="run.errors.pull_request_number" />
-                </label>
+                </FormField>
                 <button class="btn-primary" :disabled="run.processing">Run now</button>
             </form>
             <RunList :runs="runs" />
         </section>
 
-        <section v-show="tab === 'deploy'" class="card">
+        <section v-show="tab === 'deploy'" id="panel-deploy" role="tabpanel" aria-labelledby="tab-deploy" class="card">
             <h2 class="card-title">Tell Proofrun when you have deployed</h2>
             <p class="hint">
                 Call this from your pipeline once the deploy finishes. Send <code>commit</code> or <code>pull_request</code>. With the GitHub webhook
                 on, merged pull requests wait here until this call arrives.
             </p>
-            <div v-if="deployToken" class="mt-3 rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
+            <Notice v-if="deployToken" tone="warning" class="mt-3">
                 Copy this token into your CI secrets as <code>PROOFRUN_TOKEN</code>. It is shown once.
                 <code class="mt-2 block font-semibold break-all">{{ deployToken }}</code>
                 <CopyButton :text="deployToken" class="mt-2" />
-            </div>
-            <pre class="mt-3 overflow-x-auto rounded-md bg-gray-900 p-4 text-xs text-gray-100">{{ curl }}</pre>
+            </Notice>
+            <pre class="bg-ink text-sunk mt-3 overflow-x-auto rounded-md p-4 text-xs">{{ curl }}</pre>
             <CopyButton :text="curl" class="mt-3 mr-3" />
             <Link :href="route('projects.deploy-token.store', project.id)" method="post" as="button" class="btn-secondary mt-3"
                 >Create a new token</Link
             >
         </section>
 
-        <section v-show="tab === 'accounts'" class="card">
+        <section v-show="tab === 'accounts'" id="panel-accounts" role="tabpanel" aria-labelledby="tab-accounts" class="card">
             <h2 class="card-title">Accounts to sign in with</h2>
             <p class="hint">Name each account by its role, such as Admin or Customer. The model sees the name, never the password.</p>
-            <ul v-if="credentials.length" class="mt-3 divide-y divide-gray-100">
+            <ul v-if="credentials.length" class="divide-sunk mt-3 divide-y">
                 <li v-for="credential in credentials" :key="credential.id" class="flex items-center justify-between gap-4 py-2 text-sm">
                     <span
                         ><strong>{{ credential.name }}</strong> · {{ credential.username }}</span
@@ -128,31 +145,23 @@ const remove = () => {
                 </li>
             </ul>
             <form class="mt-4 grid gap-4 md:grid-cols-2" @submit.prevent="addAccount">
-                <label class="field-label">
-                    Role name
+                <FormField label="Role name" :error="account.errors.name">
                     <input v-model="account.name" class="field" placeholder="Admin" />
-                    <InputError :message="account.errors.name" />
-                </label>
-                <label class="field-label">
-                    Email or username
+                </FormField>
+                <FormField label="Email or username" :error="account.errors.username">
                     <input v-model="account.username" class="field" autocomplete="off" />
-                    <InputError :message="account.errors.username" />
-                </label>
-                <label class="field-label">
-                    Password
+                </FormField>
+                <FormField label="Password" :error="account.errors.password">
                     <input v-model="account.password" type="password" class="field" autocomplete="new-password" />
-                    <InputError :message="account.errors.password" />
-                </label>
-                <label class="field-label">
-                    Notes (optional)
+                </FormField>
+                <FormField label="Notes (optional)" :error="account.errors.notes">
                     <input v-model="account.notes" class="field" />
-                    <InputError :message="account.errors.notes" />
-                </label>
+                </FormField>
                 <div><button class="btn-secondary" :disabled="account.processing">Add account</button></div>
             </form>
         </section>
 
-        <section v-show="tab === 'settings'" class="card">
+        <section v-show="tab === 'settings'" id="panel-settings" role="tabpanel" aria-labelledby="tab-settings" class="card">
             <h2 class="card-title">Settings</h2>
             <form
                 class="mt-4 grid gap-4 md:grid-cols-2"

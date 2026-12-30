@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 
-export type TranscriptEvent = App.Data.Runs.RunEventData;
+type RunEvent = App.Data.Runs.RunEventData;
 
-const props = defineProps<{ events: TranscriptEvent[]; finished: boolean; download: string }>();
+const props = defineProps<{ events: RunEvent[]; finished: boolean; download: string }>();
 
 const filters = [
     { key: 'all', label: 'Everything' },
@@ -14,7 +14,7 @@ const filters = [
 const filter = ref('all');
 const search = ref('');
 
-const failed = (event: TranscriptEvent) => event.kind === 'error' || event.status === 'error';
+const failed = (event: RunEvent) => event.kind === 'error' || event.status === 'error';
 const shown = computed(() =>
     props.events.filter((event) => {
         if (event.kind === 'usage') {
@@ -52,8 +52,8 @@ const titles: Record<string, string> = {
     assistant: 'Model',
     error: 'Error',
 };
-const folded = (event: TranscriptEvent) => ['system', 'prompt', 'thinking'].includes(event.kind);
-const toolName = (name = '') => name.replace('playwright_browser_', '').replaceAll('_', ' ');
+const folded = (event: RunEvent) => ['system', 'prompt', 'thinking'].includes(event.kind);
+const toolName = (name?: string | null) => (name ?? '').replace('playwright_browser_', '').replaceAll('_', ' ');
 const clock = (iso: string) => new Date(iso).toLocaleTimeString();
 </script>
 
@@ -61,7 +61,7 @@ const clock = (iso: string) => new Date(iso).toLocaleTimeString();
     <section class="dash-list tone-brand min-w-0" aria-labelledby="conversation">
         <div class="flex flex-wrap items-center justify-between gap-3">
             <h2 id="conversation" class="text-2xl font-bold">Conversation with the model</h2>
-            <a v-if="events.length" :href="download" class="btn-secondary !px-3 !py-1 !text-xs">Download JSON</a>
+            <a v-if="events.length" :href="download" class="btn-secondary btn-sm">Download JSON</a>
         </div>
         <p v-if="!events.length" class="text-ink-soft mt-4 text-sm">
             {{ finished ? 'No conversation was recorded for this run.' : 'Waiting for the model to start…' }}
@@ -86,10 +86,16 @@ const clock = (iso: string) => new Date(iso).toLocaleTimeString();
                 >
                     {{ option.label }}
                 </button>
-                <input v-model="search" type="search" class="field !mt-0 !w-56 !py-1" placeholder="Search the conversation" />
+                <input
+                    v-model="search"
+                    type="search"
+                    class="field !mt-0 !w-56 !py-1"
+                    placeholder="Search the conversation"
+                    aria-label="Search the conversation"
+                />
             </div>
             <p v-if="!shown.length" class="text-ink-soft mt-4 text-sm">Nothing matches.</p>
-            <ol class="mt-4 max-h-[70vh] space-y-2 overflow-y-auto pr-1">
+            <ol v-else class="mt-4 max-h-[70vh] space-y-2 overflow-y-auto pr-1">
                 <li v-for="event in shown" :key="event.seq">
                     <details
                         v-if="event.kind === 'tool'"
@@ -98,7 +104,7 @@ const clock = (iso: string) => new Date(iso).toLocaleTimeString();
                         :open="failed(event)"
                     >
                         <summary class="flex cursor-pointer items-center gap-3 px-3 py-2 text-sm">
-                            <span class="font-mono font-semibold">{{ toolName(event.tool ?? undefined) }}</span>
+                            <span class="font-mono font-semibold">{{ toolName(event.tool) }}</span>
                             <span class="text-ink-soft min-w-0 flex-1 truncate font-mono text-xs">{{ event.input }}</span>
                             <span class="text-ink-soft shrink-0 text-xs">
                                 <template v-if="failed(event)">failed · </template>{{ event.ms ? `${(event.ms / 1000).toFixed(1)}s · ` : ''
@@ -108,7 +114,7 @@ const clock = (iso: string) => new Date(iso).toLocaleTimeString();
                         <div class="space-y-2 px-3 pb-3">
                             <template v-for="part in ['input', 'output'] as const" :key="part">
                                 <div v-if="event[part]">
-                                    <p class="text-ink-soft text-[0.65rem] font-semibold tracking-widest uppercase">{{ part }}</p>
+                                    <p class="eyebrow">{{ part }}</p>
                                     <pre class="bg-ink text-card mt-1 max-h-72 overflow-auto rounded-md p-3 text-xs whitespace-pre-wrap">{{
                                         event[part]
                                     }}</pre>

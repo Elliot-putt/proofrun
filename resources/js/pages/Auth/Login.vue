@@ -1,22 +1,11 @@
 <script setup lang="ts">
-import Checkbox from '@/Components/Checkbox.vue';
+import FormField from '@/Components/FormField.vue';
 import GitHubButton from '@/Components/GitHubButton.vue';
+import Notice from '@/Components/Notice.vue';
 import GuestLayout from '@/Layouts/GuestLayout.vue';
-import InputError from '@/Components/InputError.vue';
-import InputLabel from '@/Components/InputLabel.vue';
-import PrimaryButton from '@/Components/PrimaryButton.vue';
-import TextInput from '@/Components/TextInput.vue';
 import { Head, Link, useForm } from '@inertiajs/vue3';
-import { route } from 'ziggy-js';
 
-defineProps({
-    canResetPassword: {
-        type: Boolean,
-    },
-    status: {
-        type: String,
-    },
-});
+defineProps<{ canResetPassword?: boolean; status?: string }>();
 
 const form = useForm({
     email: '',
@@ -24,11 +13,7 @@ const form = useForm({
     remember: false,
 });
 
-const submit = () => {
-    form.post(route('login'), {
-        onFinish: () => form.reset('password'),
-    });
-};
+const submit = () => form.post(route('login'), { onFinish: () => form.reset('password') });
 </script>
 
 <template>
@@ -36,76 +21,63 @@ const submit = () => {
         <Head title="Log in" />
 
         <div class="mb-8 text-center">
-            <h2 class="mt-2 text-2xl font-semibold text-gray-900">Welcome Back</h2>
-            <p class="text-sm text-gray-600">Sign in to your account to continue</p>
+            <h1 class="page-title mt-2">Welcome Back</h1>
+            <p class="text-ink-soft text-sm">Sign in to your account to continue</p>
         </div>
 
-        <div v-if="status" class="mb-4 rounded-md border border-green-200 bg-green-50 p-3 text-sm font-medium text-green-800">
-            {{ status }}
-        </div>
+        <Notice v-if="status" tone="success" class="mb-4 font-medium">{{ status }}</Notice>
 
         <div v-if="$page.props.githubLogin" class="mb-6">
             <GitHubButton label="Sign in with GitHub" />
             <p class="mt-4 text-center text-xs text-gray-500">or use your email</p>
         </div>
 
-        <div v-if="$page.props.flash?.status" class="mb-4 rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
-            {{ $page.props.flash.status }}
-        </div>
+        <Notice v-if="$page.props.flash.status" tone="warning" class="mb-4">{{ $page.props.flash.status }}</Notice>
 
-        <form @submit.prevent="submit">
-            <div>
-                <InputLabel for="email" value="Email" />
-
-                <TextInput
-                    id="email"
-                    type="email"
-                    class="mt-1 block w-full"
+        <form class="grid gap-4" @submit.prevent="submit">
+            <FormField label="Email" :error="form.errors.email">
+                <input
                     v-model="form.email"
+                    type="email"
+                    class="field"
                     required
                     autofocus
                     autocomplete="username"
                     placeholder="Enter your email address"
                 />
+            </FormField>
 
-                <InputError class="mt-2" :message="form.errors.email" />
-            </div>
-
-            <div class="mt-4">
-                <InputLabel for="password" value="Password" />
-
-                <TextInput
-                    id="password"
-                    type="password"
-                    class="mt-1 block w-full"
+            <FormField label="Password" :error="form.errors.password">
+                <input
                     v-model="form.password"
+                    type="password"
+                    class="field"
                     required
                     autocomplete="current-password"
                     placeholder="Enter your password"
                 />
+            </FormField>
 
-                <InputError class="mt-2" :message="form.errors.password" />
-            </div>
+            <label class="flex items-center">
+                <input
+                    v-model="form.remember"
+                    type="checkbox"
+                    name="remember"
+                    class="border-edge text-brand focus:border-brand focus:ring-brand rounded-sm"
+                />
+                <span class="text-ink-soft ms-2 text-sm">Remember me</span>
+            </label>
 
-            <div class="mt-4 block">
-                <label class="flex items-center">
-                    <Checkbox name="remember" v-model:checked="form.remember" />
-                    <span class="ms-2 text-sm text-gray-600">Remember me</span>
-                </label>
-            </div>
+            <button class="btn-primary mt-2 w-full" :class="{ 'opacity-70': form.processing }" :disabled="form.processing">
+                {{ form.processing ? 'Logging in...' : 'Log in' }}
+            </button>
 
-            <div class="mt-6">
-                <PrimaryButton class="w-full justify-center" :class="{ 'opacity-70': form.processing }" :disabled="form.processing">
-                    {{ form.processing ? 'Logging in...' : 'Log in' }}
-                </PrimaryButton>
-            </div>
-
-            <div class="mt-4 flex items-center justify-between">
-                <Link v-if="canResetPassword" :href="route('password.request')" class="text-sm text-gray-600 transition-colors hover:text-black">
+            <div class="flex items-center justify-between">
+                <Link v-if="canResetPassword" :href="route('password.request')" class="text-ink-soft hover:text-ink text-sm transition-colors">
                     Forgot your password?
                 </Link>
 
-                <Link :href="route('register')" class="text-sm text-gray-600 transition-colors hover:text-black"> Don't have an account? </Link>
+                <Link :href="route('register')" class="text-ink-soft hover:text-ink text-sm transition-colors">Don't have an account?</Link>
             </div>
         </form>
     </GuestLayout>

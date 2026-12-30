@@ -4,7 +4,6 @@ import Metrics from '@/Components/Dashboard/Metrics.vue';
 import Pipeline from '@/Components/Dashboard/Pipeline.vue';
 import RunCard from '@/Components/Dashboard/RunCard.vue';
 import Throughput from '@/Components/Dashboard/Throughput.vue';
-import type { Dashboard } from '@/Components/Dashboard/types';
 import Verdict from '@/Components/Dashboard/Verdict.vue';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 import { Head, Link, router, usePoll } from '@inertiajs/vue3';
@@ -12,7 +11,7 @@ import { computed, ref, watch } from 'vue';
 
 const props = defineProps<{
     setup: App.Data.Dashboard.SetupData;
-    dashboard: Dashboard;
+    dashboard: App.Data.Dashboard.DashboardData;
 }>();
 
 usePoll(10000, { only: ['dashboard'] });
@@ -40,6 +39,7 @@ const steps = computed(() => [
         to: 'projects.create',
     },
 ]);
+const remaining = computed(() => steps.value.filter((step) => !step.done).length);
 </script>
 
 <template>
@@ -54,10 +54,10 @@ const steps = computed(() => [
                 :pass-rate="dashboard.metrics.passRate"
             />
 
-            <section v-if="steps.some((step) => !step.done)" class="dash-list tone-brand rise" style="--step: 1">
+            <section v-if="remaining" class="dash-list tone-brand rise" style="--step: 1">
                 <div class="flex flex-wrap items-baseline justify-between gap-3">
                     <h2 class="text-2xl font-bold">Get set up</h2>
-                    <span class="font-hand text-brand -rotate-2 text-2xl">{{ steps.filter((step) => !step.done).length }} to go</span>
+                    <span class="font-hand text-brand -rotate-2 text-2xl">{{ remaining }} to go</span>
                 </div>
                 <ol class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                     <li v-for="(step, index) in steps" :key="step.title">

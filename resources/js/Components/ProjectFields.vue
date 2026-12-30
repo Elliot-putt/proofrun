@@ -1,10 +1,9 @@
 <script setup lang="ts">
-import InputError from '@/Components/InputError.vue';
+import FormField from '@/Components/FormField.vue';
 import SearchSelect from '@/Components/SearchSelect.vue';
-import type { AiConnection } from '@/types/proofrun';
 import { computed } from 'vue';
 
-const props = defineProps<{ aiConnections: AiConnection[] }>();
+const props = defineProps<{ aiConnections: App.Data.Connections.AiConnectionData[] }>();
 
 const form = defineModel<{
     name: string;
@@ -27,39 +26,30 @@ const chosenModel = computed({
 </script>
 
 <template>
-    <label class="field-label">
-        Name
+    <FormField label="Name" :error="form.errors.name">
         <input v-model="form.name" class="field" />
-        <InputError :message="form.errors.name" />
-    </label>
-    <label class="field-label">
-        Branch that deploys
+    </FormField>
+    <FormField label="Branch that deploys" :error="form.errors.deploy_branch">
         <input v-model="form.deploy_branch" class="field" />
-        <InputError :message="form.errors.deploy_branch" />
-    </label>
-    <label class="field-label md:col-span-2">
-        Where to test (your login page)
+    </FormField>
+    <FormField label="Where to test (your login page)" :error="form.errors.app_url" class="md:col-span-2">
         <input v-model="form.app_url" inputmode="url" autocapitalize="off" spellcheck="false" class="field" placeholder="staging.example.com/login" />
-        <InputError :message="form.errors.app_url" />
-    </label>
-    <label class="field-label md:col-span-2">
-        Other hosts the browser may reach (optional)
+    </FormField>
+    <FormField
+        label="Other hosts the browser may reach (optional)"
+        hint="Everything except your login page's host is blocked. Add your asset or sign-in hosts here."
+        :error="form.errors.allowed_hosts"
+        class="md:col-span-2"
+    >
         <input v-model="form.allowed_hosts" class="field" placeholder="cdn.example.com auth.example.com" />
-        <span class="hint block font-normal">Everything except your login page's host is blocked. Add your asset or sign-in hosts here.</span>
-        <InputError :message="form.errors.allowed_hosts" />
-    </label>
-    <label class="field-label md:col-span-2">
-        Instructions for the tester
+    </FormField>
+    <FormField label="Instructions for the tester" :error="form.errors.instructions" class="md:col-span-2">
         <textarea
             v-model="form.instructions"
             rows="6"
             class="field"
             placeholder="How to get around your app, which account to use for what, and anything it must never touch."
         ></textarea>
-        <InputError :message="form.errors.instructions" />
-    </label>
-    <div class="md:col-span-2">
-        <SearchSelect v-model="chosenModel" label="AI model" :options="modelOptions" />
-        <InputError :message="form.errors.ai_connection_id" />
-    </div>
+    </FormField>
+    <SearchSelect v-model="chosenModel" label="AI model" :options="modelOptions" :error="form.errors.ai_connection_id" class="md:col-span-2" />
 </template>

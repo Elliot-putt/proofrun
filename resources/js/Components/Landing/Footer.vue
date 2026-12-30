@@ -12,7 +12,7 @@ defineProps<{ canLogin?: boolean }>();
             <nav aria-label="Footer" class="flex gap-5">
                 <a :href="repository" class="hover:text-ink">GitHub</a>
                 <a :href="safety" class="hover:text-ink">Safety</a>
-                <Link v-if="canLogin" href="/login" class="hover:text-ink">Sign in</Link>
+                <Link v-if="canLogin" :href="route('login')" class="hover:text-ink">Sign in</Link>
             </nav>
         </div>
     </footer>

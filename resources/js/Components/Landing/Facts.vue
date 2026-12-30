@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import PinScene from '@/Components/Landing/PinScene.vue';
 import ProviderIcon from '@/Components/ProviderIcon.vue';
-import { useOnceInView } from '@/composables/landing/motion';
-import { span } from '@/composables/landing/pinned';
+import { useOnceInView } from '@/composables/useOnceInView';
+import { span } from '@/utils/easing';
 import { providers } from '@/landing/providers';
 import { TransitionPresets, useTransition } from '@vueuse/core';
 import { ref } from 'vue';
