@@ -28,7 +28,7 @@ defineProps<{ state: DemoState }>();
             </div>
             <p class="shop-text" style="top: 56%; left: 8%">Canvas tote · £24.00</p>
             <div class="shop-button" style="top: 68%; left: 8%; width: 36%">{{ state.added ? 'Added' : 'Add to basket' }}</div>
-            <p class="shop-title" style="top: 8%; left: 53%; width: auto">Basket</p>
+            <p class="shop-title" style="top: 12%; left: 53%; width: auto">Basket</p>
             <p class="shop-text" style="top: 24%; left: 53%">{{ state.added ? '1 × Canvas tote' : 'Nothing here yet' }}</p>
             <div class="shop-field" style="top: 53%; left: 53%; width: 27%">
                 <span v-if="state.code">{{ state.code }}</span>

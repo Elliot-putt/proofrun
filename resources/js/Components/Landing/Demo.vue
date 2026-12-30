@@ -1,15 +1,12 @@
 <script setup lang="ts">
 import DemoShop from '@/Components/Landing/DemoShop.vue';
 import Note from '@/Components/Landing/Note.vue';
-import ScrubProgress from '@/Components/Landing/ScrubProgress';
 import PinScene from '@/Components/Landing/PinScene.vue';
 import { prefersReducedMotion } from '@/composables/landing/motion';
-import { clamp, pinnedKey, span } from '@/composables/landing/pinned';
 import { duration, planSteps, stateAt } from '@/landing/demo';
 import { useDocumentVisibility, useIntersectionObserver, useRafFn } from '@vueuse/core';
-import { computed, inject, onMounted, ref, watch } from 'vue';
+import { computed, onMounted, ref, watch } from 'vue';
 
-const pinned = inject(pinnedKey, ref(false));
 const root = ref<HTMLElement | null>(null);
 const time = ref(duration);
 const playing = ref(false);
@@ -20,39 +17,29 @@ const frame = computed(() => stateAt(time.value));
 const state = computed(() => frame.value.state);
 const log = computed(() => frame.value.log.slice(-3));
 
+const rest = 3500;
+
 const { pause, resume } = useRafFn(
     ({ delta }) => {
-        if (time.value >= duration) {
-            time.value = 0;
-
-            return;
-        }
-
-        time.value = Math.min(duration, time.value + Math.min(delta, 100));
-
-        if (pinned.value && time.value >= duration) {
-            playing.value = false;
-        }
+        const next = time.value + Math.min(delta, 100);
+        time.value = next >= duration + rest ? 0 : next;
     },
     { immediate: false },
 );
 
 watch([playing, onScreen, visibility], () => (playing.value && onScreen.value && visibility.value === 'visible' ? resume() : pause()));
 
-useIntersectionObserver(root, ([entry]) => (onScreen.value = entry.isIntersecting), { threshold: 0.15 });
+useIntersectionObserver(
+    root,
+    ([entry]) => {
+        onScreen.value = entry.isIntersecting;
 
-const scrub = (progress: number) => {
-    if (pinned.value) {
-        playing.value = false;
-        time.value = clamp(0.03 + progress * 1.08) * duration;
-    }
-};
-
-watch(pinned, (value) => {
-    if (value) {
-        playing.value = false;
-    }
-});
+        if (!entry.isIntersecting && playing.value) {
+            time.value = 0;
+        }
+    },
+    { threshold: 0.15 },
+);
 
 onMounted(() => {
     if (!prefersReducedMotion()) {
@@ -63,8 +50,7 @@ onMounted(() => {
 </script>
 
 <template>
-    <PinScene v-slot="{ progress }" :hold="190">
-        <ScrubProgress :progress="progress" @scrub="scrub" />
+    <PinScene :hold="40">
         <section class="landing-section demo-section mx-auto max-w-6xl px-4 py-24 sm:px-6" aria-labelledby="demo-title">
             <div class="flex items-end justify-between gap-6">
                 <div>
@@ -77,7 +63,7 @@ onMounted(() => {
             </div>
 
             <div ref="root" class="demo-frame mt-10">
-                <div class="demo-window" :style="progress < 0.16 && pinned ? { transform: `scale(${0.86 + span(progress, 0, 0.16) * 0.14})` } : {}">
+                <div class="demo-window">
                     <div class="border-line bg-sunk flex items-center gap-3 border-b px-4 py-2">
                         <span class="hidden gap-1.5 sm:flex" aria-hidden="true">
                             <i v-for="dot in 3" :key="dot" class="bg-edge/50 h-2.5 w-2.5 rounded-full"></i>
