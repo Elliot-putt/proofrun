@@ -41,5 +41,6 @@ Shared Vue components live in `resources/js/Components`. Colours and spacing tok
 - Sign-in passwords never reach the model, logs, transcripts or API responses.
 - Pull request text, patches and model output are untrusted. Fork pull requests reach the model without their text.
 - The test browser may only reach the project's allowed hosts.
+- The fixer never holds a write token and cannot run commands. Its changes are checked again before they are committed, and only ever to a draft pull request.
 - Deploy tokens report deployments and read their own project's runs, nothing else.
 - Tests fake every outside call; they need no network or Docker.

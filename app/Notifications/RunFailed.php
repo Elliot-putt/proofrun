@@ -34,7 +34,9 @@ class RunFailed extends Notification
         $summary = $this->escape(Str::limit(Str::squish((string) $run->summary), 300));
         $report = '<'.route('runs.show', $run).'|Full report>';
 
-        return "{$title} failed the post-deploy test: {$summary} {$report}";
+        $fix = $run->fix?->pull_request_url ? " <{$run->fix->pull_request_url}|Draft fix to review>" : '';
+
+        return "{$title} failed the post-deploy test: {$summary} {$report}{$fix}";
     }
 
     private function escape(string $text): string

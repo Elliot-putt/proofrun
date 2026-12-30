@@ -28,6 +28,7 @@ class ProjectData extends Data
         public ?string $instructionsDraft,
         public ?string $instructionsError,
         public ?string $slackChannel,
+        public bool $autoFix,
     ) {
     }
 
@@ -48,6 +49,7 @@ class ProjectData extends Data
             instructionsDraft: $project->instructions_draft,
             instructionsError: $project->instructions_error,
             slackChannel: $project->slack_channel,
+            autoFix: (bool) $project->auto_fix,
         );
     }
 }

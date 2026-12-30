@@ -34,6 +34,19 @@ interface GitHubApi
 
     public function fileContents(Project $project, string $path, string $ref): ?string;
 
+    public function branchHead(Project $project, string $branch): string;
+
+    /** A short-lived token that can only read this project's repository. */
+    public function readToken(Project $project): string;
+
+    public function archiveUrl(Project $project, string $sha): string;
+
+    /**
+     * @param  list<array{path: string, content: string|null}>  $changes
+     * @return array{number: int, url: string}
+     */
+    public function openPullRequest(Project $project, string $baseSha, string $branch, string $title, string $body, array $changes): array;
+
     public function comment(Project $project, int $number, string $body): void;
 
     public function setResultLabel(Project $project, int $number, string $label): void;

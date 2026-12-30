@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Str;
 
 #[Fillable([
@@ -63,6 +64,11 @@ class TestRun extends Model
     public function events(): HasMany
     {
         return $this->hasMany(RunEvent::class)->orderBy('seq');
+    }
+
+    public function fix(): HasOne
+    {
+        return $this->hasOne(FixAttempt::class)->latestOfMany();
     }
 
     public function project(): BelongsTo

@@ -13,7 +13,7 @@ readonly class BuildGitHubAppManifest
 
     private const PERMISSIONS = [
         'metadata' => 'read',
-        'contents' => 'read',
+        'contents' => 'write',
         'pull_requests' => 'write',
         'issues' => 'write',
         'deployments' => 'read',

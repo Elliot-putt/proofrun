@@ -39,6 +39,7 @@ class UpdateProjectRequest extends FormRequest
             'instructions' => ['nullable', 'string', 'max:10000'],
             'ai_connection_id' => ['nullable', Rule::exists('ai_connections', 'id')->where('user_id', $this->user()->id)],
             'slack_channel' => ['nullable', 'string', 'max:80', 'regex:/^[a-z0-9_-]+$/'],
+            'auto_fix' => ['sometimes', 'boolean'],
             'enabled' => ['sometimes', 'boolean'],
             'comment_on_pull_request' => ['sometimes', 'boolean'],
         ];

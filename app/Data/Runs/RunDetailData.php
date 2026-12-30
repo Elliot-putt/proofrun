@@ -2,6 +2,7 @@
 
 namespace App\Data\Runs;
 
+use App\Enums\FixStatus;
 use App\Enums\RunStatus;
 use App\Enums\RunTrigger;
 use App\Models\TestRun;
@@ -36,6 +37,8 @@ class RunDetailData extends Data
         public array $steps,
         public array $log,
         public array $screenshots,
+        public ?FixData $fix,
+        public bool $fixable,
     ) {
     }
 
@@ -52,6 +55,8 @@ class RunDetailData extends Data
             screenshots: collect($run->screenshots)
                 ->map(fn (string $name) => new ScreenshotData($name, route('runs.screenshots.show', [$run, $name])))
                 ->all(),
+            fix: $run->fix ? FixData::fromModel($run->fix) : null,
+            fixable: $run->status === RunStatus::Failed && $run->pull_request_number !== null && in_array($run->fix?->status, [null, FixStatus::Failed], true),
         );
     }
 }

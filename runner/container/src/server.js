@@ -5,7 +5,8 @@ import { createRequire } from 'node:module';
 import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { parseRunRequest } from './request.js';
+import { parseFixRequest, parseRunRequest } from './request.js';
+import { FixRun } from './fix.js';
 import { Run } from './run.js';
 
 const MAX_BODY_BYTES = 1024 * 1024;
@@ -49,6 +50,7 @@ export function createRunner({
     secret,
     runsDir = process.env.RUNS_DIR || path.join(tmpdir(), 'proofrun-runs'),
     opencodeBin = process.env.OPENCODE_BIN || defaultOpencodeBin(),
+    archiveOrigin = 'https://api.github.com',
 }) {
     const runs = new Map();
     const expected = digest(`Bearer ${secret}`);
@@ -116,7 +118,8 @@ export function createRunner({
                 return send(response, 422, { error: 'Body must be JSON' });
             }
 
-            const { run, error } = parseRunRequest(body);
+            const fixing = body?.kind === 'fix';
+            const { run, error } = fixing ? parseFixRequest(body, archiveOrigin) : parseRunRequest(body);
 
             if (error) {
                 return send(response, 422, { error });
@@ -126,7 +129,7 @@ export function createRunner({
                 return send(response, 409, { error: 'Run already exists' });
             }
 
-            runs.set(id, new Run(id, run, { runsDir, opencodeBin }));
+            runs.set(id, new (fixing ? FixRun : Run)(id, run, { runsDir, opencodeBin }));
 
             return send(response, 202, { id, status: 'running' });
         }

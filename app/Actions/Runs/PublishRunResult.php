@@ -2,6 +2,7 @@
 
 namespace App\Actions\Runs;
 
+use App\Actions\Fixes\RequestFix;
 use App\Contracts\GitHubApi;
 use App\Enums\RunStatus;
 use App\Models\TestRun;
@@ -14,12 +15,17 @@ readonly class PublishRunResult
         private GitHubApi $github,
         private ResultComment $comment,
         private PostFailureToSlack $slack,
+        private RequestFix $fix,
     ) {
     }
 
     public function handle(TestRun $run): void
     {
-        $this->slack->handle($run);
+        $fixing = $run->project->auto_fix && rescue(fn () => $this->fix->handle($run)) !== null;
+
+        if (! $fixing) {
+            $this->slack->handle($run);
+        }
 
         if ($run->pull_request_number === null) {
             return;

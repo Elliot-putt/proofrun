@@ -16,7 +16,10 @@ const MAX_EVENT_TEXT = 20000;
 const SCREENSHOT_NAME = /^[A-Za-z0-9._ -]+\.png$/;
 
 export class Run {
-    constructor(id, request, { runsDir, opencodeBin }) {
+    constructor(id, request, options) {
+        const { runsDir, opencodeBin } = options;
+
+        this.options = options;
         this.id = id;
         this.request = request;
         this.dir = path.join(runsDir, id);
@@ -87,7 +90,7 @@ export class Run {
         this.addLog('error', message);
     }
 
-    async prepare() {
+    async workspace() {
         const home = path.join(this.dir, 'home');
         const tmp = path.join(this.dir, 'tmp');
         const configDir = path.join(home, '.config', 'opencode');
@@ -99,24 +102,10 @@ export class Run {
             await mkdir(dir, { recursive: true, mode: 0o700 });
         }
 
-        const blocked = new Set();
+        return { home, tmp, configDir, secretsFile };
+    }
 
-        this.proxy = await startProxy(this.request.allowedHosts, (host) => {
-            if (!blocked.has(host)) {
-                blocked.add(host);
-                this.addLog('error', `Blocked a browser request to ${host}, which is not an allowed host.`);
-            }
-        });
-
-        const lines = Object.entries(this.request.secrets).map(([name, value]) => `${name}=${quoteDotenv(value)}`);
-
-        await writeFile(secretsFile, `${lines.join('\n')}\n`, { mode: 0o600 });
-        await writeFile(
-            path.join(configDir, 'opencode.json'),
-            JSON.stringify(buildConfig(this.request, { workDir: this.workDir, secretsFile, proxyPort: this.proxy.port }), null, 2),
-            { mode: 0o600 },
-        );
-
+    environment({ home, tmp }) {
         const env = {
             PATH: process.env.PATH,
             LANG: 'C.UTF-8',
@@ -139,6 +128,30 @@ export class Run {
         }
 
         return env;
+    }
+
+    writeConfig(configDir, config) {
+        return writeFile(path.join(configDir, 'opencode.json'), JSON.stringify(config, null, 2), { mode: 0o600 });
+    }
+
+    async prepare() {
+        const directories = await this.workspace();
+        const { configDir, secretsFile } = directories;
+        const blocked = new Set();
+
+        this.proxy = await startProxy(this.request.allowedHosts, (host) => {
+            if (!blocked.has(host)) {
+                blocked.add(host);
+                this.addLog('error', `Blocked a browser request to ${host}, which is not an allowed host.`);
+            }
+        });
+
+        const lines = Object.entries(this.request.secrets).map(([name, value]) => `${name}=${quoteDotenv(value)}`);
+
+        await writeFile(secretsFile, `${lines.join('\n')}\n`, { mode: 0o600 });
+        await this.writeConfig(configDir, buildConfig(this.request, { workDir: this.workDir, secretsFile, proxyPort: this.proxy.port }));
+
+        return this.environment(directories);
     }
 
     async execute() {
@@ -184,7 +197,7 @@ export class Run {
         this.signal('SIGKILL');
         await this.killStragglers();
 
-        this.finish(code);
+        await this.finish(code);
     }
 
     handleStderr(line) {
@@ -253,6 +266,10 @@ export class Run {
             return this.fail('Run was stopped');
         }
 
+        return this.conclude(code);
+    }
+
+    conclude(code) {
         const { result, error } = extractResult(this.texts.join('\n'));
 
         if (result) {
@@ -267,6 +284,10 @@ export class Run {
             return;
         }
 
+        this.failWithout(code, error);
+    }
+
+    failWithout(code, error) {
         const cause = this.lastError ?? (code === 0 ? null : this.stderr.trim() || `opencode exited with code ${code}`);
 
         this.fail(cause ? `${cause} (${error})` : error);

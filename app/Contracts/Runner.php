@@ -2,6 +2,8 @@
 
 namespace App\Contracts;
 
+use App\Data\Integrations\FixJobData;
+use App\Data\Integrations\FixStateData;
 use App\Data\Integrations\RunnerJobData;
 use App\Data\Integrations\RunnerStateData;
 use App\Data\Integrations\TranscriptEventData;
@@ -11,6 +13,10 @@ use Illuminate\Support\Collection;
 interface Runner
 {
     public function start(RunnerEndpoint $endpoint, string $id, RunnerJobData $job): void;
+
+    public function startFix(RunnerEndpoint $endpoint, string $id, FixJobData $job): void;
+
+    public function fixStatus(RunnerEndpoint $endpoint, string $id): ?FixStateData;
 
     public function status(RunnerEndpoint $endpoint, string $id): ?RunnerStateData;
 

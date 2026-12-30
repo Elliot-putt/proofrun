@@ -189,6 +189,16 @@ const remove = () => {
                     <Link :href="route('connections.index')" class="text-ink font-medium underline">Connect Slack</Link> to post failures to a
                     channel.
                 </p>
+                <div class="md:col-span-2">
+                    <label class="flex items-center gap-2 text-sm text-gray-700">
+                        <input v-model="settings.auto_fix" type="checkbox" class="rounded border-gray-300" /> Try to fix failures and open a draft
+                        pull request
+                    </label>
+                    <p class="hint">
+                        Your model edits the code without running it. Review every fix before merging, and remember your CI runs on the branch it
+                        opens. The GitHub App needs Contents: write.
+                    </p>
+                </div>
                 <div class="flex gap-3 md:col-span-2">
                     <button class="btn-primary" :disabled="settings.processing">Save</button>
                     <button type="button" class="btn-danger" @click="remove">Delete project</button>

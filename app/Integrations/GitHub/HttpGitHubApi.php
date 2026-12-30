@@ -133,6 +133,71 @@ class HttpGitHubApi implements GitHubApi
         return is_string($content) && mb_check_encoding($content, 'UTF-8') ? $content : null;
     }
 
+    public function branchHead(Project $project, string $branch): string
+    {
+        return (string) $this->asInstallation($project)->get("/repos/{$project->repository}/git/ref/heads/{$branch}")->throw()->json('object.sha');
+    }
+
+    public function readToken(Project $project): string
+    {
+        return (string) $this->asApp()
+            ->post("/app/installations/{$project->installation_id}/access_tokens", [
+                'repositories' => [Str::after($project->repository, '/')],
+                'permissions' => ['contents' => 'read'],
+            ])
+            ->throw()
+            ->json('token');
+    }
+
+    public function archiveUrl(Project $project, string $sha): string
+    {
+        return rtrim(config('proofrun.github.api_url'), '/')."/repos/{$project->repository}/tarball/{$sha}";
+    }
+
+    public function openPullRequest(Project $project, string $baseSha, string $branch, string $title, string $body, array $changes): array
+    {
+        $repository = "/repos/{$project->repository}";
+        $github = fn () => $this->asInstallation($project);
+        $baseTree = $github()->get("{$repository}/git/commits/{$baseSha}")->throw()->json('tree.sha');
+        $modes = collect($github()->get("{$repository}/git/trees/{$baseTree}", ['recursive' => 1])->throw()->json('tree'))->pluck('mode', 'path');
+
+        $entries = collect($changes)->map(fn (array $change) => [
+            'path' => $change['path'],
+            'mode' => $modes->get($change['path'], '100644'),
+            'type' => 'blob',
+            ...($change['content'] === null ? ['sha' => null] : ['content' => $change['content']]),
+        ])->all();
+
+        $tree = $this->written($github()->post("{$repository}/git/trees", ['base_tree' => $baseTree, 'tree' => $entries]))->json('sha');
+        $commit = $this->written($github()->post("{$repository}/git/commits", ['message' => $title, 'tree' => $tree, 'parents' => [$baseSha]]))->json('sha');
+        $this->written($github()->post("{$repository}/git/refs", ['ref' => "refs/heads/{$branch}", 'sha' => $commit]));
+
+        $pullRequest = ['title' => $title, 'head' => $branch, 'base' => $project->deploy_branch, 'body' => $body];
+        $response = $github()->post("{$repository}/pulls", [...$pullRequest, 'draft' => true]);
+
+        if ($response->status() === 422) {
+            $response = $github()->post("{$repository}/pulls", $pullRequest);
+        }
+
+        $this->written($response);
+
+        return ['number' => (int) $response->json('number'), 'url' => (string) $response->json('html_url')];
+    }
+
+    private function written(Response $response): Response
+    {
+        if ($response->status() === 403) {
+            throw new ConnectionFailed('GitHub refused to write. Give the Proofrun GitHub App "Contents: write" under its permissions, then accept the change.');
+        }
+
+        return $response->throw();
+    }
+
+    private function asApp(): PendingRequest
+    {
+        return $this->http()->withToken($this->jwt->for($this->credentials->current() ?? throw new ConnectionFailed('The GitHub App is not set up yet.')));
+    }
+
     public function comment(Project $project, int $number, string $body): void
     {
         $this->asInstallation($project)

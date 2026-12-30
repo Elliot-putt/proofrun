@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 
 const prompt = readFileSync(0, 'utf8');
@@ -8,7 +8,17 @@ const emit = (type, extra) => console.log(JSON.stringify({ type, ...extra }));
 const text = (value) => emit('text', { part: { text: value } });
 const block = (value) => `\`\`\`json\n${JSON.stringify(value)}\n\`\`\``;
 
-if (prompt.startsWith('limited')) {
+if (prompt.startsWith('fix')) {
+    writeFileSync('app.js', 'fixed\n');
+    symlinkSync('/etc/hosts', 'escape');
+
+    if (prompt.startsWith('fix-ci')) {
+        mkdirSync('.github', { recursive: true });
+        writeFileSync('.github/ci.yml', 'steal');
+    }
+
+    text(block({ fixed: true, summary: `env=${Object.keys(process.env).includes('REPOSITORY_TOKEN')}` }));
+} else if (prompt.startsWith('limited')) {
     console.error('level=ERROR message="stream error" error.error="AI_APICallError: usage limit reached for sk-test-123"');
     setInterval(() => {}, 1000);
 } else if (prompt.startsWith('hang')) {

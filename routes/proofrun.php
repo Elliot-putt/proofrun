@@ -17,6 +17,7 @@ use App\Http\Controllers\Projects\InstructionDraftController;
 use App\Http\Controllers\Projects\ProjectController;
 use App\Http\Controllers\Projects\ProjectRunController;
 use App\Http\Controllers\Runs\RunController;
+use App\Http\Controllers\Runs\RunFixController;
 use App\Http\Controllers\Runs\RunReleaseController;
 use App\Http\Controllers\Runs\RunScreenshotController;
 use App\Http\Controllers\Runs\RunTranscriptController;
@@ -83,6 +84,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('/', [RunController::class, 'show'])->name('show');
         Route::get('transcript', RunTranscriptController::class)->name('transcript');
         Route::get('screenshots/{name}', RunScreenshotController::class)->name('screenshots.show');
+        Route::post('fix', [RunFixController::class, 'store'])->middleware('throttle:6,1')->name('fix.store');
         Route::post('deployed', [RunReleaseController::class, 'store'])->name('release');
     });
 });

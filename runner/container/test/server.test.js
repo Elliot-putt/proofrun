@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
-import { mkdtemp, rm } from 'node:fs/promises';
+import { execFileSync } from 'node:child_process';
+import { createServer } from 'node:http';
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { after, before, test } from 'node:test';
@@ -14,11 +16,28 @@ const secret = 'test-secret';
 let runner;
 let base;
 let runsDir;
+let archives;
+let archiveOrigin;
 
 before(async () => {
     process.env.RUNNER_SECRET = secret;
     runsDir = await mkdtemp(path.join(tmpdir(), 'runner-test-'));
+    const source = path.join(runsDir, 'source', 'repo-abc');
+
+    await mkdir(source, { recursive: true });
+    await writeFile(path.join(source, 'app.js'), 'broken\n');
+    execFileSync('tar', ['-czf', path.join(runsDir, 'repo.tar.gz'), '-C', path.dirname(source), 'repo-abc']);
+
+    const archive = await readFile(path.join(runsDir, 'repo.tar.gz'));
+
+    archives = createServer((request, response) => {
+        response.writeHead(request.headers.authorization === 'Bearer ghs_read' ? 200 : 401);
+        response.end(archive);
+    });
+    await new Promise((resolve) => archives.listen(0, '127.0.0.1', resolve));
+    archiveOrigin = `http://127.0.0.1:${archives.address().port}`;
     runner = createRunner({
+        archiveOrigin,
         secret,
         runsDir,
         opencodeBin: fileURLToPath(new URL('./fake-opencode.js', import.meta.url)),
@@ -29,6 +48,7 @@ before(async () => {
 
 after(async () => {
     await runner.close();
+    archives.close();
     await rm(runsDir, { recursive: true, force: true });
 });
 
@@ -197,4 +217,40 @@ test('the transcript records the whole conversation with secrets removed', async
     const rest = await (await call('GET', `/runs/talk/transcript?after=${events.length - 1}`)).json();
 
     assert.equal(rest.events.length, 1);
+});
+
+const fix = (prompt, extra = {}) => ({
+    kind: 'fix',
+    prompt,
+    systemPrompt: 'Fix the bug.',
+    model: 'anthropic/claude-test',
+    env: { ANTHROPIC_API_KEY: 'sk-test-123' },
+    archiveUrl: `${archiveOrigin}/repo`,
+    archiveToken: 'ghs_read',
+    timeoutSeconds: 60,
+    ...extra,
+});
+
+test('a fix returns only the files the model changed, without the repository token', async () => {
+    assert.equal((await call('POST', '/runs/fix-1', fix('fix'))).status, 202);
+
+    const body = await settle('fix-1');
+
+    assert.equal(body.status, 'finished', body.error);
+    assert.deepEqual(body.changes, [{ path: 'app.js', content: 'fixed\n' }]);
+    assert.deepEqual(body.result, { fixed: true, summary: 'env=false' });
+});
+
+test('a fix that touches CI config is refused', async () => {
+    await call('POST', '/runs/fix-2', fix('fix-ci'));
+
+    const body = await settle('fix-2');
+
+    assert.equal(body.status, 'errored');
+    assert.match(body.error, /never changes/);
+    assert.deepEqual(body.changes, []);
+});
+
+test('a fix only downloads from GitHub', async () => {
+    assert.equal((await call('POST', '/runs/fix-3', fix('fix', { archiveUrl: 'https://evil.example/repo' }))).status, 422);
 });

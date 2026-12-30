@@ -32,6 +32,51 @@ export function quoteDotenv(value) {
     return `${quote}${value}${quote}`;
 }
 
+function parseModel(model) {
+    const match = typeof model === 'string' && /^([a-z0-9][a-z0-9-]*)\/([A-Za-z0-9._:/@-]+)$/.exec(model);
+
+    return match && Object.hasOwn(PROVIDER_ENV, match[1]) ? match[1] : null;
+}
+
+function providerEnvironment(provider, env) {
+    return Object.fromEntries(PROVIDER_ENV[provider].filter((name) => env[name]).map((name) => [name, env[name]]));
+}
+
+export function parseFixRequest(body, archiveOrigin) {
+    const { prompt, systemPrompt, model, env = {}, archiveUrl, archiveToken, timeoutSeconds = DEFAULT_TIMEOUT_SECONDS } = body;
+
+    if ([prompt, systemPrompt, archiveToken].some((value) => typeof value !== 'string' || value.trim() === '')) {
+        return { error: 'prompt, systemPrompt and archiveToken are required' };
+    }
+
+    const provider = parseModel(model);
+
+    if (!provider || (!isStringMap(env) && !(Array.isArray(env) && env.length === 0))) {
+        return { error: 'A known model and an env object of strings are required' };
+    }
+
+    if (!Number.isInteger(timeoutSeconds) || timeoutSeconds < 1 || timeoutSeconds > MAX_TIMEOUT_SECONDS) {
+        return { error: `timeoutSeconds must be an integer from 1 to ${MAX_TIMEOUT_SECONDS}` };
+    }
+
+    if (typeof archiveUrl !== 'string' || !URL.canParse(archiveUrl) || new URL(archiveUrl).origin !== archiveOrigin) {
+        return { error: `archiveUrl must be on ${archiveOrigin}` };
+    }
+
+    return {
+        run: {
+            prompt,
+            systemPrompt,
+            model,
+            provider,
+            env: providerEnvironment(provider, env),
+            secrets: { REPOSITORY_TOKEN: archiveToken },
+            archiveUrl,
+            timeoutSeconds,
+        },
+    };
+}
+
 export function parseRunRequest(body) {
     if (!body || typeof body !== 'object') {
         return { error: 'Body must be a JSON object' };

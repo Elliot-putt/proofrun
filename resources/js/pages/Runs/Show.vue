@@ -11,11 +11,11 @@ const props = defineProps<{
     run: App.Data.Runs.RunDetailData;
 }>();
 
-const { stop } = usePoll(4000, { only: ['run', 'transcript'] });
+const { start, stop } = usePoll(4000, { only: ['run', 'transcript'] }, { autoStart: false });
 
 watch(
-    () => props.run.finished,
-    (finished) => finished && stop(),
+    () => !props.run.finished || ['queued', 'running'].includes(props.run.fix?.status ?? ''),
+    (busy) => (busy ? start() : stop()),
     { immediate: true },
 );
 
@@ -53,6 +53,27 @@ const screenshotUrl = (name: string | null) => props.run.screenshots.find((shot)
                 <section v-if="run.summary || run.error" class="card">
                     <p v-if="run.summary" class="text-ink">{{ run.summary }}</p>
                     <p v-if="run.error" class="mt-2 text-sm whitespace-pre-wrap text-red-700">{{ run.error }}</p>
+                </section>
+
+                <section v-if="run.fix || run.fixable" class="card">
+                    <h2 class="card-title">Automatic fix</h2>
+                    <template v-if="run.fix">
+                        <p v-if="run.fix.status === 'queued' || run.fix.status === 'running'" class="hint" role="status">
+                            Your model is working on a fix…
+                        </p>
+                        <p v-else-if="run.fix.status === 'no_fix'" class="hint">No fix was made.</p>
+                        <p v-if="run.fix.summary" class="mt-2 text-sm">{{ run.fix.summary }}</p>
+                        <p v-if="run.fix.error" class="text-fail mt-2 text-sm whitespace-pre-wrap">{{ run.fix.error }}</p>
+                        <ul v-if="run.fix.files.length" class="text-ink-soft mt-2 font-mono text-xs break-all">
+                            <li v-for="file in run.fix.files" :key="file">{{ file }}</li>
+                        </ul>
+                        <a v-if="run.fix.pullRequestUrl" :href="run.fix.pullRequestUrl" target="_blank" rel="noreferrer" class="btn-primary mt-4"
+                            >Review the draft pull request</a
+                        >
+                    </template>
+                    <Link v-if="run.fixable" :href="route('runs.fix.store', run.id)" method="post" as="button" class="btn-secondary mt-3"
+                        >Try a fix</Link
+                    >
                 </section>
 
                 <section v-if="run.steps.length" class="card">

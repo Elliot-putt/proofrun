@@ -169,6 +169,7 @@ declare namespace App {
                 instructions_draft: string | null;
                 instructions_error: string | null;
                 slack_channel: string | null;
+                auto_fix: boolean;
             };
             export type ProjectListItemData = {
                 id: string;
@@ -184,6 +185,13 @@ declare namespace App {
             };
         }
         namespace Runs {
+            export type FixData = {
+                status: App.Enums.FixStatus;
+                summary: string | null;
+                error: string | null;
+                pullRequestUrl: string | null;
+                files: string[];
+            };
             export type ProjectReferenceData = {
                 id: string;
                 name: string;
@@ -208,6 +216,8 @@ declare namespace App {
                 steps: App.Data.Runs.RunStepData[];
                 log: App.Data.Runs.RunLogEntryData[];
                 screenshots: App.Data.Runs.ScreenshotData[];
+                fix: App.Data.Runs.FixData | null;
+                fixable: boolean;
             };
             export type RunEventData = {
                 seq: number;
@@ -277,6 +287,7 @@ declare namespace App {
             'anthropic' | 'openai' | 'google' | 'amazon-bedrock' | 'cloudflare-workers-ai' | 'openrouter' | 'mistral' | 'groq' | 'xai' | 'deepseek';
         export type CloudAuthType = 'oauth' | 'token';
         export type DraftStatus = 'writing' | 'ready' | 'failed';
+        export type FixStatus = 'queued' | 'running' | 'opened' | 'no_fix' | 'failed';
         export type RunStatus = 'awaiting_deploy' | 'queued' | 'running' | 'passed' | 'failed' | 'skipped' | 'could_not_test' | 'errored';
         export type RunTrigger = 'manual' | 'merge' | 'deploy_hook' | 'github_deployment';
         export type RunnerStatus = 'not_deployed' | 'deploying' | 'ready' | 'failed';

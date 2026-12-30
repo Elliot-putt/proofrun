@@ -5,16 +5,14 @@ namespace App\Actions\Runs;
 use App\Contracts\GitHubApi;
 use App\Contracts\Runner;
 use App\Data\Integrations\RunnerJobData;
-use App\Enums\AiProvider;
 use App\Enums\RunStatus;
 use App\Exceptions\RunCannotStart;
-use App\Integrations\Cloudflare\CloudflareTokens;
 use App\Integrations\Runner\RunnerEndpointResolver;
 use App\Jobs\PollTestRun;
-use App\Models\AiConnection;
 use App\Models\Project;
 use App\Models\ProjectCredential;
 use App\Models\TestRun;
+use App\Services\Ai\ModelEnvironment;
 use App\Services\Runs\PromptBuilder;
 
 readonly class LaunchRun
@@ -24,7 +22,7 @@ readonly class LaunchRun
         private Runner $runner,
         private GitHubApi $github,
         private PromptBuilder $prompts,
-        private CloudflareTokens $cloudflare,
+        private ModelEnvironment $environment,
     ) {
     }
 
@@ -56,7 +54,7 @@ readonly class LaunchRun
 
         return new RunnerJobData(
             model: $connection->modelId(),
-            env: $this->environment($connection),
+            env: $this->environment->for($connection),
             systemPrompt: $this->prompts->system($project),
             prompt: $this->prompts->build($run, $pullRequest, $files),
             allowedHosts: $project->allowedHostList(),
@@ -75,23 +73,5 @@ readonly class LaunchRun
                 "{$credential->secretPrefix()}_PASSWORD" => $credential->password,
             ])
             ->all();
-    }
-
-    /** @return array<string, string> */
-    private function environment(AiConnection $connection): array
-    {
-        if ($connection->provider === AiProvider::CloudflareWorkersAi) {
-            $cloud = $connection->user->cloudConnection ?? throw RunCannotStart::cloudflareMissing();
-
-            return [
-                'CLOUDFLARE_ACCOUNT_ID' => $cloud->account_id,
-                'CLOUDFLARE_API_KEY' => $this->cloudflare->freshAccessToken($cloud),
-            ];
-        }
-
-        return collect([
-            $connection->provider->keyVariable() => $connection->api_key,
-            'AWS_REGION' => $connection->provider->needsRegion() ? $connection->region : null,
-        ])->filter()->all();
     }
 }

@@ -3,6 +3,8 @@
 namespace App\Integrations\Runner;
 
 use App\Contracts\Runner;
+use App\Data\Integrations\FixJobData;
+use App\Data\Integrations\FixStateData;
 use App\Data\Integrations\RunnerJobData;
 use App\Data\Integrations\RunnerStateData;
 use App\Data\Integrations\TranscriptEventData;
@@ -23,6 +25,22 @@ class HttpRunner implements Runner
         if ($response->status() !== 409) {
             $response->throw();
         }
+    }
+
+    public function startFix(RunnerEndpoint $endpoint, string $id, FixJobData $job): void
+    {
+        $response = $this->http($endpoint)->timeout(120)->post("/runs/{$id}", [...$job->toArray(), 'env' => (object) $job->env]);
+
+        if ($response->status() !== 409) {
+            $response->throw();
+        }
+    }
+
+    public function fixStatus(RunnerEndpoint $endpoint, string $id): ?FixStateData
+    {
+        $response = $this->http($endpoint)->get("/runs/{$id}");
+
+        return $response->notFound() ? null : FixStateData::fromRunner((array) $response->throw()->json());
     }
 
     public function status(RunnerEndpoint $endpoint, string $id): ?RunnerStateData

@@ -48,6 +48,27 @@ function agentPrompt(run) {
     ].join('\n');
 }
 
+const FILE_TOOLS = ['read', 'edit', 'glob', 'grep', 'list'];
+
+export function buildFixConfig(run) {
+    const permission = { '*': 'deny' };
+
+    for (const tool of FILE_TOOLS) {
+        permission[tool] = 'allow';
+    }
+
+    return {
+        $schema: 'https://opencode.ai/config.json',
+        share: 'disabled',
+        autoupdate: false,
+        snapshot: false,
+        enabled_providers: [run.provider],
+        permission,
+        default_agent: 'runner',
+        agent: { runner: { mode: 'primary', description: 'Bug fixing agent', prompt: run.systemPrompt, permission } },
+    };
+}
+
 export function buildConfig(run, { workDir, secretsFile, proxyPort }) {
     const permission = { '*': 'deny' };
 

@@ -31,6 +31,7 @@ use Laravel\Sanctum\HasApiTokens;
     'instructions_draft',
     'instructions_error',
     'slack_channel',
+    'auto_fix',
 ])]
 class Project extends Model implements Authenticatable
 {
@@ -43,7 +44,7 @@ class Project extends Model implements Authenticatable
     /** @return array<string, string> */
     protected function casts(): array
     {
-        return ['enabled' => 'boolean', 'comment_on_pull_request' => 'boolean', 'installation_id' => 'integer', 'instructions_status' => DraftStatus::class];
+        return ['enabled' => 'boolean', 'comment_on_pull_request' => 'boolean', 'auto_fix' => 'boolean', 'installation_id' => 'integer', 'instructions_status' => DraftStatus::class];
     }
 
     /** @return list<string> */
