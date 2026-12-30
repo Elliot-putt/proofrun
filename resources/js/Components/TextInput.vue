@@ -55,6 +55,6 @@ const input = ref<HTMLInputElement | null>(null);
 defineExpose({ focus: () => input.value?.focus() });
 
 const inputClasses = computed(() => {
-    return 'mt-1 block w-full rounded-md border-gray-300 shadow-xs focus:border-black focus:ring-black sm:text-sm';
+    return 'field';
 });
 </script>

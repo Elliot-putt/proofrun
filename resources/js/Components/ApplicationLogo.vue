@@ -1,5 +1,10 @@
-<template>
-    <div class="text-xl font-bold text-black">Proofrun</div>
-</template>
+<script setup lang="ts">
+import LogoMark from '@/Components/LogoMark.vue';
+</script>
 
-<script setup lang="ts"></script>
+<template>
+    <span class="font-display inline-flex items-center gap-2 text-xl font-bold tracking-[-0.03em] text-black">
+        <LogoMark />
+        <span>proofrun</span>
+    </span>
+</template>

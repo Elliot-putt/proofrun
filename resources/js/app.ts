@@ -21,7 +21,7 @@ createInertiaApp({
             .mount(el);
     },
     progress: {
-        color: '#3e368a',
+        color: '#3446b8',
         showSpinner: true,
     },
 });

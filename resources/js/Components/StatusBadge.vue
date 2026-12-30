@@ -2,13 +2,13 @@
 defineProps<{ status: string; label?: string }>();
 
 const colours: Record<string, string> = {
-    passed: 'bg-green-100 text-green-800',
-    failed: 'bg-red-100 text-red-800',
-    errored: 'bg-red-100 text-red-800',
-    running: 'bg-blue-100 text-blue-800',
-    queued: 'bg-blue-100 text-blue-800',
-    awaiting_deploy: 'bg-amber-100 text-amber-800',
-    could_not_test: 'bg-amber-100 text-amber-800',
+    passed: 'bg-pass-tint text-pass',
+    failed: 'bg-fail-tint text-fail',
+    errored: 'bg-fail-tint text-fail',
+    running: 'bg-brand-tint text-brand',
+    queued: 'bg-brand-tint text-brand',
+    awaiting_deploy: 'bg-waiting-tint text-waiting',
+    could_not_test: 'bg-sunk text-ink-soft',
 };
 </script>
 

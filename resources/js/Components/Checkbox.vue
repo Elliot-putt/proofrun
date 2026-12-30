@@ -36,6 +36,6 @@ defineProps({
 defineEmits(['update:checked']);
 
 const checkboxClasses = computed(() => {
-    return 'rounded-sm border-gray-300 text-black shadow-xs focus:border-black focus:ring-3 focus:ring-black/50';
+    return 'rounded-sm border-edge text-brand focus:border-brand focus:ring-brand0';
 });
 </script>

@@ -23,12 +23,15 @@
         <meta name="twitter:title" content="{{ config('app.name', 'Proofrun') }}">
         <meta name="twitter:description" content="{{ config('app.name', 'Proofrun') }} — AI end-to-end testing after every deploy.">
 
-        <meta name="theme-color" content="#000000">
-        <meta name="msapplication-TileColor" content="#000000">
+        <meta name="theme-color" content="#FAF7F1">
+        <meta name="msapplication-TileColor" content="#3446B8">
         <meta name="application-name" content="{{ config('app.name', 'Proofrun') }}">
 
+        <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+        <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+
         <link rel="preconnect" href="https://fonts.bunny.net">
-        <link href="https://fonts.bunny.net/css?family=figtree:400,500,600&display=swap" rel="stylesheet" />
+        <link href="https://fonts.bunny.net/css?family=bricolage-grotesque:600,700|instrument-sans:400,500,600|jetbrains-mono:400,500|caveat:600&display=swap" rel="stylesheet" />
 
         <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" integrity="sha512-Evv84Mr4kqVGRNSgIGL/F/aIDqQb7xQ2vcrdIwxfjThSH8CSR7PBEakCr51Ck+w+/U6swU2Im1vVX0SVk9ABhg==" crossorigin="anonymous" referrerpolicy="no-referrer" />
         @routes

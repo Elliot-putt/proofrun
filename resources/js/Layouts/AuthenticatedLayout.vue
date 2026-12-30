@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ApplicationLogo from '@/Components/ApplicationLogo.vue';
 import { Link, usePage } from '@inertiajs/vue3';
 import { computed } from 'vue';
 
@@ -19,7 +20,7 @@ const links = [
         <nav class="border-b border-gray-200 bg-white">
             <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3">
                 <div class="flex flex-wrap items-center gap-6">
-                    <Link href="/" class="text-xl font-bold text-black">Proofrun</Link>
+                    <Link href="/" aria-label="Proofrun home"><ApplicationLogo /></Link>
                     <Link
                         v-for="link in links"
                         :key="link.name"
