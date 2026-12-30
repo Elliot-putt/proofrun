@@ -7,22 +7,29 @@ import Footer from '@/Components/Landing/Footer.vue';
 import Hero from '@/Components/Landing/Hero.vue';
 import Nav from '@/Components/Landing/Nav.vue';
 import Story from '@/Components/Landing/Story.vue';
+import { pinnedKey, pinnedQuery } from '@/composables/landing/pinned';
 import { Head } from '@inertiajs/vue3';
+import { useMediaQuery, useMounted } from '@vueuse/core';
+import { computed, provide } from 'vue';
 import '../../css/landing.css';
 
 defineProps<{ canLogin?: boolean; canRegister?: boolean }>();
+
+const mounted = useMounted();
+const matches = useMediaQuery(pinnedQuery);
+const pinned = computed(() => mounted.value && matches.value);
+
+provide(pinnedKey, pinned);
 </script>
 
 <template>
     <Head title="Merged. Deployed. Proven." />
 
-    <div class="lp bg-paper text-ink min-h-screen">
+    <div class="lp bg-paper text-ink min-h-screen" :class="{ 'is-pinned': pinned }">
         <a href="#main" class="skip-link">Skip to content</a>
-        <div class="flex min-h-dvh flex-col">
-            <Nav :can-login="canLogin" :can-register="canRegister" class="w-full" />
-            <Hero id="main" tabindex="-1" :can-register="canRegister" class="flex-1" />
-        </div>
-        <main>
+        <Nav :can-login="canLogin" :can-register="canRegister" class="pin-nav w-full" />
+        <main id="main" tabindex="-1">
+            <Hero :can-register="canRegister" />
             <Flow />
             <Demo />
             <Story />

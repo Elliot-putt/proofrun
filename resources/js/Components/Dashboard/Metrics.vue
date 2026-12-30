@@ -1,0 +1,61 @@
+<script setup lang="ts">
+import type { Dashboard } from '@/Components/Dashboard/types';
+import { computed } from 'vue';
+
+const props = defineProps<{ metrics: Dashboard['metrics'] }>();
+
+const duration = (seconds: number | null) =>
+    seconds === null ? '—' : seconds < 60 ? `${seconds}s` : `${Math.floor(seconds / 60)}m ${seconds % 60}s`;
+const most = computed(() => Math.max(1, ...props.metrics.reasons.map((item) => item.count)));
+</script>
+
+<template>
+    <details class="group">
+        <summary class="border-line text-ink-soft hover:text-ink flex cursor-pointer list-none items-baseline justify-between border-t pt-4">
+            <span><span class="text-ink mr-3">Metrics</span><span class="text-[0.65rem] tracking-[0.22em] uppercase">last 7 days</span></span>
+            <span class="text-xs transition-transform group-open:rotate-180" aria-hidden="true">▾</span>
+        </summary>
+        <div class="mt-7 grid gap-10 md:grid-cols-3">
+            <div>
+                <h3 class="text-xl">Test time</h3>
+                <dl class="divide-line mt-3 divide-y">
+                    <div class="flex items-baseline justify-between py-2.5">
+                        <dt class="text-ink-soft text-sm">Median</dt>
+                        <dd class="font-display text-2xl">{{ duration(metrics.median) }}</dd>
+                    </div>
+                    <div class="flex items-baseline justify-between py-2.5">
+                        <dt class="text-ink-soft text-sm">95th percentile</dt>
+                        <dd class="font-display text-2xl">{{ duration(metrics.p95) }}</dd>
+                    </div>
+                </dl>
+            </div>
+            <div>
+                <h3 class="text-xl">Top failure reasons</h3>
+                <p v-if="!metrics.reasons.length" class="text-ink-soft mt-3 text-sm">No failed runs.</p>
+                <ul v-else class="divide-line mt-3 divide-y">
+                    <li v-for="item in metrics.reasons" :key="item.reason" class="py-2.5">
+                        <div class="flex justify-between gap-3 text-sm">
+                            <span class="min-w-0 break-words">{{ item.reason }}</span><span class="tabular-nums">{{ item.count }}</span>
+                        </div>
+                        <span class="bg-sunk mt-1.5 block h-1.5 overflow-hidden rounded-full" aria-hidden="true">
+                            <span class="bg-fail block h-full rounded-full" :style="{ width: `${(item.count / most) * 100}%` }"></span>
+                        </span>
+                    </li>
+                </ul>
+            </div>
+            <div>
+                <h3 class="text-xl">Results</h3>
+                <dl class="divide-line mt-3 divide-y">
+                    <div class="flex items-baseline justify-between py-2.5">
+                        <dt class="text-ink-soft text-sm">Pass rate</dt>
+                        <dd class="font-display text-2xl">{{ metrics.passRate === null ? '—' : `${metrics.passRate}%` }}</dd>
+                    </div>
+                    <div class="flex items-baseline justify-between py-2.5">
+                        <dt class="text-ink-soft text-sm">Finished runs</dt>
+                        <dd class="font-display text-2xl">{{ metrics.runs }}</dd>
+                    </div>
+                </dl>
+            </div>
+        </div>
+    </details>
+</template>

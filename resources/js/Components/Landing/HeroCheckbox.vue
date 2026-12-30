@@ -6,6 +6,8 @@ import { onMounted, ref } from 'vue';
 
 const links = ['M8 -40C60 -92 140 -84 190 -16', 'M244 14C268 46 250 84 204 98', 'M14 130C-44 130 -60 176 -34 214'];
 
+defineProps<{ spin?: number }>();
+
 const stage = ref<HTMLElement | null>(null);
 const tilt = ref({ x: 0, y: 0 });
 const fine = ref(false);
@@ -30,7 +32,7 @@ useEventListener('pointermove', (event: PointerEvent) => {
 <template>
     <div ref="stage" class="hero-stage" aria-hidden="true">
         <div class="hero-shadow"></div>
-        <div class="hero-tilt" :style="{ transform: `rotateX(${14 + tilt.x}deg) rotateY(${-18 + tilt.y}deg)` }">
+        <div class="hero-tilt" :style="{ transform: `rotateX(${14 + tilt.x}deg) rotateY(${-18 + tilt.y + (spin ?? 0)}deg)` }">
             <div class="hero-drop">
                 <Slab :depth="34" class="hero-box">
                     <div class="hero-fill"></div>
