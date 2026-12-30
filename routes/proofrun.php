@@ -16,6 +16,7 @@ use App\Http\Controllers\Projects\DeployTokenController;
 use App\Http\Controllers\Projects\InstructionDraftController;
 use App\Http\Controllers\Projects\ProjectController;
 use App\Http\Controllers\Projects\ProjectRunController;
+use App\Http\Controllers\Runs\FixController;
 use App\Http\Controllers\Runs\RunController;
 use App\Http\Controllers\Runs\RunFixController;
 use App\Http\Controllers\Runs\RunReleaseController;
@@ -77,6 +78,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::post('runs', [ProjectRunController::class, 'store'])->middleware('throttle:20,1')->name('runs.store');
         });
     });
+
+    Route::get('fixes', FixController::class)->name('fixes.index');
 
     Route::get('runs', [RunController::class, 'index'])->name('runs.index');
 

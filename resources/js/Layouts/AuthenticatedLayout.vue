@@ -15,6 +15,7 @@ const width = computed(() => (props.wide ? 'max-w-[100rem]' : 'max-w-6xl'));
 const links = [
     { name: 'dashboard', label: 'Dashboard', match: 'dashboard' },
     { name: 'runs.index', label: 'Runs', match: 'runs.*' },
+    { name: 'fixes.index', label: 'Fixes', match: 'fixes.*' },
     { name: 'projects.index', label: 'Projects', match: 'projects.*' },
     { name: 'connections.index', label: 'Connections', match: 'connections.*' },
 ];

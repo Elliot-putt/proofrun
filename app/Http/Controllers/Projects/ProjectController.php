@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Projects;
 
 use App\Actions\Connections\ListAiConnections;
+use App\Actions\Fixes\ListFixes;
 use App\Actions\Projects\CreateProject;
 use App\Actions\Projects\DeleteProject;
 use App\Actions\Projects\ListRepositories;
@@ -53,7 +54,7 @@ class ProjectController extends Controller
         return to_route('projects.show', $project)->with('deployToken', $rotate->handle($project));
     }
 
-    public function show(Request $request, Project $project, ListAiConnections $aiConnections, SlackApi $slack): Response
+    public function show(Request $request, Project $project, ListAiConnections $aiConnections, SlackApi $slack, ListFixes $fixes): Response
     {
         $token = $request->user()->slackConnection?->bot_token;
 
@@ -63,6 +64,7 @@ class ProjectController extends Controller
             'runs' => RunSummaryData::collect($project->runs()->with('project:id,name,public_id')->latest('id')->limit(self::RECENT_RUNS)->get()),
             'aiConnections' => $aiConnections->handle($request->user()),
             'deployToken' => $request->session()->get('deployToken'),
+            'fixes' => $fixes->handle($request->user(), $project),
             'slackConnected' => $token !== null,
             'slackChannels' => Inertia::defer(fn () => $token ? rescue(fn () => $slack->channels($token), []) : []),
             'deployUrl' => route('api.deployments.store'),

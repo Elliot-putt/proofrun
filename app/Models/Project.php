@@ -41,6 +41,9 @@ class Project extends Model implements Authenticatable
     use HasFactory;
     use HasUlids;
 
+    /** @var array<string, mixed> */
+    protected $attributes = ['auto_fix' => true];
+
     /** @return array<string, string> */
     protected function casts(): array
     {

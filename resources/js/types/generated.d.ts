@@ -192,6 +192,17 @@ declare namespace App {
                 pullRequestUrl: string | null;
                 files: string[];
             };
+            export type FixListItemData = {
+                id: string;
+                status: App.Enums.FixStatus;
+                runId: string;
+                pullRequestNumber: number | null;
+                title: string | null;
+                projectName: string;
+                summary: string | null;
+                pullRequestUrl: string | null;
+                createdAt: string;
+            };
             export type ProjectReferenceData = {
                 id: string;
                 name: string;

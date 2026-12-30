@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import CopyButton from '@/Components/CopyButton.vue';
+import FixList from '@/Components/FixList.vue';
 import FormField from '@/Components/FormField.vue';
 import FormSection from '@/Components/FormSection.vue';
 import ToggleField from '@/Components/ToggleField.vue';
@@ -18,14 +19,16 @@ const props = defineProps<{
     aiConnections: App.Data.Connections.AiConnectionData[];
     deployToken: string | null;
     deployUrl: string;
+    fixes: App.Data.Runs.FixListItemData[];
     slackConnected: boolean;
     slackChannels?: string[];
 }>();
 
-usePoll(10000, { only: ['runs'] });
+usePoll(10000, { only: ['runs', 'fixes'] });
 
 const tabs = [
     { key: 'runs', label: 'Test runs' },
+    { key: 'fixes', label: 'Fixes' },
     { key: 'accounts', label: 'Sign-in accounts' },
     { key: 'deploy', label: 'Deploy trigger' },
     { key: 'settings', label: 'Settings' },
@@ -111,6 +114,11 @@ const remove = () => {
                 <button class="btn-primary" :disabled="run.processing">Run now</button>
             </form>
             <RunList :runs="runs" />
+        </section>
+
+        <section v-show="tab === 'fixes'" id="panel-fixes" role="tabpanel" aria-labelledby="tab-fixes" class="card">
+            <h2 class="card-title">Fixes</h2>
+            <FixList :fixes="fixes" />
         </section>
 
         <section v-show="tab === 'deploy'" id="panel-deploy" role="tabpanel" aria-labelledby="tab-deploy" class="card">

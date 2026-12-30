@@ -12,6 +12,7 @@ use App\Jobs\PollFix;
 use App\Jobs\StartFix;
 use App\Models\Project;
 use App\Models\TestRun;
+use App\Models\User;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Queue;
 
@@ -38,6 +39,24 @@ class AutoFixTest extends ProofrunTestCase
         Http::assertSent(fn ($request) => str_ends_with($request->url(), '/pulls') && $request['draft'] === true && $request['base'] === 'main');
         Http::assertSent(fn ($request) => str_contains($request->url(), 'slack.com') && str_contains($request['text'], '/pull/9'));
         Http::assertSent(fn ($request) => str_contains($request->url(), 'access_tokens') && $request['permissions'] === ['contents' => 'read']);
+    }
+
+    public function test_a_fix_is_opened_and_listed_without_slack_and_only_to_its_owner(): void
+    {
+        Queue::fake();
+        [$project, $run] = $this->failedRun();
+        $project->user->slackConnection()->delete();
+        $this->fakeServices([['path' => 'app/Order.php', 'content' => 'fixed']]);
+
+        app(PublishRunResult::class)->handle($run->refresh());
+        $attempt = $run->fix()->sole();
+        app(LaunchFix::class)->handle($attempt);
+        app(CollectFix::class)->handle($attempt->refresh());
+
+        $this->assertSame(FixStatus::Opened, $attempt->refresh()->status);
+        Http::assertNotSent(fn ($request) => str_contains($request->url(), 'slack.com'));
+        $this->actingAs($project->user)->get('/fixes')->assertOk()->assertInertia(fn ($page) => $page->has('fixes', 1));
+        $this->actingAs(User::factory()->create())->get('/fixes')->assertOk()->assertInertia(fn ($page) => $page->has('fixes', 0));
     }
 
     public function test_changes_to_ci_files_are_never_committed(): void
@@ -77,10 +96,11 @@ class AutoFixTest extends ProofrunTestCase
         Queue::assertNotPushed(StartFix::class);
     }
 
-    public function test_auto_fix_is_off_until_it_is_turned_on(): void
+    public function test_auto_fix_is_on_by_default_and_can_be_turned_off(): void
     {
         Queue::fake();
         [$project, $run] = $this->failedRun();
+        $this->assertTrue($this->project()->fresh()->auto_fix);
         $project->update(['auto_fix' => false]);
         $this->fakeServices([]);
 
@@ -95,7 +115,7 @@ class AutoFixTest extends ProofrunTestCase
         $app = $this->githubApp();
         $app->update(['private_key' => $this->privateKey()]);
         $project = $this->project();
-        $project->update(['auto_fix' => true, 'slack_channel' => 'shop-alerts']);
+        $project->update(['slack_channel' => 'shop-alerts']);
         $project->user->slackConnection()->create(['bot_token' => 'xoxb-good', 'workspace' => 'Acme']);
 
         return [$project, TestRun::factory()->for($project)->status(RunStatus::Failed)->forPullRequest(7)->create(['commit_sha' => str_repeat('a', 40)])];
