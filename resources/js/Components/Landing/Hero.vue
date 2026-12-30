@@ -8,7 +8,7 @@ defineProps<{ canRegister?: boolean }>();
 </script>
 
 <template>
-    <section class="mx-auto grid max-w-6xl items-center gap-8 px-4 pt-8 pb-20 sm:px-6 lg:grid-cols-[1.1fr_0.9fr] lg:pt-16 lg:pb-28">
+    <section class="mx-auto grid w-full max-w-6xl content-center items-center gap-8 px-4 py-8 sm:px-6 lg:grid-cols-[1.1fr_0.9fr]">
         <div>
             <p class="text-brand mb-5 text-sm font-semibold">Open source · MIT · bring your own AI key</p>
             <h1 class="text-5xl leading-[1.02] font-bold sm:text-7xl">

@@ -4,6 +4,8 @@ import { prefersReducedMotion } from '@/composables/landing/motion';
 import { useEventListener } from '@vueuse/core';
 import { onMounted, ref } from 'vue';
 
+const links = ['M8 -40C60 -92 140 -84 190 -16', 'M244 14C268 46 250 84 204 98', 'M14 130C-44 130 -60 176 -34 214'];
+
 const stage = ref<HTMLElement | null>(null);
 const tilt = ref({ x: 0, y: 0 });
 const fine = ref(false);
@@ -39,6 +41,12 @@ useEventListener('pointermove', (event: PointerEvent) => {
                     </svg>
                 </Slab>
             </div>
+            <svg class="hero-links" viewBox="0 0 200 200">
+                <g v-for="(path, index) in links" :key="path" :style="{ '--step': index }">
+                    <path class="hero-link" :d="path" />
+                    <path class="hero-pulse" :d="path" pathLength="100" />
+                </g>
+            </svg>
             <div class="hero-chip hero-chip-a">
                 <Slab :depth="10"><span class="font-mono">#128</span></Slab>
             </div>

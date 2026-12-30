@@ -137,6 +137,29 @@
     background: radial-gradient(closest-side, rgb(36 33 29 / 0.22), transparent);
 }
 
+.hero-links {
+    position: absolute;
+    inset: 0;
+    overflow: visible;
+    fill: none;
+    stroke-linecap: round;
+    transform: translateZ(40px);
+}
+
+.hero-link {
+    stroke: var(--brand);
+    stroke-width: 2.5;
+    stroke-dasharray: 2 8;
+    opacity: 0.6;
+}
+
+.hero-pulse {
+    stroke: var(--brand);
+    stroke-width: 7;
+    stroke-dasharray: 1 200;
+    opacity: 0;
+}
+
 .hero-chip {
     position: absolute;
     transform-style: preserve-3d;
@@ -830,6 +853,15 @@
         animation-delay: 1.55s;
     }
 
+    .hero-links {
+        animation: appear 0.6s ease-out 1.5s both;
+    }
+
+    .hero-pulse {
+        animation: pulse-along 3.6s linear infinite;
+        animation-delay: calc(2s + var(--step) * 1.2s);
+    }
+
     .hero-chip .slab {
         animation: float 5s ease-in-out infinite;
     }
@@ -901,6 +933,30 @@
 
     to {
         stroke-dashoffset: 0;
+    }
+}
+
+@keyframes appear {
+    from {
+        opacity: 0;
+    }
+}
+
+@keyframes pulse-along {
+    0% {
+        stroke-dashoffset: 0;
+        opacity: 1;
+    }
+
+    33% {
+        stroke-dashoffset: -100;
+        opacity: 1;
+    }
+
+    34%,
+    100% {
+        stroke-dashoffset: -100;
+        opacity: 0;
     }
 }
 

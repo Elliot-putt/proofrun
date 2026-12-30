@@ -18,9 +18,11 @@ defineProps<{ canLogin?: boolean; canRegister?: boolean }>();
 
     <div class="lp bg-paper text-ink min-h-screen">
         <a href="#main" class="skip-link">Skip to content</a>
-        <Nav :can-login="canLogin" :can-register="canRegister" />
-        <main id="main" tabindex="-1">
-            <Hero :can-register="canRegister" />
+        <div class="flex min-h-dvh flex-col">
+            <Nav :can-login="canLogin" :can-register="canRegister" class="w-full" />
+            <Hero id="main" tabindex="-1" :can-register="canRegister" class="flex-1" />
+        </div>
+        <main>
             <Flow />
             <Demo />
             <Story />
