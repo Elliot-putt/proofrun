@@ -50,6 +50,12 @@ function agentPrompt(run) {
 
 const FILE_TOOLS = ['read', 'edit', 'glob', 'grep', 'list'];
 
+function declaredModel(run) {
+    const model = run.model.slice(run.model.indexOf('/') + 1);
+
+    return { [run.provider]: { models: { [model]: {} } } };
+}
+
 export function buildFixConfig(run) {
     const permission = { '*': 'deny' };
 
@@ -63,6 +69,7 @@ export function buildFixConfig(run) {
         autoupdate: false,
         snapshot: false,
         enabled_providers: [run.provider],
+        provider: declaredModel(run),
         permission,
         default_agent: 'runner',
         agent: { runner: { mode: 'primary', description: 'Bug fixing agent', prompt: run.systemPrompt, permission } },
@@ -100,6 +107,7 @@ export function buildConfig(run, { workDir, secretsFile, proxyPort }) {
         autoupdate: false,
         snapshot: false,
         enabled_providers: [run.provider],
+        provider: declaredModel(run),
         permission,
         default_agent: 'runner',
         agent: {
