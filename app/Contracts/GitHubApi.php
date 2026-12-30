@@ -29,6 +29,11 @@ interface GitHubApi
 
     public function pullRequestNumberForCommit(Project $project, string $sha): ?int;
 
+    /** @return list<string> */
+    public function filePaths(Project $project, string $ref): array;
+
+    public function fileContents(Project $project, string $path, string $ref): ?string;
+
     public function comment(Project $project, int $number, string $body): void;
 
     public function setResultLabel(Project $project, int $number, string $label): void;

@@ -114,6 +114,25 @@ class HttpGitHubApi implements GitHubApi
         return $response->successful() ? $response->json('0.number') : null;
     }
 
+    public function filePaths(Project $project, string $ref): array
+    {
+        $tree = $this->asInstallation($project)
+            ->get("/repos/{$project->repository}/git/trees/{$ref}", ['recursive' => 1])
+            ->throw()
+            ->json('tree');
+
+        return collect($tree)->where('type', 'blob')->pluck('path')->values()->all();
+    }
+
+    public function fileContents(Project $project, string $path, string $ref): ?string
+    {
+        $encoded = implode('/', array_map('rawurlencode', explode('/', $path)));
+        $response = $this->asInstallation($project)->get("/repos/{$project->repository}/contents/{$encoded}", ['ref' => $ref]);
+        $content = $response->successful() ? base64_decode((string) $response->json('content'), true) : false;
+
+        return is_string($content) && mb_check_encoding($content, 'UTF-8') ? $content : null;
+    }
+
     public function comment(Project $project, int $number, string $body): void
     {
         $this->asInstallation($project)

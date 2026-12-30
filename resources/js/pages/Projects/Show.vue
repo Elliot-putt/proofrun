@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import CopyButton from '@/Components/CopyButton.vue';
 import FormField from '@/Components/FormField.vue';
+import InstructionDraft from '@/Components/InstructionDraft.vue';
 import Notice from '@/Components/Notice.vue';
 import ProjectFields from '@/Components/ProjectFields.vue';
 import RunList from '@/Components/RunList.vue';
@@ -168,6 +169,7 @@ const remove = () => {
                 @submit.prevent="settings.put(route('projects.update', project.id), { preserveScroll: true })"
             >
                 <ProjectFields v-model:form="settings" :ai-connections="aiConnections" />
+                <InstructionDraft :project="project" :has-model="aiConnections.length > 0" @use="settings.instructions = $event" />
                 <label class="flex items-center gap-2 text-sm text-gray-700">
                     <input v-model="settings.enabled" type="checkbox" class="rounded border-gray-300" /> Test this project
                 </label>

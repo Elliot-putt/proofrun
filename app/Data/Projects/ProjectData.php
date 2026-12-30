@@ -2,6 +2,7 @@
 
 namespace App\Data\Projects;
 
+use App\Enums\DraftStatus;
 use App\Models\Project;
 use Spatie\LaravelData\Attributes\MapOutputName;
 use Spatie\LaravelData\Data;
@@ -23,6 +24,9 @@ class ProjectData extends Data
         public ?int $aiConnectionId,
         public bool $enabled,
         public bool $commentOnPullRequest,
+        public ?DraftStatus $instructionsStatus,
+        public ?string $instructionsDraft,
+        public ?string $instructionsError,
     ) {
     }
 
@@ -39,6 +43,9 @@ class ProjectData extends Data
             aiConnectionId: $project->ai_connection_id,
             enabled: $project->enabled,
             commentOnPullRequest: $project->comment_on_pull_request,
+            instructionsStatus: $project->instructions_status,
+            instructionsDraft: $project->instructions_draft,
+            instructionsError: $project->instructions_error,
         );
     }
 }

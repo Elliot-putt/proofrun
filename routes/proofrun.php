@@ -12,6 +12,7 @@ use App\Http\Controllers\GitHub\GitHubAppController;
 use App\Http\Controllers\GitHub\GitHubAuthController;
 use App\Http\Controllers\Projects\CredentialController;
 use App\Http\Controllers\Projects\DeployTokenController;
+use App\Http\Controllers\Projects\InstructionDraftController;
 use App\Http\Controllers\Projects\ProjectController;
 use App\Http\Controllers\Projects\ProjectRunController;
 use App\Http\Controllers\Runs\RunController;
@@ -62,6 +63,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::resource('projects', ProjectController::class)->only(['show', 'update', 'destroy']);
 
         Route::prefix('projects/{project}')->name('projects.')->scopeBindings()->group(function () {
+            Route::post('instructions', [InstructionDraftController::class, 'store'])->middleware('throttle:6,1')->name('instructions.store');
             Route::post('token', [DeployTokenController::class, 'store'])->middleware('throttle:10,1')->name('deploy-token.store');
             Route::post('credentials', [CredentialController::class, 'store'])->middleware('throttle:20,1')->name('credentials.store');
             Route::delete('credentials/{credential}', [CredentialController::class, 'destroy'])->name('credentials.destroy');

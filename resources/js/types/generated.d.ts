@@ -161,6 +161,9 @@ declare namespace App {
                 ai_connection_id: number | null;
                 enabled: boolean;
                 comment_on_pull_request: boolean;
+                instructions_status: App.Enums.DraftStatus | null;
+                instructions_draft: string | null;
+                instructions_error: string | null;
             };
             export type ProjectListItemData = {
                 id: string;
@@ -268,6 +271,7 @@ declare namespace App {
         export type AiProvider =
             'anthropic' | 'openai' | 'google' | 'amazon-bedrock' | 'cloudflare-workers-ai' | 'openrouter' | 'mistral' | 'groq' | 'xai' | 'deepseek';
         export type CloudAuthType = 'oauth' | 'token';
+        export type DraftStatus = 'writing' | 'ready' | 'failed';
         export type RunStatus = 'awaiting_deploy' | 'queued' | 'running' | 'passed' | 'failed' | 'skipped' | 'could_not_test' | 'errored';
         export type RunTrigger = 'manual' | 'merge' | 'deploy_hook' | 'github_deployment';
         export type RunnerStatus = 'not_deployed' | 'deploying' | 'ready' | 'failed';

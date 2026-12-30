@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\DraftStatus;
 use Database\Factories\ProjectFactory;
 use Illuminate\Auth\Authenticatable as AuthenticatableModel;
 use Illuminate\Contracts\Auth\Authenticatable;
@@ -26,6 +27,9 @@ use Laravel\Sanctum\HasApiTokens;
     'ai_connection_id',
     'enabled',
     'comment_on_pull_request',
+    'instructions_status',
+    'instructions_draft',
+    'instructions_error',
 ])]
 class Project extends Model implements Authenticatable
 {
@@ -38,7 +42,7 @@ class Project extends Model implements Authenticatable
     /** @return array<string, string> */
     protected function casts(): array
     {
-        return ['enabled' => 'boolean', 'comment_on_pull_request' => 'boolean', 'installation_id' => 'integer'];
+        return ['enabled' => 'boolean', 'comment_on_pull_request' => 'boolean', 'installation_id' => 'integer', 'instructions_status' => DraftStatus::class];
     }
 
     /** @return list<string> */
@@ -79,6 +83,11 @@ class Project extends Model implements Authenticatable
     }
 
     /** @return list<string> */
+    public function preferredAiConnection(): ?AiConnection
+    {
+        return $this->aiConnection ?? $this->user->aiConnections()->latest('id')->first();
+    }
+
     public function allowedHostList(): array
     {
         $host = Str::lower((string) parse_url($this->app_url, PHP_URL_HOST));

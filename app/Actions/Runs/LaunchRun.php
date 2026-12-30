@@ -52,7 +52,7 @@ readonly class LaunchRun
 
         $pullRequest = $run->pull_request_number ? $this->github->pullRequest($project, $run->pull_request_number) : null;
         $files = $pullRequest ? $this->github->pullRequestFiles($project, $run->pull_request_number) : collect();
-        $connection = $project->aiConnection ?? $project->user->aiConnections()->latest('id')->first() ?? throw RunCannotStart::modelMissing();
+        $connection = $project->preferredAiConnection() ?? throw RunCannotStart::modelMissing();
 
         return new RunnerJobData(
             model: $connection->modelId(),
