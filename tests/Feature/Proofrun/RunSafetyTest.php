@@ -136,14 +136,17 @@ class RunSafetyTest extends ProofrunTestCase
         $this->githubApp();
         $user = User::factory()->create();
         $project = $this->project($user);
-        Http::fake(['api.github.com/*' => Http::response(['permission' => 'read'])]);
+        Http::fake([
+            'api.github.com/repos/acme/shop/commits/*/pulls' => Http::response([['number' => 7]]),
+            'api.github.com/*' => Http::response(['permission' => 'read']),
+        ]);
 
         $this->actingAs($user)->from("/projects/{$project->public_id}")
             ->post("/projects/{$project->public_id}/runs", ['pull_request_number' => 7])
             ->assertRedirect("/projects/{$project->public_id}")
             ->assertSessionHas('error', 'None of your GitHub accounts has write access to acme/shop.');
 
-        $this->withToken(self::TOKEN)->postJson('/api/deployments', ['pull_request' => 7])
+        $this->withToken(self::TOKEN)->postJson('/api/deployments', ['commit' => str_repeat('a', 40)])
             ->assertUnprocessable()
             ->assertJsonPath('message', 'None of your GitHub accounts has write access to acme/shop.');
 

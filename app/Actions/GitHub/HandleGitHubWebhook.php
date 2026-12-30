@@ -4,6 +4,7 @@ namespace App\Actions\GitHub;
 
 use App\Actions\Runs\HoldRunForDeploy;
 use App\Actions\Runs\ReleaseDeployedRuns;
+use App\Contracts\GitHubApi;
 use App\Enums\RunStatus;
 use App\Enums\RunTrigger;
 use App\Models\Project;
@@ -14,6 +15,7 @@ readonly class HandleGitHubWebhook
     public function __construct(
         private HoldRunForDeploy $hold,
         private ReleaseDeployedRuns $release,
+        private GitHubApi $github,
     ) {
     }
 
@@ -55,9 +57,10 @@ readonly class HandleGitHubWebhook
         }
 
         $this->projects($payload)
-            ->whereHas('runs', fn (Builder $runs) => $runs->where('commit_sha', $sha)->where('status', RunStatus::AwaitingDeploy))
+            ->whereHas('runs', fn (Builder $runs) => $runs->where('status', RunStatus::AwaitingDeploy))
             ->get()
-            ->each(fn (Project $project) => $this->release->handle($project, null, $sha, RunTrigger::GitHubDeployment));
+            ->filter(fn (Project $project) => $this->github->commitIncludes($project, $project->deploy_branch, $sha))
+            ->each(fn (Project $project) => $this->release->releaseContained($project, $sha, RunTrigger::GitHubDeployment));
     }
 
     /** @param array<string, mixed> $payload */

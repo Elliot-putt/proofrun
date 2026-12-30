@@ -92,6 +92,21 @@ class HttpGitHubApi implements GitHubApi
         return collect($files)->map(fn (array $file) => PullRequestFileData::fromGitHub($file));
     }
 
+    public function commitIncludes(Project $project, string $commit, string $ancestor): bool
+    {
+        if (str_starts_with(strtolower($ancestor), strtolower($commit))) {
+            return true;
+        }
+
+        $response = $this->asInstallation($project)->get("/repos/{$project->repository}/compare/{$ancestor}...{$commit}", ['per_page' => 1]);
+
+        if ($response->notFound()) {
+            return false;
+        }
+
+        return in_array($response->throw()->json('status'), ['ahead', 'identical'], true);
+    }
+
     public function pullRequestNumberForCommit(Project $project, string $sha): ?int
     {
         $response = $this->asInstallation($project)->get("/repos/{$project->repository}/commits/{$sha}/pulls");

@@ -158,9 +158,11 @@ curl --fail-with-body -X POST https://your-proofrun.example/api/deployments \
   -d '{"commit": "'"$GIT_SHA"'"}'
 ```
 
-Send `commit`, `pull_request`, or neither for a smoke test. The response lists the runs with a `status_url` your pipeline can poll using the same token.
+Send the `commit` you deployed. Every waiting pull request it contains is tested, and ones merged after it keep waiting. With nothing waiting, the commit's pull request is tested, or a smoke test runs if it has none. The response lists the runs with a `status_url` your pipeline can poll using the same token.
 
 Merge notifications need GitHub to reach Proofrun. On a local address the webhook is left off, and the deploy call finds the pull request itself.
+
+A GitHub deployment status does the same, for commits on the branch that deploys.
 
 ## API
 

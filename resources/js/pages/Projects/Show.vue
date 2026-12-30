@@ -111,8 +111,8 @@ const remove = () => {
         <section v-show="tab === 'deploy'" id="panel-deploy" role="tabpanel" aria-labelledby="tab-deploy" class="card">
             <h2 class="card-title">Tell Proofrun when you have deployed</h2>
             <p class="hint">
-                Call this from your pipeline once the deploy finishes. Send <code>commit</code> or <code>pull_request</code>. With the GitHub webhook
-                on, merged pull requests wait here until this call arrives.
+                Call this from your pipeline once the deploy finishes. Send the commit you deployed. With the GitHub webhook on, merged pull requests
+                wait here until a deploy that includes them arrives.
             </p>
             <Notice v-if="deployToken" tone="warning" class="mt-3">
                 Copy this token into your CI secrets as <code>PROOFRUN_TOKEN</code>. It is shown once.

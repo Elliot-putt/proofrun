@@ -13,7 +13,7 @@ class DeploymentController extends Controller
 {
     public function store(StoreDeploymentRequest $request, ReleaseDeployedRuns $release): JsonResponse
     {
-        $runs = $release->handle($request->project(), $request->pullRequestNumber(), $request->commit(), RunTrigger::DeployHook);
+        $runs = $release->handle($request->project(), $request->commit(), RunTrigger::DeployHook);
 
         return response()->json(['runs' => RunStatusData::collect($runs->values())], 202);
     }

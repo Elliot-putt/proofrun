@@ -25,6 +25,8 @@ interface GitHubApi
     /** @return Collection<int, PullRequestFileData> */
     public function pullRequestFiles(Project $project, int $number): Collection;
 
+    public function commitIncludes(Project $project, string $commit, string $ancestor): bool;
+
     public function pullRequestNumberForCommit(Project $project, string $sha): ?int;
 
     public function comment(Project $project, int $number, string $body): void;

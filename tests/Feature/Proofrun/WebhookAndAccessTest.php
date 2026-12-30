@@ -188,6 +188,29 @@ class WebhookAndAccessTest extends ProofrunTestCase
         $this->assertModelExists($account);
     }
 
+    public function test_a_github_deployment_releases_only_commits_on_the_deploy_branch(): void
+    {
+        Queue::fake();
+        $app = $this->githubApp();
+        $project = $this->project();
+        $run = TestRun::factory()->for($project)->awaitingDeploy()->create(['commit_sha' => str_repeat('a', 40)]);
+        $preview = str_repeat('d', 40);
+        Http::fake(['*/compare/'.$preview.'...main*' => Http::response(['status' => 'diverged'])]);
+        $deployed = fn (string $sha) => [
+            'deployment' => ['sha' => $sha],
+            'deployment_status' => ['state' => 'success'],
+            'repository' => ['full_name' => 'acme/shop'],
+            'installation' => ['id' => 99],
+        ];
+
+        $this->webhook($deployed($preview), $app->webhook_secret, 'deployment_status')->assertSuccessful();
+        $this->assertSame(RunStatus::AwaitingDeploy, $run->refresh()->status);
+
+        Http::fake(['*/compare/*' => Http::response(['status' => 'ahead'])]);
+        $this->webhook($deployed(str_repeat('e', 40)), $app->webhook_secret, 'deployment_status')->assertSuccessful();
+        $this->assertSame(RunStatus::Queued, $run->refresh()->status);
+    }
+
     private function fakeGitHubUser(string $email): void
     {
         $user = (new SocialiteUser())->map(['id' => 5, 'nickname' => 'octo', 'name' => 'Octo', 'email' => $email]);
@@ -209,13 +232,13 @@ class WebhookAndAccessTest extends ProofrunTestCase
     }
 
     /** @param array<string, mixed> $payload */
-    private function webhook(array $payload, string $secret): \Illuminate\Testing\TestResponse
+    private function webhook(array $payload, string $secret, string $event = 'pull_request'): \Illuminate\Testing\TestResponse
     {
         $body = json_encode($payload);
 
         return $this->call('POST', '/api/webhooks/github', server: [
             'CONTENT_TYPE' => 'application/json',
-            'HTTP_X_GITHUB_EVENT' => 'pull_request',
+            'HTTP_X_GITHUB_EVENT' => $event,
             'HTTP_X_HUB_SIGNATURE_256' => 'sha256='.hash_hmac('sha256', $body, $secret),
         ], content: $body);
     }

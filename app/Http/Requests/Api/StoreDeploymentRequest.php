@@ -11,8 +11,7 @@ class StoreDeploymentRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'pull_request' => ['nullable', 'integer', 'min:1'],
-            'commit' => ['nullable', 'string', 'regex:/^[0-9a-f]{7,40}$/i'],
+            'commit' => ['required', 'string', 'regex:/^[0-9a-f]{7,40}$/i'],
         ];
     }
 
@@ -21,12 +20,7 @@ class StoreDeploymentRequest extends FormRequest
         return $this->user();
     }
 
-    public function pullRequestNumber(): ?int
-    {
-        return $this->filled('pull_request') ? $this->integer('pull_request') : null;
-    }
-
-    public function commit(): ?string
+    public function commit(): string
     {
         return $this->validated('commit');
     }

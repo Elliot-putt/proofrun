@@ -26,9 +26,9 @@ class DeploymentAndRunTest extends ProofrunTestCase
         Queue::fake();
         $this->githubApp();
         $project = $this->project();
-        $run = TestRun::factory()->for($project)->awaitingDeploy()->forPullRequest(7)->create();
+        $run = TestRun::factory()->for($project)->awaitingDeploy()->forPullRequest(7)->create(['commit_sha' => str_repeat('a', 40)]);
 
-        $this->withToken(self::TOKEN)->postJson('/api/deployments', ['pull_request' => 7])
+        $this->withToken(self::TOKEN)->postJson('/api/deployments', ['commit' => str_repeat('a', 40)])
             ->assertAccepted()
             ->assertJsonPath('runs.0.id', $run->public_id);
 
@@ -43,9 +43,37 @@ class DeploymentAndRunTest extends ProofrunTestCase
         $this->project();
         Http::fake($this->githubFakes());
 
-        $this->withToken(self::TOKEN)->postJson('/api/deployments', ['pull_request' => 7])->assertAccepted();
+        $this->withToken(self::TOKEN)->postJson('/api/deployments', ['commit' => str_repeat('a', 40)])->assertAccepted();
 
         $this->assertSame('Show order totals', TestRun::sole()->pull_request_title);
+    }
+
+    public function test_a_deploy_releases_only_the_merges_it_contains(): void
+    {
+        Queue::fake();
+        $this->githubApp();
+        $project = $this->project();
+        [$earlier, $deployed, $later] = collect(['b', 'a', 'c'])->map(fn (string $letter) => TestRun::factory()
+            ->for($project)->awaitingDeploy()->create(['commit_sha' => str_repeat($letter, 40)]))->all();
+        Http::fake([
+            '*/compare/'.str_repeat('b', 40).'...*' => Http::response(['status' => 'ahead']),
+            '*/compare/'.str_repeat('c', 40).'...*' => Http::response(['status' => 'behind']),
+        ]);
+
+        $this->withToken(self::TOKEN)->postJson('/api/deployments', ['commit' => str_repeat('a', 40)])
+            ->assertAccepted()
+            ->assertJsonCount(2, 'runs');
+
+        $this->assertSame(RunStatus::Queued, $earlier->refresh()->status);
+        $this->assertSame(RunStatus::Queued, $deployed->refresh()->status);
+        $this->assertSame(RunStatus::AwaitingDeploy, $later->refresh()->status);
+    }
+
+    public function test_a_deploy_call_must_name_the_commit(): void
+    {
+        $this->project();
+
+        $this->withToken(self::TOKEN)->postJson('/api/deployments', [])->assertJsonValidationErrors('commit');
     }
 
     public function test_one_project_token_cannot_read_another_projects_run(): void
