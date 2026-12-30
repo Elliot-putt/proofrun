@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import FormSection from '@/Components/FormSection.vue';
 import ProjectFields from '@/Components/ProjectFields.vue';
 import SearchSelect from '@/Components/SearchSelect.vue';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
@@ -61,14 +62,9 @@ watch(
             <Link :href="route('connections.index')" class="btn-primary mt-4">Go to Connections</Link>
         </section>
 
-        <section v-else class="card">
-            <p v-if="repositories?.error" class="mb-4 text-sm text-red-700">{{ repositories.error }}</p>
-            <p class="text-ink-soft mb-4 text-sm">
-                Missing a repository?
-                <a v-if="installUrl" :href="installUrl" class="text-ink font-medium underline">Give Proofrun access to it</a>, then
-                <button type="button" class="text-ink font-medium underline" :disabled="loading" @click="refresh">refresh the list</button>.
-            </p>
-            <form class="grid gap-4 md:grid-cols-2" @submit.prevent="form.post(route('projects.store'))">
+        <form v-else class="space-y-5" @submit.prevent="form.post(route('projects.store'))">
+            <FormSection title="Repository" description="Proofrun tests changes merged here.">
+                <p v-if="repositories?.error" class="text-fail text-sm md:col-span-2">{{ repositories.error }}</p>
                 <SearchSelect
                     v-model="form.repository"
                     label="Repository"
@@ -78,9 +74,14 @@ watch(
                     :error="form.errors.repository"
                     class="md:col-span-2"
                 />
-                <ProjectFields v-model:form="form" :ai-connections="aiConnections" />
-                <div class="md:col-span-2"><button class="btn-primary" :disabled="form.processing">Create project</button></div>
-            </form>
-        </section>
+                <p class="hint md:col-span-2">
+                    Missing one?
+                    <a v-if="installUrl" :href="installUrl" class="text-ink font-medium underline">Give Proofrun access to it</a>, then
+                    <button type="button" class="text-ink font-medium underline" :disabled="loading" @click="refresh">refresh the list</button>.
+                </p>
+            </FormSection>
+            <ProjectFields v-model:form="form" :ai-connections="aiConnections" />
+            <button class="btn-primary" :disabled="form.processing">Create project</button>
+        </form>
     </AuthenticatedLayout>
 </template>

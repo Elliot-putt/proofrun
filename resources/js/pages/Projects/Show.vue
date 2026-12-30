@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import CopyButton from '@/Components/CopyButton.vue';
 import FormField from '@/Components/FormField.vue';
+import FormSection from '@/Components/FormSection.vue';
+import ToggleField from '@/Components/ToggleField.vue';
 import InstructionDraft from '@/Components/InstructionDraft.vue';
 import Notice from '@/Components/Notice.vue';
 import ProjectFields from '@/Components/ProjectFields.vue';
@@ -164,46 +166,56 @@ const remove = () => {
             </form>
         </section>
 
-        <section v-show="tab === 'settings'" id="panel-settings" role="tabpanel" aria-labelledby="tab-settings" class="card">
-            <h2 class="card-title">Settings</h2>
-            <form
-                class="mt-4 grid gap-4 md:grid-cols-2"
-                @submit.prevent="settings.put(route('projects.update', project.id), { preserveScroll: true })"
-            >
-                <ProjectFields v-model:form="settings" :ai-connections="aiConnections" />
-                <InstructionDraft :project="project" :has-model="aiConnections.length > 0" @use="settings.instructions = $event" />
-                <label class="flex items-center gap-2 text-sm text-gray-700">
-                    <input v-model="settings.enabled" type="checkbox" class="rounded border-gray-300" /> Test this project
-                </label>
-                <label class="flex items-center gap-2 text-sm text-gray-700">
-                    <input v-model="settings.comment_on_pull_request" type="checkbox" class="rounded border-gray-300" /> Comment results on the pull
-                    request
-                </label>
-                <FormField v-if="slackConnected" label="Slack channel for failures" :error="settings.errors.slack_channel" class="md:col-span-2">
-                    <input v-model="settings.slack_channel" class="field" list="slack-channels" placeholder="shop-alerts" />
-                    <datalist id="slack-channels">
-                        <option v-for="channel in slackChannels ?? []" :key="channel" :value="channel" />
-                    </datalist>
-                </FormField>
-                <p v-else class="hint md:col-span-2">
-                    <Link :href="route('connections.index')" class="text-ink font-medium underline">Connect Slack</Link> to post failures to a
-                    channel.
-                </p>
-                <div class="md:col-span-2">
-                    <label class="flex items-center gap-2 text-sm text-gray-700">
-                        <input v-model="settings.auto_fix" type="checkbox" class="rounded border-gray-300" /> Try to fix failures and open a draft
-                        pull request
-                    </label>
-                    <p class="hint">
-                        Your model edits the code without running it. Review every fix before merging, and remember your CI runs on the branch it
-                        opens. The GitHub App needs Contents: write.
+        <section v-show="tab === 'settings'" id="panel-settings" role="tabpanel" aria-labelledby="tab-settings" class="space-y-5">
+            <form class="space-y-5" @submit.prevent="settings.put(route('projects.update', project.id), { preserveScroll: true })">
+                <ProjectFields v-model:form="settings" :ai-connections="aiConnections">
+                    <template #project>
+                        <ToggleField v-model="settings.enabled" label="Test this project" hint="Turn off to pause all runs." />
+                    </template>
+                    <template #tester>
+                        <InstructionDraft :project="project" :has-model="aiConnections.length > 0" @use="settings.instructions = $event" />
+                    </template>
+                </ProjectFields>
+
+                <FormSection title="Reporting" description="Where you hear about results.">
+                    <ToggleField v-model="settings.comment_on_pull_request" label="Comment results on the pull request" />
+                    <FormField v-if="slackConnected" label="Slack channel for failures" :error="settings.errors.slack_channel" class="md:col-span-2">
+                        <input v-model="settings.slack_channel" class="field" list="slack-channels" placeholder="shop-alerts" />
+                        <datalist id="slack-channels">
+                            <option v-for="channel in slackChannels ?? []" :key="channel" :value="channel" />
+                        </datalist>
+                    </FormField>
+                    <p v-else class="hint md:col-span-2">
+                        <Link :href="route('connections.index')" class="text-ink font-medium underline">Connect Slack</Link> to post failures to a
+                        channel.
                     </p>
-                </div>
-                <div class="flex gap-3 md:col-span-2">
-                    <button class="btn-primary" :disabled="settings.processing">Save</button>
-                    <button type="button" class="btn-danger" @click="remove">Delete project</button>
+                </FormSection>
+
+                <FormSection title="Automatic fixes" description="What happens after a failed run.">
+                    <ToggleField
+                        v-model="settings.auto_fix"
+                        label="Try to fix failures and open a draft pull request"
+                        hint="Your model edits the code without running it."
+                    />
+                    <Notice v-if="settings.auto_fix" tone="warning" class="md:col-span-2">
+                        Review every fix before merging. Your CI runs on the branch it opens, and the GitHub App needs Contents: write.
+                    </Notice>
+                </FormSection>
+
+                <div class="border-line bg-card sticky bottom-3 flex items-center gap-4 rounded-xl border p-3 shadow-sm">
+                    <button class="btn-primary" :disabled="settings.processing">Save changes</button>
+                    <p v-if="settings.hasErrors" class="text-fail text-sm" role="alert">Check the highlighted fields.</p>
+                    <p v-else-if="settings.recentlySuccessful" class="text-ink-soft text-sm" role="status">Saved.</p>
                 </div>
             </form>
+
+            <div class="card border-fail/30 flex flex-wrap items-center justify-between gap-4">
+                <div>
+                    <h2 class="card-title">Delete project</h2>
+                    <p class="hint">Removes the project and all of its runs. This cannot be undone.</p>
+                </div>
+                <button type="button" class="btn-danger" @click="remove">Delete project</button>
+            </div>
         </section>
     </AuthenticatedLayout>
 </template>
