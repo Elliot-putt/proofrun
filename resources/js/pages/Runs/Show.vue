@@ -54,7 +54,7 @@ const screenshotUrl = (name: string | null) => props.run.screenshots.find((shot)
             </a>
         </template>
 
-        <div class="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]">
+        <div class="grid items-start gap-5 2xl:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]">
             <div class="min-w-0 space-y-5">
                 <section v-if="run.status === 'awaiting_deploy'" class="card">
                     <p class="text-sm text-gray-600">Merged and waiting for your deploy call. If it is already live, start the test now.</p>

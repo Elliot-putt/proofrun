@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import ApplicationLogo from '@/Components/ApplicationLogo.vue';
+import Sidebar from '@/Components/Sidebar.vue';
 import { Link, usePage } from '@inertiajs/vue3';
 import { computed } from 'vue';
 
@@ -19,36 +20,43 @@ const links = [
 </script>
 
 <template>
-    <div class="min-h-screen bg-gray-50">
-        <nav class="border-b border-gray-200 bg-white">
-            <div class="mx-auto flex flex-wrap items-center justify-between gap-3 px-4 py-3 lg:px-6" :class="{ 'max-w-6xl': !wide }">
-                <div class="flex flex-wrap items-center gap-6">
-                    <Link href="/" aria-label="Proofrun home"><ApplicationLogo /></Link>
+    <div class="min-h-screen bg-gray-50 lg:grid lg:grid-cols-[15rem_minmax(0,1fr)]">
+        <aside
+            class="border-line bg-card border-b lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col lg:gap-6 lg:overflow-y-auto lg:border-r lg:border-b-0 lg:p-4"
+        >
+            <div class="flex flex-wrap items-center gap-3 px-4 py-3 lg:block lg:p-0">
+                <Link href="/" aria-label="Proofrun home" class="lg:block lg:px-3 lg:pt-2"><ApplicationLogo /></Link>
+                <nav class="flex flex-wrap gap-1 lg:mt-6 lg:flex-col" aria-label="Main">
                     <Link
                         v-for="link in links"
                         :key="link.name"
                         :href="route(link.name)"
-                        class="rounded-full px-3 py-1.5 text-sm font-semibold transition"
+                        class="rounded-lg px-3 py-2 text-sm font-semibold transition"
                         :class="route().current(link.match) ? 'bg-brand text-card' : 'text-ink-soft hover:bg-sunk hover:text-ink'"
                     >
                         {{ link.label }}
                     </Link>
-                </div>
-                <div class="flex items-center gap-4 text-sm">
-                    <Link :href="route('profile.edit')" class="text-gray-700 hover:text-black">{{ user.name }}</Link>
-                    <Link :href="route('logout')" method="post" as="button" class="text-gray-500 hover:text-black">Log out</Link>
-                </div>
+                </nav>
             </div>
-        </nav>
+            <Sidebar class="hidden lg:block" />
+            <div class="lg:border-line flex items-center justify-between gap-3 px-4 pb-3 text-sm lg:mt-auto lg:border-t lg:px-3 lg:pt-3 lg:pb-0">
+                <Link :href="route('profile.edit')" class="min-w-0 truncate text-gray-700 hover:text-black">{{ user.name }}</Link>
+                <Link :href="route('logout')" method="post" as="button" class="shrink-0 text-gray-500 hover:text-black">Log out</Link>
+            </div>
+        </aside>
 
-        <header v-if="$slots.header" class="mx-auto px-4 pt-6 lg:px-6" :class="{ 'max-w-6xl': !wide }">
-            <slot name="header" />
-        </header>
+        <div class="min-w-0">
+            <header v-if="$slots.header" class="mx-auto px-4 pt-8 sm:px-8 xl:px-10" :class="wide ? 'max-w-[100rem]' : 'max-w-6xl'">
+                <slot name="header" />
+            </header>
 
-        <main class="mx-auto space-y-6 px-4 py-5 lg:px-6" :class="{ 'max-w-6xl': !wide }">
-            <p v-if="status" class="rounded-md border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800" role="status">{{ status }}</p>
-            <p v-if="error" class="rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800" role="alert">{{ error }}</p>
-            <slot />
-        </main>
+            <main class="mx-auto space-y-6 px-4 py-8 sm:px-8 xl:px-10" :class="wide ? 'max-w-[100rem]' : 'max-w-6xl'">
+                <p v-if="status" class="rounded-md border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800" role="status">
+                    {{ status }}
+                </p>
+                <p v-if="error" class="rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800" role="alert">{{ error }}</p>
+                <slot />
+            </main>
+        </div>
     </div>
 </template>

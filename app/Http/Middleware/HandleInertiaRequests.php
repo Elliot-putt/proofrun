@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Services\Dashboard\SidebarStatus;
 use App\Services\GitHub\GitHubAppCredentials;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
@@ -35,6 +36,7 @@ class HandleInertiaRequests extends Middleware
                 'user' => $request->user(),
             ],
             'csrf_token' => csrf_token(),
+            'sidebar' => fn (): ?array => $request->user() ? app(SidebarStatus::class)->for($request->user()) : null,
             'flash' => [
                 'status' => fn () => $request->session()->get('status'),
                 'error' => fn () => $request->session()->get('error'),

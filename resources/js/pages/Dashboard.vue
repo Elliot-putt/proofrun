@@ -46,7 +46,7 @@ const steps = computed(() => [
     <Head title="Dashboard" />
 
     <AuthenticatedLayout wide>
-        <div class="space-y-5 pb-4">
+        <div class="space-y-7 pb-4">
             <Verdict
                 :today="dashboard.today"
                 :waiting="dashboard.attention.length"
