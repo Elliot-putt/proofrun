@@ -17,6 +17,7 @@ readonly class DeleteProject
         $project->runs()->select(['id', 'public_id'])->lazyById()
             ->each(fn (TestRun $run) => $this->screenshots->delete($run));
 
+        $project->tokens()->delete();
         $project->delete();
     }
 }

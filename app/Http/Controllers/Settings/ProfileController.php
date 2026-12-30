@@ -4,6 +4,9 @@ namespace App\Http\Controllers\Settings;
 
 use App\Actions\Account\DeleteAccount;
 use App\Actions\Account\UpdateProfile;
+use App\Data\Account\ApiTokenData;
+use App\Data\Account\TokenAbilityData;
+use App\Enums\TokenAbility;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Settings\DeleteAccountRequest;
 use App\Http\Requests\Settings\ProfileUpdateRequest;
@@ -21,6 +24,10 @@ class ProfileController extends Controller
         return Inertia::render('Profile/Edit', [
             'mustVerifyEmail' => $request->user() instanceof MustVerifyEmail,
             'status' => $request->session()->get('status'),
+            'tokens' => ApiTokenData::collect($request->user()->tokens()->latest('id')->get()),
+            'abilities' => TokenAbilityData::collect(TokenAbility::forUsers()),
+            'apiToken' => $request->session()->get('apiToken'),
+            'apiUrl' => url('api'),
         ]);
     }
 

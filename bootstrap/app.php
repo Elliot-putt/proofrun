@@ -1,7 +1,7 @@
 <?php
 
-use App\Http\Middleware\AuthenticateDeployToken;
 use App\Http\Middleware\EnsureCloudflareConnected;
+use App\Http\Middleware\EnsureDeployToken;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\VerifyGitHubSignature;
 use Illuminate\Foundation\Application;
@@ -9,6 +9,8 @@ use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Middleware\AddLinkHeadersForPreloadedAssets;
 use Illuminate\Http\Request;
+use Laravel\Sanctum\Http\Middleware\CheckAbilities;
+use Laravel\Sanctum\Http\Middleware\CheckForAnyAbility;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -26,7 +28,9 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
 
         $middleware->alias([
-            'deploy-token' => AuthenticateDeployToken::class,
+            'abilities' => CheckAbilities::class,
+            'ability' => CheckForAnyAbility::class,
+            'deploy-token' => EnsureDeployToken::class,
             'github.signature' => VerifyGitHubSignature::class,
             'cloudflare.connected' => EnsureCloudflareConnected::class,
         ]);

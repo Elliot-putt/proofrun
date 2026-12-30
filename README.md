@@ -162,6 +162,20 @@ Send `commit`, `pull_request`, or neither for a smoke test. The response lists t
 
 Merge notifications need GitHub to reach Proofrun. On a local address the webhook is left off, and the deploy call finds the pull request itself.
 
+## API
+
+The API uses Laravel Sanctum bearer tokens. Create a personal token under your profile and pick what it can do.
+
+| Request | Token needs |
+| --- | --- |
+| `GET /api/projects` | `projects:read` |
+| `GET /api/runs` (same filters as the runs page) | `runs:read` |
+| `GET /api/runs/{run}` | `runs:read`, or the project's deploy token |
+| `GET /api/runs/{run}/transcript` | `runs:read` |
+| `POST /api/projects/{project}/runs` | `runs:write` |
+| `POST /api/runs/{run}/release` | `runs:write` |
+| `POST /api/deployments` | the project's deploy token |
+
 ## Cloudflare login
 
 To offer "Log in with Cloudflare", create an OAuth client as described in [socialite-cloudflare](https://github.com/Elliot-putt/socialite-cloudflare), with `/connections/cloudflare/callback` as the redirect path, and set `CLOUDFLARE_CLIENT_ID` and `CLOUDFLARE_CLIENT_SECRET`.

@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Enums\TokenAbility;
 use App\Models\Project;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
@@ -22,12 +23,15 @@ class ProjectFactory extends Factory
             'deploy_branch' => 'main',
             'app_url' => 'https://staging.example.com/login',
             'instructions' => 'Sign in as Admin & open <Orders>.',
-            'deploy_token_hash' => Project::hashToken(Project::newDeployToken()),
         ];
     }
 
     public function withDeployToken(string $token): static
     {
-        return $this->state(['deploy_token_hash' => Project::hashToken($token)]);
+        return $this->afterCreating(fn (Project $project) => $project->tokens()->create([
+            'name' => 'deploy',
+            'token' => hash('sha256', $token),
+            'abilities' => [TokenAbility::Deploy->value],
+        ]));
     }
 }

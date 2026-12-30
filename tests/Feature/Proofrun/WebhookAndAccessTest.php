@@ -7,6 +7,7 @@ use App\Enums\RunStatus;
 use App\Models\TestRun;
 use App\Models\User;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Queue;
 use Laravel\Socialite\Facades\Socialite;
 use Laravel\Socialite\Two\GithubProvider;
 use Laravel\Socialite\Two\User as SocialiteUser;
@@ -16,6 +17,7 @@ class WebhookAndAccessTest extends ProofrunTestCase
 {
     public function test_merged_pull_request_waits_for_deploy(): void
     {
+        Queue::fake();
         $this->githubApp();
         $this->project();
         Http::fake($this->githubFakes());
@@ -23,6 +25,7 @@ class WebhookAndAccessTest extends ProofrunTestCase
         $this->webhook($this->merged('main'), 'hook-secret')->assertNoContent();
 
         $this->assertSame(RunStatus::AwaitingDeploy, TestRun::sole()->status);
+        Queue::assertNothingPushed();
     }
 
     public function test_merges_into_other_branches_and_bad_signatures_are_ignored(): void

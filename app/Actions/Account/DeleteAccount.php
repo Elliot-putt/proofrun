@@ -16,6 +16,7 @@ readonly class DeleteAccount
     {
         $user->projects()->get()->each(fn (Project $project) => $this->deleteProject->handle($project));
 
+        $user->tokens()->delete();
         $user->delete();
     }
 }

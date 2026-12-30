@@ -7,6 +7,19 @@ declare namespace App {
             email_verified_at: string | null;
             has_password: boolean;
         };
+        namespace Account {
+            export type ApiTokenData = {
+                id: number;
+                name: string;
+                abilities: string[];
+                lastUsedAt: string | null;
+                createdAt: string;
+            };
+            export type TokenAbilityData = {
+                value: App.Enums.TokenAbility;
+                label: string;
+            };
+        }
         namespace Connections {
             export type AiConnectionData = {
                 id: number;
@@ -258,6 +271,7 @@ declare namespace App {
         export type RunStatus = 'awaiting_deploy' | 'queued' | 'running' | 'passed' | 'failed' | 'skipped' | 'could_not_test' | 'errored';
         export type RunTrigger = 'manual' | 'merge' | 'deploy_hook' | 'github_deployment';
         export type RunnerStatus = 'not_deployed' | 'deploying' | 'ready' | 'failed';
+        export type TokenAbility = 'projects:read' | 'runs:read' | 'runs:write' | 'deploy';
     }
 }
 declare namespace Illuminate {

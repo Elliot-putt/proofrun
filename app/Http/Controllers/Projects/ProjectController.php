@@ -6,6 +6,7 @@ use App\Actions\Connections\ListAiConnections;
 use App\Actions\Projects\CreateProject;
 use App\Actions\Projects\DeleteProject;
 use App\Actions\Projects\ListRepositories;
+use App\Actions\Projects\RotateDeployToken;
 use App\Data\Projects\CredentialData;
 use App\Data\Projects\ProjectData;
 use App\Data\Projects\ProjectListItemData;
@@ -44,12 +45,11 @@ class ProjectController extends Controller
         ]);
     }
 
-    public function store(StoreProjectRequest $request, CreateProject $create): RedirectResponse
+    public function store(StoreProjectRequest $request, CreateProject $create, RotateDeployToken $rotate): RedirectResponse
     {
-        $token = Project::newDeployToken();
-        $project = $create->handle($request->user(), $request->validated(), $token);
+        $project = $create->handle($request->user(), $request->validated());
 
-        return to_route('projects.show', $project)->with('deployToken', $token);
+        return to_route('projects.show', $project)->with('deployToken', $rotate->handle($project));
     }
 
     public function show(Request $request, Project $project, ListAiConnections $aiConnections): Response

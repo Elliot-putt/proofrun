@@ -3,8 +3,9 @@
 namespace App\Models;
 
 use Database\Factories\ProjectFactory;
+use Illuminate\Auth\Authenticatable as AuthenticatableModel;
+use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
-use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -12,6 +13,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
+use Laravel\Sanctum\HasApiTokens;
 
 #[Fillable([
     'name',
@@ -24,11 +26,11 @@ use Illuminate\Support\Str;
     'ai_connection_id',
     'enabled',
     'comment_on_pull_request',
-    'deploy_token_hash',
 ])]
-#[Hidden(['deploy_token_hash'])]
-class Project extends Model
+class Project extends Model implements Authenticatable
 {
+    use AuthenticatableModel;
+    use HasApiTokens;
     /** @use HasFactory<ProjectFactory> */
     use HasFactory;
     use HasUlids;
@@ -40,6 +42,12 @@ class Project extends Model
     }
 
     /** @return list<string> */
+    /** Keeps a project token's rate limit apart from the user with the same id. */
+    public function getAuthIdentifier(): string
+    {
+        return 'project-'.$this->getKey();
+    }
+
     public function uniqueIds(): array
     {
         return ['public_id'];
@@ -81,15 +89,5 @@ class Project extends Model
             ->unique()
             ->values()
             ->all();
-    }
-
-    public static function hashToken(string $token): string
-    {
-        return hash('sha256', $token);
-    }
-
-    public static function newDeployToken(): string
-    {
-        return 'pr_'.Str::random(40);
     }
 }

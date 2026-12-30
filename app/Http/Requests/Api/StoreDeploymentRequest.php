@@ -18,7 +18,7 @@ class StoreDeploymentRequest extends FormRequest
 
     public function project(): Project
     {
-        return $this->attributes->get('project');
+        return $this->user();
     }
 
     public function pullRequestNumber(): ?int
