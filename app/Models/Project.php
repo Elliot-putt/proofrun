@@ -30,6 +30,7 @@ use Laravel\Sanctum\HasApiTokens;
     'instructions_status',
     'instructions_draft',
     'instructions_error',
+    'slack_channel',
 ])]
 class Project extends Model implements Authenticatable
 {

@@ -56,6 +56,10 @@ declare namespace App {
                 installUrl: string | null;
                 canDisconnect: boolean;
             };
+            export type SlackConnectionData = {
+                workspace: string | null;
+                createAppUrl: string;
+            };
         }
         namespace Dashboard {
             export type DashboardData = {
@@ -164,6 +168,7 @@ declare namespace App {
                 instructions_status: App.Enums.DraftStatus | null;
                 instructions_draft: string | null;
                 instructions_error: string | null;
+                slack_channel: string | null;
             };
             export type ProjectListItemData = {
                 id: string;

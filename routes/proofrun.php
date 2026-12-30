@@ -7,6 +7,7 @@ use App\Http\Controllers\Connections\CloudflareConnectionController;
 use App\Http\Controllers\Connections\CloudflareOAuthController;
 use App\Http\Controllers\Connections\ConnectionController;
 use App\Http\Controllers\Connections\RunnerDeploymentController;
+use App\Http\Controllers\Connections\SlackConnectionController;
 use App\Http\Controllers\GitHub\GitHubAccountController;
 use App\Http\Controllers\GitHub\GitHubAppController;
 use App\Http\Controllers\GitHub\GitHubAuthController;
@@ -48,6 +49,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
                 Route::put('account', [CloudflareAccountController::class, 'update'])->name('account.update');
                 Route::post('deploy', [RunnerDeploymentController::class, 'store'])->middleware('throttle:6,1')->name('runner.store');
             });
+        });
+
+        Route::prefix('slack')->name('slack.')->controller(SlackConnectionController::class)->group(function () {
+            Route::post('/', 'store')->middleware('throttle:6,1')->name('store');
+            Route::delete('/', 'destroy')->name('destroy');
         });
 
         Route::prefix('ai')->name('ai.')->group(function () {

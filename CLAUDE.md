@@ -30,7 +30,7 @@ cd runner/container && npm test
 | Validation | A form request in `app/Http/Requests` |
 | Business logic | An action in `app/Actions`; controllers and jobs only call it |
 | Anything sent to the page or the API | A data class in `app/Data` |
-| Calls to GitHub, Cloudflare, the runner or a model list | A contract in `app/Contracts`, implemented in `app/Integrations` |
+| Calls to GitHub, Cloudflare, Slack, the runner or a model list | A contract in `app/Contracts`, implemented in `app/Integrations` |
 | Access rules | A policy in `app/Policies` and `can:` middleware on the route |
 
 Shared Vue components live in `resources/js/Components`. Colours and spacing tokens are in the `@theme` block of the CSS; use them rather than raw values. Check pages at phone and desktop widths.

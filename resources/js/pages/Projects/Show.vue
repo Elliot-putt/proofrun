@@ -16,6 +16,8 @@ const props = defineProps<{
     aiConnections: App.Data.Connections.AiConnectionData[];
     deployToken: string | null;
     deployUrl: string;
+    slackConnected: boolean;
+    slackChannels?: string[];
 }>();
 
 usePoll(10000, { only: ['runs'] });
@@ -177,6 +179,16 @@ const remove = () => {
                     <input v-model="settings.comment_on_pull_request" type="checkbox" class="rounded border-gray-300" /> Comment results on the pull
                     request
                 </label>
+                <FormField v-if="slackConnected" label="Slack channel for failures" :error="settings.errors.slack_channel" class="md:col-span-2">
+                    <input v-model="settings.slack_channel" class="field" list="slack-channels" placeholder="shop-alerts" />
+                    <datalist id="slack-channels">
+                        <option v-for="channel in slackChannels ?? []" :key="channel" :value="channel" />
+                    </datalist>
+                </FormField>
+                <p v-else class="hint md:col-span-2">
+                    <Link :href="route('connections.index')" class="text-ink font-medium underline">Connect Slack</Link> to post failures to a
+                    channel.
+                </p>
                 <div class="flex gap-3 md:col-span-2">
                     <button class="btn-primary" :disabled="settings.processing">Save</button>
                     <button type="button" class="btn-danger" @click="remove">Delete project</button>

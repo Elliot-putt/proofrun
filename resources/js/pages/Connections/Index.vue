@@ -16,6 +16,7 @@ const props = defineProps<{
     cloudflareAccounts?: App.Data.Integrations.CloudflareAccountData[];
     providers: App.Data.Connections.AiProviderData[];
     aiConnections: App.Data.Connections.AiConnectionData[];
+    slack: App.Data.Connections.SlackConnectionData;
 }>();
 
 const { start, stop } = usePoll(5000, { only: ['cloudflare'] }, { autoStart: false });
@@ -26,6 +27,8 @@ watch(
     { immediate: true },
 );
 
+const slackForm = useForm({ bot_token: '' });
+const saveSlack = () => slackForm.post(route('connections.slack.store'), { preserveScroll: true, onSuccess: () => slackForm.reset() });
 const tokenForm = useForm({ api_token: '', account_id: '' });
 const aiForm = useForm({ provider: 'anthropic', model: '', api_key: '', region: 'us-east-1' });
 const models = ref<App.Data.Integrations.AiModelData[]>([]);
@@ -175,6 +178,36 @@ const changeAccount = (event: Event) =>
                     <div><button class="btn-secondary" :disabled="tokenForm.processing">Connect with token</button></div>
                 </form>
             </div>
+        </section>
+
+        <section class="card">
+            <div class="flex items-center justify-between gap-3">
+                <h2 class="card-title">Slack</h2>
+                <ConnectedBadge :connected="slack.workspace !== null" />
+            </div>
+            <p class="hint">Failed tests are posted to the channel you choose on each project.</p>
+            <div v-if="slack.workspace" class="mt-4 flex flex-wrap items-center justify-between gap-3">
+                <p class="text-sm">
+                    Workspace: <strong>{{ slack.workspace }}</strong>
+                </p>
+                <Link :href="route('connections.slack.destroy')" method="delete" as="button" class="btn-danger">Disconnect</Link>
+            </div>
+            <template v-else>
+                <ol class="text-ink-soft mt-3 list-decimal space-y-1 pl-5 text-sm">
+                    <li>
+                        <a :href="slack.createAppUrl" target="_blank" rel="noreferrer" class="text-ink font-medium underline">Create the Slack app</a
+                        >, already filled in for you.
+                    </li>
+                    <li>Install it to your workspace.</li>
+                    <li>Under OAuth &amp; Permissions, copy the Bot User OAuth Token.</li>
+                </ol>
+                <form class="mt-4 grid gap-4 md:grid-cols-2" @submit.prevent="saveSlack">
+                    <FormField label="Bot token" :error="slackForm.errors.bot_token">
+                        <input v-model="slackForm.bot_token" type="password" class="field" autocomplete="off" placeholder="xoxb-" />
+                    </FormField>
+                    <div class="md:col-span-2"><button class="btn-secondary" :disabled="slackForm.processing">Connect Slack</button></div>
+                </form>
+            </template>
         </section>
 
         <section class="card">

@@ -19,6 +19,10 @@ class UpdateProjectRequest extends FormRequest
             $this->merge(['app_url' => $this->withScheme($url)]);
         }
 
+        if (is_string($this->input('slack_channel'))) {
+            $this->merge(['slack_channel' => Str::of($this->input('slack_channel'))->trim()->ltrim('#')->lower()->value() ?: null]);
+        }
+
         if (is_string($hosts)) {
             $this->merge(['allowed_hosts' => preg_replace('#https?://([^/\s,]+)[^\s,]*#i', '$1', $hosts)]);
         }
@@ -34,6 +38,7 @@ class UpdateProjectRequest extends FormRequest
             'allowed_hosts' => ['nullable', 'string', 'max:1000', 'regex:/^([A-Za-z0-9.-]+(:\d+)?[\s,]*){0,20}$/'],
             'instructions' => ['nullable', 'string', 'max:10000'],
             'ai_connection_id' => ['nullable', Rule::exists('ai_connections', 'id')->where('user_id', $this->user()->id)],
+            'slack_channel' => ['nullable', 'string', 'max:80', 'regex:/^[a-z0-9_-]+$/'],
             'enabled' => ['sometimes', 'boolean'],
             'comment_on_pull_request' => ['sometimes', 'boolean'],
         ];

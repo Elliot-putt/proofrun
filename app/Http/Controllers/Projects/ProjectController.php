@@ -7,6 +7,7 @@ use App\Actions\Projects\CreateProject;
 use App\Actions\Projects\DeleteProject;
 use App\Actions\Projects\ListRepositories;
 use App\Actions\Projects\RotateDeployToken;
+use App\Contracts\SlackApi;
 use App\Data\Projects\CredentialData;
 use App\Data\Projects\ProjectData;
 use App\Data\Projects\ProjectListItemData;
@@ -52,14 +53,18 @@ class ProjectController extends Controller
         return to_route('projects.show', $project)->with('deployToken', $rotate->handle($project));
     }
 
-    public function show(Request $request, Project $project, ListAiConnections $aiConnections): Response
+    public function show(Request $request, Project $project, ListAiConnections $aiConnections, SlackApi $slack): Response
     {
+        $token = $request->user()->slackConnection?->bot_token;
+
         return Inertia::render('Projects/Show', [
             'project' => ProjectData::fromModel($project),
             'credentials' => CredentialData::collect($project->credentials),
             'runs' => RunSummaryData::collect($project->runs()->with('project:id,name,public_id')->latest('id')->limit(self::RECENT_RUNS)->get()),
             'aiConnections' => $aiConnections->handle($request->user()),
             'deployToken' => $request->session()->get('deployToken'),
+            'slackConnected' => $token !== null,
+            'slackChannels' => Inertia::defer(fn () => $token ? rescue(fn () => $slack->channels($token), []) : []),
             'deployUrl' => route('api.deployments.store'),
         ]);
     }

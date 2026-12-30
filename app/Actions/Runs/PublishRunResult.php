@@ -13,11 +13,14 @@ readonly class PublishRunResult
     public function __construct(
         private GitHubApi $github,
         private ResultComment $comment,
+        private PostFailureToSlack $slack,
     ) {
     }
 
     public function handle(TestRun $run): void
     {
+        $this->slack->handle($run);
+
         if ($run->pull_request_number === null) {
             return;
         }

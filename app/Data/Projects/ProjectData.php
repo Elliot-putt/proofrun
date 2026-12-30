@@ -27,6 +27,7 @@ class ProjectData extends Data
         public ?DraftStatus $instructionsStatus,
         public ?string $instructionsDraft,
         public ?string $instructionsError,
+        public ?string $slackChannel,
     ) {
     }
 
@@ -46,6 +47,7 @@ class ProjectData extends Data
             instructionsStatus: $project->instructions_status,
             instructionsDraft: $project->instructions_draft,
             instructionsError: $project->instructions_error,
+            slackChannel: $project->slack_channel,
         );
     }
 }

@@ -7,6 +7,7 @@ use App\Actions\Connections\DescribeGitHubConnection;
 use App\Actions\Connections\ListAiConnections;
 use App\Actions\Connections\ListCloudflareAccounts;
 use App\Data\Connections\AiProviderData;
+use App\Data\Connections\SlackConnectionData;
 use App\Enums\AiProvider;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
@@ -28,6 +29,7 @@ class ConnectionController extends Controller
             'github' => $github->handle($user),
             'cloudflare' => $cloudflare->handle($user),
             'cloudflareAccounts' => Inertia::defer(fn () => $accounts->handle($user->cloudConnection)),
+            'slack' => new SlackConnectionData($user->slackConnection?->workspace),
             'providers' => AiProviderData::collect(AiProvider::cases()),
             'aiConnections' => $aiConnections->handle($user),
         ]);

@@ -47,6 +47,11 @@ class User extends Authenticatable implements MustVerifyEmail
         return $this->hasOne(CloudConnection::class);
     }
 
+    public function slackConnection(): HasOne
+    {
+        return $this->hasOne(SlackConnection::class);
+    }
+
     public function aiConnections(): HasMany
     {
         return $this->hasMany(AiConnection::class);
