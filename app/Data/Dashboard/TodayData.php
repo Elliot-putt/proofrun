@@ -13,6 +13,7 @@ class TodayData extends Data
         public int $passed,
         public int $failed,
         public int $couldNotTest,
+        public int $skipped,
     ) {
     }
 }

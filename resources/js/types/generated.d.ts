@@ -134,6 +134,7 @@ declare namespace App {
                 passed: number;
                 failed: number;
                 couldNotTest: number;
+                skipped: number;
             };
         }
         namespace GitHub {

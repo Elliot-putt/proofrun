@@ -67,6 +67,7 @@ readonly class BuildDashboard
             passed: $day->where('status', RunStatus::Passed)->count(),
             failed: $day->where('status', RunStatus::Failed)->count(),
             couldNotTest: $day->whereIn('status', RunStatus::untested())->count(),
+            skipped: $day->where('status', RunStatus::Skipped)->count(),
         );
     }
 

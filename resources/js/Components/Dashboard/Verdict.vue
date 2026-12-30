@@ -31,6 +31,7 @@ const chips = computed(() => [
     { label: 'passed', value: props.today.passed, dot: 'bg-pass', query: { since: '24h', on: 'finished', status: 'passed' } },
     { label: 'failed', value: props.today.failed, dot: 'bg-fail', query: { since: '24h', on: 'finished', status: 'failed' } },
     { label: 'could not be tested', value: props.today.couldNotTest, dot: 'bg-waiting', query: { since: '24h', on: 'finished', status: 'untested' } },
+    { label: 'skipped', value: props.today.skipped, dot: 'bg-ink-soft', query: { since: '24h', on: 'finished', status: 'skipped' } },
 ]);
 </script>
 
@@ -82,7 +83,7 @@ const chips = computed(() => [
                 </div>
             </div>
         </div>
-        <ul class="relative mt-4 grid grid-cols-2 gap-4 sm:grid-cols-4">
+        <ul class="relative mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3 xl:grid-cols-5">
             <li v-for="(chip, index) in chips" :key="chip.label" class="rise" :style="{ '--step': index + 2 }">
                 <Link :href="route('runs.index', chip.query)" class="dash-chip h-full">
                     <span class="font-display text-ink text-3xl font-bold tabular-nums"><CountUp :value="chip.value" /></span>

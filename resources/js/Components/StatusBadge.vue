@@ -8,7 +8,8 @@ const colours: Record<string, string> = {
     running: 'bg-brand-tint text-brand',
     queued: 'bg-brand-tint text-brand',
     awaiting_deploy: 'bg-waiting-tint text-waiting',
-    could_not_test: 'bg-sunk text-ink-soft',
+    could_not_test: 'bg-waiting-tint text-waiting',
+    skipped: 'bg-sunk text-ink-soft',
 };
 </script>
 

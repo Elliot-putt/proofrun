@@ -59,6 +59,8 @@ enum RunStatus: string
             self::Running => 'A browser is testing it',
             self::Passed => 'The change works',
             self::Failed => 'The change broke something',
+            self::Skipped => 'Nothing a person could see changed',
+            self::CouldNotTest => 'Something got in the way',
             default => null,
         };
     }
