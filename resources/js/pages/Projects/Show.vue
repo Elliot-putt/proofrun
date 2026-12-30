@@ -73,14 +73,14 @@ const remove = () => {
             <p class="hint">{{ project.repository }} · {{ project.deploy_branch }} · {{ project.app_url }}</p>
         </template>
 
-        <div class="flex flex-wrap gap-1 border-b border-gray-200" role="tablist">
+        <div class="flex gap-1 overflow-x-auto border-b border-gray-200" role="tablist">
             <button
                 v-for="item in tabs"
                 :key="item.key"
                 type="button"
                 role="tab"
                 :aria-selected="tab === item.key"
-                class="-mb-px border-b-2 px-3 py-2 text-sm font-medium"
+                class="-mb-px shrink-0 border-b-2 px-3 py-2 text-sm font-medium"
                 :class="tab === item.key ? 'border-black text-black' : 'border-transparent text-gray-500 hover:text-black'"
                 @click="open(item.key)"
             >

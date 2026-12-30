@@ -67,13 +67,13 @@ const value = (event: Event) => (event.target as HTMLSelectElement).value;
             >
                 {{ status.label }}
             </button>
-            <span class="flex-1"></span>
-            <input v-model="search" type="search" class="field !mt-0 !w-64" placeholder="Search title, PR or reason" aria-label="Search runs" />
-            <select :value="filters.project ?? ''" class="field !mt-0 !w-48" aria-label="Project" @change="apply({ project: value($event) })">
+            <span class="hidden flex-1 lg:block"></span>
+            <input v-model="search" type="search" class="field !mt-0 sm:!w-64" placeholder="Search title, PR or reason" aria-label="Search runs" />
+            <select :value="filters.project ?? ''" class="field !mt-0 sm:!w-48" aria-label="Project" @change="apply({ project: value($event) })">
                 <option value="">All projects</option>
                 <option v-for="project in projects" :key="project.id" :value="project.id">{{ project.name }}</option>
             </select>
-            <select :value="filters.since ?? ''" class="field !mt-0 !w-40" aria-label="Period" @change="apply({ since: value($event) })">
+            <select :value="filters.since ?? ''" class="field !mt-0 sm:!w-40" aria-label="Period" @change="apply({ since: value($event) })">
                 <option value="">All time</option>
                 <option value="24h">Last 24 hours</option>
                 <option value="7d">Last 7 days</option>
@@ -88,7 +88,21 @@ const value = (event: Event) => (event.target as HTMLSelectElement).value;
         </div>
 
         <div class="dash-list tone-brand !p-0">
-            <div class="overflow-x-auto">
+            <ul class="divide-line divide-y md:hidden">
+                <li v-for="run in runs.data" :key="run.id">
+                    <Link :href="route('runs.show', run.id)" class="hover:bg-sunk block px-4 py-3">
+                        <span class="flex items-start justify-between gap-3">
+                            <span class="min-w-0 truncate text-sm font-semibold">{{ runName(run) }}</span>
+                            <StatusBadge :status="run.status" :label="run.statusLabel" />
+                        </span>
+                        <span class="text-ink-soft mt-1 block text-xs">
+                            {{ run.project.name }} · {{ ago(run.createdAt) }} · {{ duration(run.seconds) }}
+                        </span>
+                        <span v-if="run.reason" class="text-ink-soft mt-1 line-clamp-2 text-xs break-words">{{ run.reason }}</span>
+                    </Link>
+                </li>
+            </ul>
+            <div class="hidden overflow-x-auto md:block">
                 <table class="w-full text-left text-sm">
                     <thead class="text-ink-soft text-xs tracking-wider uppercase">
                         <tr>

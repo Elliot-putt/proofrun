@@ -168,6 +168,9 @@
 }
 
 .dash-chart {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
     border-radius: 1.5rem;
     background: var(--color-ink);
     color: var(--color-card);
@@ -175,22 +178,91 @@
     box-shadow: 0 30px 60px -35px rgb(36 33 29 / 0.7);
 }
 
+.dash-plot {
+    display: grid;
+    flex: 1;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: minmax(14rem, 1fr) auto;
+    gap: 0.5rem;
+    margin-top: 1.5rem;
+}
+
+.dash-ticks {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    margin-block: -0.5em;
+    font-size: 0.65rem;
+    opacity: 0.6;
+}
+
+.dash-bars {
+    position: relative;
+    display: flex;
+    gap: clamp(1px, 0.6%, 8px);
+}
+
+.dash-grid {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.dash-grid i {
+    height: 1px;
+    background: rgb(255 253 249 / 0.1);
+}
+
+.dash-column {
+    position: relative;
+    display: flex;
+    min-width: 0;
+    flex: 1;
+    flex-direction: column-reverse;
+    border-radius: 4px;
+}
+
+a.dash-column:hover {
+    background: rgb(255 253 249 / 0.08);
+}
+
+.dash-hours {
+    display: flex;
+    grid-column: 2;
+    gap: clamp(1px, 0.6%, 8px);
+    font-size: 0.65rem;
+    opacity: 0.6;
+}
+
+.dash-hours span {
+    min-width: 0;
+    flex: 1;
+    white-space: nowrap;
+}
+
+.dash-hours b {
+    font-weight: 500;
+}
+
 .dash-bar {
-    transform-box: fill-box;
+    flex: none;
+    border-radius: 4px;
     transform-origin: 50% 100%;
     animation: dash-rise-bar 0.6s calc(var(--step) * 25ms + 0.3s) ease-out both;
 }
 
-.dash-bar-pass {
-    fill: #5fd394;
+.dash-bar-passed {
+    background: #5fd394;
 }
 
-.dash-bar-fail {
-    fill: #ff7a68;
+.dash-bar-failed {
+    background: #ff7a68;
 }
 
 .dash-bar-other {
-    fill: var(--color-highlight);
+    background: var(--color-highlight);
 }
 
 .dash-key-pass {

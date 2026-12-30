@@ -26,7 +26,7 @@ const icons: Record<string, string> = {
             <li
                 v-for="(stage, index) in stages"
                 :key="stage.status"
-                class="dash-stage"
+                class="dash-stage last:col-span-2 md:last:col-span-1"
                 :class="[`tone-${tones[stage.status]}`, { 'is-live': stage.now && !['passed', 'failed'].includes(stage.status) }]"
             >
                 <span v-if="index < stages.length - 1" class="dash-wire" aria-hidden="true"></span>

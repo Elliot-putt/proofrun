@@ -1,12 +1,14 @@
 <script setup lang="ts">
 import ApplicationLogo from '@/Components/ApplicationLogo.vue';
 import Sidebar from '@/Components/Sidebar.vue';
-import { Link, usePage } from '@inertiajs/vue3';
-import { computed } from 'vue';
+import { Link, router, usePage } from '@inertiajs/vue3';
+import { computed, onBeforeUnmount, ref } from 'vue';
 
 defineProps<{ wide?: boolean }>();
 
 const page = usePage();
+const menuOpen = ref(false);
+onBeforeUnmount(router.on('navigate', () => (menuOpen.value = false)));
 const user = computed(() => page.props.auth.user);
 const status = computed(() => page.props.flash.status);
 const error = computed(() => page.props.flash.error);
@@ -24,9 +26,24 @@ const links = [
         <aside
             class="border-line bg-card border-b lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col lg:gap-6 lg:overflow-y-auto lg:border-r lg:border-b-0 lg:p-4"
         >
-            <div class="flex flex-wrap items-center gap-3 px-4 py-3 lg:block lg:p-0">
+            <div class="flex items-center justify-between gap-3 px-4 py-3 lg:block lg:p-0">
                 <Link href="/" aria-label="Proofrun home" class="lg:block lg:px-3 lg:pt-2"><ApplicationLogo /></Link>
-                <nav class="flex flex-wrap gap-1 lg:mt-6 lg:flex-col" aria-label="Main">
+                <button
+                    type="button"
+                    class="btn-secondary !px-3 !py-1.5 lg:hidden"
+                    :aria-expanded="menuOpen"
+                    aria-controls="app-menu"
+                    @click="menuOpen = !menuOpen"
+                >
+                    {{ menuOpen ? 'Close' : 'Menu' }}
+                </button>
+            </div>
+            <div
+                id="app-menu"
+                class="space-y-4 px-4 pb-4 lg:flex lg:flex-1 lg:flex-col lg:gap-6 lg:space-y-0 lg:p-0"
+                :class="{ 'max-lg:hidden': !menuOpen }"
+            >
+                <nav class="flex flex-col gap-1" aria-label="Main">
                     <Link
                         v-for="link in links"
                         :key="link.name"
@@ -37,11 +54,11 @@ const links = [
                         {{ link.label }}
                     </Link>
                 </nav>
-            </div>
-            <Sidebar class="hidden lg:block" />
-            <div class="lg:border-line flex items-center justify-between gap-3 px-4 pb-3 text-sm lg:mt-auto lg:border-t lg:px-3 lg:pt-3 lg:pb-0">
-                <Link :href="route('profile.edit')" class="min-w-0 truncate text-gray-700 hover:text-black">{{ user.name }}</Link>
-                <Link :href="route('logout')" method="post" as="button" class="shrink-0 text-gray-500 hover:text-black">Log out</Link>
+                <Sidebar />
+                <div class="border-line flex items-center justify-between gap-3 border-t px-3 pt-3 text-sm lg:mt-auto">
+                    <Link :href="route('profile.edit')" class="min-w-0 truncate text-gray-700 hover:text-black">{{ user.name }}</Link>
+                    <Link :href="route('logout')" method="post" as="button" class="shrink-0 text-gray-500 hover:text-black">Log out</Link>
+                </div>
             </div>
         </aside>
 
