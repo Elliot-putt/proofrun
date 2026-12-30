@@ -41,8 +41,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::get('callback', [CloudflareOAuthController::class, 'store'])->name('callback');
             Route::post('/', [CloudflareConnectionController::class, 'store'])->middleware('throttle:6,1')->name('store');
 
+            Route::delete('/', [CloudflareConnectionController::class, 'destroy'])->name('destroy');
+
             Route::middleware('cloudflare.connected')->group(function () {
-                Route::delete('/', [CloudflareConnectionController::class, 'destroy'])->name('destroy');
                 Route::put('account', [CloudflareAccountController::class, 'update'])->name('account.update');
                 Route::post('deploy', [RunnerDeploymentController::class, 'store'])->middleware('throttle:6,1')->name('runner.store');
             });

@@ -23,7 +23,9 @@ class CloudflareOAuthController extends Controller
 
     public function store(Request $request, ConnectCloudflareWithOAuth $connect): RedirectResponse
     {
-        $connect->handle($request->user(), $request->query('error_description') ?: $request->query('error'));
+        $error = $request->query('error_description') ?: $request->query('error');
+
+        $connect->handle($request->user(), is_string($error) ? $error : null);
 
         return to_route('connections.index')->with('status', 'Cloudflare connected. Deploy your runner next.');
     }

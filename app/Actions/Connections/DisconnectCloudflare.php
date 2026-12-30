@@ -11,8 +11,12 @@ readonly class DisconnectCloudflare
     {
     }
 
-    public function handle(CloudConnection $connection): void
+    public function handle(?CloudConnection $connection): void
     {
+        if ($connection === null) {
+            return;
+        }
+
         $this->tokens->revoke($connection);
 
         $connection->delete();

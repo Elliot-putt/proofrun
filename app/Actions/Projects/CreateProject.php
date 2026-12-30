@@ -15,7 +15,7 @@ readonly class CreateProject
     }
 
     /** @param array<string, mixed> $attributes */
-    public function handle(User $user, array $attributes): Project
+    public function handle(User $user, array $attributes, string $deployToken): Project
     {
         $repository = $this->repository($user, $attributes['repository'], fresh: false)
             ?? $this->repository($user, $attributes['repository'], fresh: true)
@@ -24,7 +24,7 @@ readonly class CreateProject
         return $user->projects()->create([
             ...$attributes,
             'installation_id' => $repository->installationId,
-            'deploy_token_hash' => Project::hashToken(Project::newDeployToken()),
+            'deploy_token_hash' => Project::hashToken($deployToken),
         ]);
     }
 

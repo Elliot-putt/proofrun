@@ -16,8 +16,6 @@ readonly class LinkGitHubAccount
 
     public function handle(User $user, SocialiteUser $github): GitHubAccount
     {
-        abort_unless($user->hasVerifiedEmail(), 403, 'Verify your email address before connecting GitHub.');
-
         if (GitHubAccount::query()->where('github_id', $github->getId())->whereNot('user_id', $user->id)->exists()) {
             throw new ConnectionFailed('That GitHub account is already connected to another user.');
         }

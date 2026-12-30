@@ -36,6 +36,8 @@ class GitHubAuthController extends Controller
         }
 
         if ($request->user()) {
+            abort_unless($request->user()->hasVerifiedEmail(), 403, 'Verify your email address before connecting GitHub.');
+
             $link->handle($request->user(), $github);
 
             return to_route('connections.index')->with('status', 'GitHub connected.');
