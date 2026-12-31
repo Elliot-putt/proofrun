@@ -1,0 +1,6 @@
+bucket       = "your-terraform-state-bucket"
+key          = "proofrun/terraform.tfstate"
+region       = "eu-west-2"
+profile      = "personal"
+encrypt      = true
+use_lockfile = true

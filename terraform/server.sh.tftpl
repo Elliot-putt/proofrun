@@ -1,0 +1,92 @@
+#!/bin/bash
+set -euo pipefail
+exec > /var/log/proofrun-setup.log 2>&1
+
+export DEBIAN_FRONTEND=noninteractive COMPOSER_ALLOW_SUPERUSER=1
+
+fallocate -l 2G /swapfile
+chmod 600 /swapfile
+mkswap /swapfile
+swapon /swapfile
+echo '/swapfile none swap sw 0 0' >> /etc/fstab
+
+apt-get update
+apt-get install -y software-properties-common curl git unzip sqlite3 caddy
+add-apt-repository -y ppa:ondrej/php
+curl -fsSL https://deb.nodesource.com/setup_22.x | bash -
+apt-get install -y nodejs php8.4-fpm php8.4-cli php8.4-sqlite3 php8.4-mbstring php8.4-xml php8.4-curl php8.4-zip php8.4-bcmath php8.4-intl php8.4-gd
+curl -fsSL https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer
+
+mkdir -p /var/www
+git clone --branch '${branch}' '${repository}' /var/www/proofrun
+chown -R www-data:www-data /var/www
+
+cd /var/www/proofrun
+as_app() { sudo -u www-data env HOME=/var/www "$@"; }
+
+as_app cp .env.example .env
+set_env() { sed -i "/^$1=/d" .env; echo "$1=$2" >> .env; }
+set_env APP_ENV production
+set_env APP_DEBUG false
+set_env APP_URL 'https://${host}'
+set_env LOG_LEVEL warning
+set_env INERTIA_SSR_ENABLED false
+set_env PROOFRUN_ADMIN_EMAIL '${admin_email}'
+set_env PROOFRUN_RUNNER_DRIVER cloudflare
+set_env PROOFRUN_RUNNER_IMAGE '${runner_image}'
+chmod 600 .env
+
+cat > /usr/local/bin/proofrun-update <<'UPDATE'
+#!/bin/bash
+set -euo pipefail
+cd /var/www/proofrun
+as_app() { sudo -u www-data env HOME=/var/www "$@"; }
+as_app git pull --ff-only
+as_app composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader
+as_app npm ci --no-audit --no-fund
+as_app npm run build
+as_app npm ci --no-audit --no-fund --prefix runner/worker
+as_app php artisan migrate --force
+as_app php artisan optimize
+systemctl reload php8.4-fpm
+as_app php artisan queue:restart
+UPDATE
+chmod +x /usr/local/bin/proofrun-update
+
+as_app touch database/database.sqlite
+as_app composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader
+as_app php artisan key:generate --force
+as_app sqlite3 database/database.sqlite 'PRAGMA journal_mode=WAL;'
+/usr/local/bin/proofrun-update
+
+cat > /etc/caddy/Caddyfile <<'CADDY'
+${host} {
+    root * /var/www/proofrun/public
+    encode gzip
+    php_fastcgi unix//run/php/php8.4-fpm.sock
+    file_server
+}
+CADDY
+
+cat > /etc/systemd/system/proofrun-queue@.service <<'UNIT'
+[Unit]
+Description=Proofrun queue worker %i
+After=network.target
+
+[Service]
+User=www-data
+Environment=HOME=/var/www
+WorkingDirectory=/var/www/proofrun
+ExecStart=/usr/bin/php artisan queue:work --timeout=900 --max-time=3600
+Restart=always
+TimeoutStopSec=900
+
+[Install]
+WantedBy=multi-user.target
+UNIT
+
+echo '* * * * * www-data cd /var/www/proofrun && php artisan schedule:run >/dev/null 2>&1' > /etc/cron.d/proofrun
+
+systemctl daemon-reload
+systemctl enable --now proofrun-queue@1 proofrun-queue@2
+systemctl restart php8.4-fpm caddy
