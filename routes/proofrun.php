@@ -75,6 +75,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::delete('instructions', [InstructionDraftController::class, 'destroy'])->name('instructions.destroy');
             Route::post('token', [DeployTokenController::class, 'store'])->middleware('throttle:10,1')->name('deploy-token.store');
             Route::post('credentials', [CredentialController::class, 'store'])->middleware('throttle:20,1')->name('credentials.store');
+            Route::put('credentials/{credential}', [CredentialController::class, 'update'])->middleware('throttle:20,1')->name('credentials.update');
             Route::delete('credentials/{credential}', [CredentialController::class, 'destroy'])->name('credentials.destroy');
             Route::post('runs', [ProjectRunController::class, 'store'])->middleware('throttle:20,1')->name('runs.store');
         });

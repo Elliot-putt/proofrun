@@ -7,14 +7,22 @@ const emit = defineEmits<{ view: [name: string] }>();
 </script>
 
 <template>
-    <section class="card !p-4 sm:!p-6" aria-labelledby="steps">
-        <h2 id="steps" class="card-title">What was checked</h2>
-        <ol class="divide-sunk mt-2 divide-y">
-            <li v-for="(step, index) in steps" :id="`step-${index}`" :key="index" tabindex="-1" class="flex scroll-mt-4 gap-3 py-3">
+    <section class="run-card p-4 sm:p-6" aria-labelledby="steps">
+        <h2 id="steps" class="text-2xl font-bold sm:text-3xl"><span class="highlight">What was checked</span></h2>
+        <ol class="mt-5 space-y-3">
+            <li
+                v-for="(step, index) in steps"
+                :id="`step-${index}`"
+                :key="index"
+                tabindex="-1"
+                class="border-line bg-paper flex scroll-mt-4 gap-3 rounded-2xl border p-4"
+            >
                 <StepMark :status="step.status" />
                 <div class="min-w-0 flex-1 [overflow-wrap:anywhere]">
                     <div class="flex flex-wrap items-start justify-between gap-2">
-                        <h3 class="text-sm font-semibold">{{ step.title }}</h3>
+                        <h3 class="font-display min-w-0 flex-1 text-lg leading-snug font-bold">
+                            <span class="text-brand mr-2 font-mono text-xs">{{ String(index + 1).padStart(2, '0') }}</span>{{ step.title }}
+                        </h3>
                         <StatusBadge :status="step.status" />
                     </div>
                     <p class="hint">{{ step.detail }}</p>

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Projects;
 use App\Actions\Connections\ListAiConnections;
 use App\Actions\Costs\SummariseSpend;
 use App\Actions\Fixes\ListFixes;
+use App\Actions\Projects\CheckReadiness;
 use App\Actions\Projects\CreateProject;
 use App\Actions\Projects\DeleteProject;
 use App\Actions\Projects\ListRepositories;
@@ -28,11 +29,12 @@ class ProjectController extends Controller
 {
     private const RECENT_RUNS = 30;
 
-    public function index(Request $request, SummariseSpend $spend): Response
+    public function index(Request $request, SummariseSpend $spend, CheckReadiness $readiness): Response
     {
         return Inertia::render('Projects/Index', [
             'projects' => ProjectListItemData::collect($request->user()->projects()->withCount('runs')->latest('id')->get()),
             'costs' => $spend->byProject($request->user()),
+            'readiness' => $readiness->handle($request->user()),
         ]);
     }
 
@@ -56,7 +58,7 @@ class ProjectController extends Controller
         return to_route('projects.show', $project)->with('deployToken', $rotate->handle($project));
     }
 
-    public function show(Request $request, Project $project, ListAiConnections $aiConnections, SlackApi $slack, ListFixes $fixes, SummariseSpend $spend): Response
+    public function show(Request $request, Project $project, ListAiConnections $aiConnections, SlackApi $slack, ListFixes $fixes, SummariseSpend $spend, CheckReadiness $readiness): Response
     {
         $token = $request->user()->slackConnection?->bot_token;
 
@@ -68,6 +70,7 @@ class ProjectController extends Controller
             'deployToken' => $request->session()->get('deployToken'),
             'fixes' => $fixes->handle($request->user(), $project),
             'spend' => $spend->forProject($project),
+            'readiness' => $readiness->handle($request->user())->get($project->public_id),
             'slackConnected' => $token !== null,
             'slackChannels' => Inertia::defer(fn () => $token ? rescue(fn () => $slack->channels($token), []) : []),
             'deployUrl' => route('api.deployments.store'),

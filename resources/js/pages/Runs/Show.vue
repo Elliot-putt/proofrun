@@ -3,6 +3,7 @@ import Conversation from '@/Components/Conversation.vue';
 import Gallery from '@/Components/Run/Gallery.vue';
 import Lightbox from '@/Components/Run/Lightbox.vue';
 import RawLog from '@/Components/Run/RawLog.vue';
+import Result from '@/Components/Run/Result.vue';
 import SidePanel from '@/Components/Run/SidePanel.vue';
 import Steps from '@/Components/Run/Steps.vue';
 import StatusBadge from '@/Components/StatusBadge.vue';
@@ -34,7 +35,7 @@ const viewing = ref<string | null>(null);
         <template #header>
             <Link :href="route('runs.index')" class="hover:text-ink text-sm text-gray-500">← All runs · {{ run.project.name }}</Link>
             <div class="mt-2 flex flex-wrap items-center gap-3">
-                <h1 class="page-title min-w-0 [overflow-wrap:anywhere]">{{ runName(run) }}</h1>
+                <h1 class="min-w-0 text-3xl font-bold [overflow-wrap:anywhere] sm:text-4xl">{{ runName(run) }}</h1>
                 <StatusBadge :status="run.status" :label="run.statusLabel" />
             </div>
         </template>
@@ -43,16 +44,12 @@ const viewing = ref<string | null>(null);
             <SidePanel :run="run" class="xl:order-last" />
 
             <div class="min-w-0 space-y-5">
-                <section v-if="run.status === 'awaiting_deploy'" class="card">
+                <section v-if="run.status === 'awaiting_deploy'" class="run-card p-6">
                     <p class="text-ink-soft text-sm">Merged and waiting for your deploy call. If it is already live, start the test now.</p>
                     <Link :href="route('runs.release', run.id)" method="post" as="button" class="btn-primary mt-4">It is deployed, test it</Link>
                 </section>
 
-                <section v-if="run.summary || run.error" class="card !p-4 [overflow-wrap:anywhere] sm:!p-6" aria-label="Result">
-                    <p class="eyebrow">Result</p>
-                    <p v-if="run.summary" class="text-ink mt-1">{{ run.summary }}</p>
-                    <p v-if="run.error" class="text-fail mt-2 text-sm whitespace-pre-wrap">{{ run.error }}</p>
-                </section>
+                <Result v-if="run.summary || run.error" :run="run" />
 
                 <Steps v-if="run.steps.length" :steps="run.steps" :screenshots="run.screenshots" @view="viewing = $event" />
                 <Gallery v-if="run.screenshots.length" :screenshots="run.screenshots" :steps="run.steps" @view="viewing = $event" />

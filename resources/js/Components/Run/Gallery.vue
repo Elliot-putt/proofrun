@@ -6,8 +6,10 @@ const caption = (name: string) => props.steps.find((step) => step.screenshot ===
 </script>
 
 <template>
-    <section class="card !p-4 sm:!p-6" aria-labelledby="screenshots">
-        <h2 id="screenshots" class="card-title">Screenshots ({{ screenshots.length }})</h2>
+    <section class="run-card p-4 sm:p-6" aria-labelledby="screenshots">
+        <h2 id="screenshots" class="text-2xl font-bold sm:text-3xl">
+            <span class="highlight">Screenshots ({{ screenshots.length }})</span>
+        </h2>
         <ul class="mt-3 grid grid-cols-2 gap-3 md:grid-cols-3 2xl:grid-cols-4">
             <li v-for="shot in screenshots" :key="shot.name" class="min-w-0">
                 <button type="button" class="group block w-full text-left" @click="emit('view', shot.name)">

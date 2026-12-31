@@ -25,8 +25,8 @@ const jump = (index: number) => {
 
 <template>
     <aside class="min-w-0 space-y-4 xl:sticky xl:top-4 xl:max-h-[calc(100vh-2rem)] xl:overflow-y-auto" aria-label="Run details">
-        <section class="card !p-4">
-            <p class="eyebrow">Verdict</p>
+        <section class="run-card p-4">
+            <p class="font-display text-xl font-bold"><span class="highlight">Verdict</span></p>
             <p class="mt-1"><StatusBadge :status="run.status" :label="run.statusLabel" class="!text-sm" /></p>
             <dl class="mt-4 grid grid-cols-2 gap-x-3 gap-y-3 text-sm [overflow-wrap:anywhere] md:grid-cols-4 xl:grid-cols-2">
                 <div class="col-span-2">
@@ -102,7 +102,7 @@ const jump = (index: number) => {
             </Link>
         </section>
 
-        <section v-if="run.fix || run.fixable" class="card !p-4 [overflow-wrap:anywhere]" aria-labelledby="fix">
+        <section v-if="run.fix || run.fixable" class="run-card p-4 [overflow-wrap:anywhere]" aria-labelledby="fix">
             <div class="flex flex-wrap items-center justify-between gap-2">
                 <h2 id="fix" class="card-title">Automatic fix</h2>
                 <StatusBadge v-if="run.fix" :status="fixBadges[run.fix.status].tone" :label="fixBadges[run.fix.status].label" />
@@ -128,8 +128,8 @@ const jump = (index: number) => {
             >
         </section>
 
-        <nav v-if="run.steps.length" class="card hidden !p-4 xl:block" aria-label="Steps">
-            <p class="eyebrow">Steps</p>
+        <nav v-if="run.steps.length" class="run-card hidden p-4 xl:block" aria-label="Steps">
+            <p class="font-display text-xl font-bold"><span class="highlight">Steps</span></p>
             <ol class="mt-2 space-y-1">
                 <li v-for="(step, index) in run.steps" :key="index">
                     <button type="button" class="hover:bg-sunk flex w-full items-start gap-2 rounded-lg p-1.5 text-left text-sm" @click="jump(index)">

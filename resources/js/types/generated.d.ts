@@ -192,6 +192,13 @@ declare namespace App {
                 enabled: boolean;
                 runs: number;
             };
+            export type ReadinessCheckData = {
+                key: string;
+                label: string;
+                detail: string;
+                required: boolean;
+                done: boolean;
+            };
             export type RepositoryListData = {
                 items: App.Data.Integrations.RepositoryData[];
                 error: string | null;

@@ -10,6 +10,7 @@ import Notice from '@/Components/Notice.vue';
 import ProjectFields from '@/Components/ProjectFields.vue';
 import RunList from '@/Components/RunList.vue';
 import SearchSelect from '@/Components/SearchSelect.vue';
+import SetupChecklist from '@/Components/SetupChecklist.vue';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 import { Head, Link, router, useForm, usePoll } from '@inertiajs/vue3';
 import { computed, nextTick, onMounted, ref } from 'vue';
@@ -25,21 +26,32 @@ const props = defineProps<{
     slackConnected: boolean;
     slackChannels?: string[];
     spend: App.Data.Costs.SpendData;
+    readiness: App.Data.Projects.ReadinessCheckData[];
 }>();
 
-usePoll(10000, { only: ['runs', 'fixes', 'spend'] });
+usePoll(10000, { only: ['runs', 'fixes', 'spend', 'readiness'] });
 
 const tabs = [
     { key: 'runs', label: 'Test runs' },
-    { key: 'fixes', label: 'Fixes' },
+    { key: 'settings', label: 'Settings' },
     { key: 'accounts', label: 'Sign-in accounts' },
     { key: 'deploy', label: 'Deploy trigger' },
-    { key: 'settings', label: 'Settings' },
+    { key: 'fixes', label: 'Fixes' },
 ];
+const checkFor: Record<string, string> = { settings: 'instructions', accounts: 'account', deploy: 'deploy' };
+const needs = (key: string) => props.readiness.find((check) => check.key === checkFor[key] && !check.done);
+const incomplete = computed(() => props.readiness.some((check) => !check.done));
+const blocked = computed(() => props.readiness.some((check) => !check.done && ['runner', 'model'].includes(check.key)));
 const tab = ref(props.deployToken ? 'deploy' : 'runs');
 const open = (key: string) => {
     tab.value = key;
     window.history.replaceState(window.history.state, '', `#${key}`);
+};
+const go = async (key: string) => {
+    open(key);
+    await nextTick();
+    document.getElementById(`panel-${key}`)?.scrollIntoView({ block: 'start' });
+    document.getElementById(`tab-${key}`)?.focus({ preventScroll: true });
 };
 const step = async (offset: number) => {
     const index = tabs.findIndex((item) => item.key === tab.value);
@@ -78,8 +90,26 @@ const curl = computed(
   -d "{\\"commit\\": \\"$GIT_SHA\\"}"`,
 );
 
-const addAccount = () =>
-    account.post(route('projects.credentials.store', props.project.id), { preserveScroll: true, onSuccess: () => account.reset() });
+const editing = ref<App.Data.Projects.CredentialData | null>(null);
+const stopEditing = () => {
+    editing.value = null;
+    account.reset();
+    account.clearErrors();
+};
+const edit = async (credential: App.Data.Projects.CredentialData) => {
+    stopEditing();
+    editing.value = credential;
+    Object.assign(account, { name: credential.name, username: credential.username, notes: credential.notes ?? '' });
+    await nextTick();
+    document.getElementById('account-name')?.focus();
+};
+const saveAccount = () => {
+    const options = { preserveScroll: true, onSuccess: stopEditing };
+
+    return editing.value
+        ? account.put(route('projects.credentials.update', [props.project.id, editing.value.id]), options)
+        : account.post(route('projects.credentials.store', props.project.id), options);
+};
 
 const remove = () => {
     if (window.confirm(`Delete ${props.project.name} and all of its runs?`)) {
@@ -93,11 +123,24 @@ const remove = () => {
 
     <AuthenticatedLayout>
         <template #header>
-            <h1 class="page-title">{{ project.name }}</h1>
-            <p class="hint">{{ project.repository }} · {{ project.deploy_branch }} · {{ project.app_url }}</p>
+            <div class="flex flex-wrap items-end justify-between gap-4">
+                <div class="min-w-0">
+                    <h1 class="text-3xl font-bold [overflow-wrap:anywhere] sm:text-4xl">
+                        <span class="highlight">{{ project.name }}</span>
+                    </h1>
+                    <p class="hint !mt-3 [overflow-wrap:anywhere]">{{ project.repository }} · {{ project.deploy_branch }}</p>
+                    <p class="mt-1 flex flex-wrap items-center gap-2 text-sm [overflow-wrap:anywhere]">
+                        <a :href="project.app_url" target="_blank" rel="noreferrer" class="text-brand font-semibold underline">{{
+                            project.app_url
+                        }}</a>
+                        <button type="button" class="btn-secondary btn-sm" @click="go('settings')">Change</button>
+                    </p>
+                </div>
+                <span v-if="!project.enabled" class="bg-waiting-tint text-waiting rounded-full px-3 py-1 text-xs font-bold">Paused</span>
+            </div>
         </template>
 
-        <SpendSummary :spend="spend" />
+        <SetupChecklist v-if="incomplete" :checks="readiness" @go="go" />
 
         <div class="border-line flex gap-1 overflow-x-auto border-b" role="tablist">
             <button
@@ -109,34 +152,44 @@ const remove = () => {
                 :aria-selected="tab === item.key"
                 :aria-controls="`panel-${item.key}`"
                 :tabindex="tab === item.key ? 0 : -1"
-                class="-mb-px shrink-0 border-b-2 px-3 py-2 text-sm font-medium"
-                :class="tab === item.key ? 'border-ink text-ink' : 'hover:text-ink border-transparent text-gray-500'"
+                class="relative -mb-px shrink-0 border-b-4 px-3 py-2 text-sm font-semibold"
+                :class="tab === item.key ? 'border-brand text-brand' : 'hover:text-ink border-transparent text-gray-500'"
                 @click="open(item.key)"
                 @keydown.right.prevent="step(1)"
                 @keydown.left.prevent="step(-1)"
             >
                 {{ item.label }}
                 <span v-if="item.key === 'accounts'" class="text-edge ml-1 text-xs">{{ credentials.length }}</span>
+                <span
+                    v-if="needs(item.key)"
+                    class="ml-1 inline-block h-2 w-2 rounded-full"
+                    :class="needs(item.key)?.required ? 'bg-fail' : 'bg-highlight'"
+                >
+                    <span class="sr-only">Needs setting up</span>
+                </span>
             </button>
         </div>
 
-        <section v-show="tab === 'runs'" id="panel-runs" role="tabpanel" aria-labelledby="tab-runs" class="card">
+        <section v-show="tab === 'runs'" id="panel-runs" role="tabpanel" aria-labelledby="tab-runs" class="run-card scroll-mt-4 p-4 sm:p-6">
             <h2 class="card-title">Test runs</h2>
             <form class="mt-3 flex flex-wrap items-end gap-3" @submit.prevent="run.post(route('projects.runs.store', project.id))">
                 <FormField label="Pull request number (empty runs a smoke test)" :error="run.errors.pull_request_number">
                     <input v-model="run.pull_request_number" type="number" min="1" class="field" />
                 </FormField>
-                <button class="btn-primary" :disabled="run.processing">Run now</button>
+                <button class="btn-primary" :disabled="run.processing || blocked">Run now</button>
+                <p v-if="blocked" class="text-fail w-full text-sm">Set up the runner and AI model above before running a test.</p>
             </form>
             <RunList :runs="runs" />
         </section>
 
-        <section v-show="tab === 'fixes'" id="panel-fixes" role="tabpanel" aria-labelledby="tab-fixes" class="card">
+        <SpendSummary v-show="tab === 'runs'" :spend="spend" />
+
+        <section v-show="tab === 'fixes'" id="panel-fixes" role="tabpanel" aria-labelledby="tab-fixes" class="run-card scroll-mt-4 p-4 sm:p-6">
             <h2 class="card-title">Fixes</h2>
             <FixList :fixes="fixes" />
         </section>
 
-        <section v-show="tab === 'deploy'" id="panel-deploy" role="tabpanel" aria-labelledby="tab-deploy" class="card">
+        <section v-show="tab === 'deploy'" id="panel-deploy" role="tabpanel" aria-labelledby="tab-deploy" class="run-card scroll-mt-4 p-4 sm:p-6">
             <h2 class="card-title">Tell Proofrun when you have deployed</h2>
             <p class="hint">
                 Call this from your pipeline once the deploy finishes. Send the commit you deployed. With the GitHub webhook on, merged pull requests
@@ -154,7 +207,13 @@ const remove = () => {
             >
         </section>
 
-        <section v-show="tab === 'accounts'" id="panel-accounts" role="tabpanel" aria-labelledby="tab-accounts" class="card">
+        <section
+            v-show="tab === 'accounts'"
+            id="panel-accounts"
+            role="tabpanel"
+            aria-labelledby="tab-accounts"
+            class="run-card scroll-mt-4 p-4 sm:p-6"
+        >
             <h2 class="card-title">Accounts to sign in with</h2>
             <p class="hint">Name each account by its role, such as Admin or Customer. The model sees the name, never the password.</p>
             <ul v-if="credentials.length" class="divide-sunk mt-3 divide-y">
@@ -162,34 +221,52 @@ const remove = () => {
                     <span
                         ><strong>{{ credential.name }}</strong> · {{ credential.username }}</span
                     >
-                    <Link
-                        :href="route('projects.credentials.destroy', [project.id, credential.id])"
-                        method="delete"
-                        as="button"
-                        class="text-red-700 hover:underline"
-                    >
-                        Remove
-                    </Link>
+                    <span class="flex shrink-0 gap-4">
+                        <button
+                            type="button"
+                            class="text-brand font-semibold hover:underline"
+                            :aria-label="`Edit ${credential.name}`"
+                            @click="edit(credential)"
+                        >
+                            Edit
+                        </button>
+                        <Link
+                            :href="route('projects.credentials.destroy', [project.id, credential.id])"
+                            method="delete"
+                            as="button"
+                            class="text-fail hover:underline"
+                            preserve-scroll
+                            @success="editing?.id === credential.id && stopEditing()"
+                        >
+                            Remove
+                        </Link>
+                    </span>
                 </li>
             </ul>
-            <form class="mt-4 grid gap-4 md:grid-cols-2" @submit.prevent="addAccount">
+            <form class="mt-4 grid gap-4 md:grid-cols-2" @submit.prevent="saveAccount">
+                <h3 v-if="editing" class="font-display text-lg font-bold md:col-span-2">Editing {{ editing.name }}</h3>
                 <FormField label="Role name" :error="account.errors.name">
-                    <input v-model="account.name" class="field" placeholder="Admin" />
+                    <input id="account-name" v-model="account.name" class="field" placeholder="Admin" />
                 </FormField>
                 <FormField label="Email or username" :error="account.errors.username">
                     <input v-model="account.username" class="field" autocomplete="off" />
                 </FormField>
-                <FormField label="Password" :error="account.errors.password">
+                <FormField :label="editing ? 'New password (empty keeps the current one)' : 'Password'" :error="account.errors.password">
                     <input v-model="account.password" type="password" class="field" autocomplete="new-password" />
                 </FormField>
                 <FormField label="Notes (optional)" :error="account.errors.notes">
                     <input v-model="account.notes" class="field" />
                 </FormField>
-                <div><button class="btn-secondary" :disabled="account.processing">Add account</button></div>
+                <div class="flex flex-wrap gap-3">
+                    <button :class="editing ? 'btn-primary' : 'btn-secondary'" :disabled="account.processing">
+                        {{ editing ? 'Save account' : 'Add account' }}
+                    </button>
+                    <button v-if="editing" type="button" class="btn-secondary" @click="stopEditing">Cancel</button>
+                </div>
             </form>
         </section>
 
-        <section v-show="tab === 'settings'" id="panel-settings" role="tabpanel" aria-labelledby="tab-settings" class="space-y-5">
+        <section v-show="tab === 'settings'" id="panel-settings" role="tabpanel" aria-labelledby="tab-settings" class="scroll-mt-4 space-y-5">
             <form class="space-y-5" @submit.prevent="settings.put(route('projects.update', project.id), { preserveScroll: true })">
                 <ProjectFields v-model:form="settings" :ai-connections="aiConnections">
                     <template #project>

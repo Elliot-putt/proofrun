@@ -1,6 +1,7 @@
 @import 'tailwindcss';
 @import './dashboard.css';
 @import './slab.css';
+@import './run.css';
 
 @plugin '@tailwindcss/forms';
 

@@ -55,9 +55,9 @@ const usage = computed(() =>
 </script>
 
 <template>
-    <section class="card !p-4 sm:!p-6" aria-labelledby="conversation">
+    <section class="run-card p-4 sm:p-6" aria-labelledby="conversation">
         <div class="flex flex-wrap items-center justify-between gap-3">
-            <h2 id="conversation" class="card-title">Conversation with the model</h2>
+            <h2 id="conversation" class="text-2xl font-bold sm:text-3xl"><span class="highlight">Conversation with the model</span></h2>
             <a v-if="events.length" :href="download" class="btn-secondary btn-sm">Download JSON</a>
         </div>
         <p v-if="!events.length" class="hint">{{ finished ? 'No conversation was recorded for this run.' : 'Waiting for the model to start…' }}</p>
