@@ -59,7 +59,7 @@ CI checks without fixing: `vendor/bin/pint --test` and `npm run format:check`. `
 
 ## Hosting
 
-`terraform/` describes one small Lightsail server, chosen to be as cheap as possible; its README has the steps. It has not been applied or tried on a real server. The server installs from GitHub, so push before creating it. It has no Docker, so "Deploy runner" needs a published runner image.
+`terraform/` describes one small Lightsail server, chosen to be as cheap as possible; its README has the steps. It is live at https://proofrun.co.uk (first applied 2027-01-01; DNS is an A record at Fasthosts). Pushing does not deploy: run `sudo proofrun-update` on the server. SSH is only open to the Lightsail browser console. Terraform cannot read an `aws login` session: export it with `aws configure export-credentials --profile personal --format env` and set `TF_VAR_aws_profile=""`. The server installs from GitHub, so push before creating it. It has no Docker, so "Deploy runner" needs a published runner image.
 
 Before real users: working mail, `APP_DEBUG=false`, a backed-up `APP_KEY` and database, and some limit on open sign-up (there are no per-user quotas).
 
