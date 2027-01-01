@@ -1,6 +1,6 @@
 # Hosting on one Lightsail server
 
-One server runs Caddy (HTTPS), PHP, two queue workers, the scheduler and SQLite. The browser runner stays in Cloudflare.
+One server runs Caddy (HTTPS), PHP, two queue workers, the server-side rendering process, the scheduler and SQLite. The browser runner stays in Cloudflare.
 
 ## Cost
 

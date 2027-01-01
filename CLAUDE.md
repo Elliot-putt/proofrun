@@ -17,7 +17,8 @@ CI checks without fixing: `vendor/bin/pint --test` and `npm run format:check`. `
 
 ## Working in this repo
 
-- `bin/local` rebuilds the runner image, migrates, and serves the app on http://127.0.0.1:8123 with a queue worker.
+- `bin/local` rebuilds the runner image, migrates, and serves the app on http://127.0.0.1:8123 with a queue worker. It also starts server-side rendering if `npm run build:ssr` has been run.
+- Search tags are written by Blade from `config/seo.php` and built on `APP_URL`. Only routes marked `index` there are indexable.
 - Push with `GH_TOKEN=$(gh auth token --user Elliot-putt)`. Never `gh auth switch`; another account stays active on this machine.
 - Use only the `personal` AWS profile, signed in as an IAM user, not root. Ask before creating, changing or deleting anything that is live or costs money.
 - Vue pages are tracked as `resources/js/pages`, in lower case.

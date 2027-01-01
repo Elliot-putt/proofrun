@@ -134,6 +134,8 @@ bin/local
 
 The queue worker is required: it starts runs, collects results and deploys runners.
 
+Only the public page at `/` is open to search engines; its title, description and structured data are in `config/seo.php`. Canonical addresses, `robots.txt` and `sitemap.xml` are built from `APP_URL`, so set it to the public address.
+
 If the site you are testing runs on your own machine, give the project a `http://host.docker.internal:<port>` address.
 
 ## Set up in the app

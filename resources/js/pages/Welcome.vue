@@ -23,7 +23,7 @@ provide(pinnedKey, pinned);
 </script>
 
 <template>
-    <Head title="Merged. Deployed. Proven." />
+    <Head title="AI browser testing after every deploy" />
 
     <div class="lp bg-paper text-ink min-h-screen" :class="{ 'is-pinned': pinned }">
         <a href="#main" class="skip-link">Skip to content</a>

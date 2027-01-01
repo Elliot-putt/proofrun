@@ -2,7 +2,7 @@
     "$schema": "https://getcomposer.org/schema.json",
     "name": "elliot-putt/proofrun",
     "type": "project",
-    "description": "AI end-to-end testing after every deploy.",
+    "description": "AI browser testing for merged pull requests, after they are deployed.",
     "keywords": [
         "laravel",
         "testing",

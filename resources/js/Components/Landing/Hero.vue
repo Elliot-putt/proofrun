@@ -24,8 +24,8 @@ const boxStyle = (progress: number) =>
                     <span class="highlight whitespace-nowrap">Proven.</span>
                 </h1>
                 <p class="text-ink-soft mt-6 max-w-xl text-lg">
-                    Proofrun reads your pull request, opens a real browser on staging once your deploy says it is live, and puts the verdict back on
-                    the PR. You write no test scripts.
+                    Proofrun is automated QA for merged pull requests. An AI reads the change, tests it in a real browser on staging once your deploy
+                    says it is live, and puts the verdict back on the PR. You write no test scripts.
                 </p>
                 <div class="mt-8 flex flex-wrap gap-3">
                     <Link v-if="canRegister" :href="route('register')" class="btn-primary lp-btn">Get started</Link>

@@ -19,4 +19,7 @@ trap 'kill 0; docker rm -f proofrun-runner >/dev/null 2>&1' EXIT
 php artisan migrate --force
 php artisan serve --port=8123 &
 php artisan queue:work --timeout=900 &
+if [ -f bootstrap/ssr/ssr.js ]; then
+    php artisan inertia:start-ssr &
+fi
 wait
