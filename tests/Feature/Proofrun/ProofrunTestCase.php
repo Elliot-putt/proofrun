@@ -9,6 +9,7 @@ use App\Models\TestRun;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
@@ -29,7 +30,7 @@ abstract class ProofrunTestCase extends TestCase
 
     protected function githubApp(): GitHubApp
     {
-        Cache::put('github.installation.99', 'installation-token', 600);
+        Cache::put('github.installation.99', Crypt::encryptString('installation-token'), 600);
 
         return GitHubApp::create([
             'app_id' => 1,

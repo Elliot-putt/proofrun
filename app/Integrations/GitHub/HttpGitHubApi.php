@@ -11,6 +11,7 @@ use App\Exceptions\ConnectionFailed;
 use App\Models\GitHubAccount;
 use App\Models\Project;
 use App\Models\User;
+use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Client\Pool;
@@ -18,6 +19,7 @@ use Illuminate\Http\Client\RequestException;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 use Throwable;
@@ -327,17 +329,30 @@ class HttpGitHubApi implements GitHubApi
 
     private function asInstallation(Project $project): PendingRequest
     {
-        $token = Cache::remember(
-            "github.installation.{$project->installation_id}",
-            now()->addMinutes(50),
-            fn () => $this->http()
-                ->withToken($this->jwt->for($this->credentials->current() ?? throw new ConnectionFailed('The GitHub App is not set up yet.')))
-                ->send('POST', "/app/installations/{$project->installation_id}/access_tokens")
-                ->throw()
-                ->json('token'),
-        );
+        return $this->http()->withToken($this->installationToken($project));
+    }
 
-        return $this->http()->withToken($token);
+    private function installationToken(Project $project): string
+    {
+        $key = "github.installation.{$project->installation_id}";
+        $expires = now()->addMinutes(50);
+        $encrypted = fn () => Crypt::encryptString($this->newInstallationToken($project));
+
+        try {
+            return Crypt::decryptString(Cache::remember($key, $expires, $encrypted));
+        } catch (DecryptException) {
+            Cache::forget($key);
+
+            return Crypt::decryptString(Cache::remember($key, $expires, $encrypted));
+        }
+    }
+
+    private function newInstallationToken(Project $project): string
+    {
+        return (string) $this->asApp()
+            ->send('POST', "/app/installations/{$project->installation_id}/access_tokens")
+            ->throw()
+            ->json('token');
     }
 
     private function http(): PendingRequest
