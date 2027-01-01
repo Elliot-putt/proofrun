@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import Closing from '@/Components/Landing/Closing.vue';
 import Demo from '@/Components/Landing/Demo.vue';
+import Faq from '@/Components/Landing/Faq.vue';
 import Facts from '@/Components/Landing/Facts.vue';
 import Flow from '@/Components/Landing/Flow.vue';
 import Footer from '@/Components/Landing/Footer.vue';
@@ -13,7 +14,7 @@ import { useMediaQuery, useMounted } from '@vueuse/core';
 import { computed, provide } from 'vue';
 import '../../css/landing.css';
 
-defineProps<{ canLogin?: boolean; canRegister?: boolean }>();
+defineProps<{ canLogin?: boolean; canRegister?: boolean; faq: App.Data.Seo.FaqData[] }>();
 
 const mounted = useMounted();
 const matches = useMediaQuery(pinnedQuery);
@@ -34,6 +35,7 @@ provide(pinnedKey, pinned);
             <Demo />
             <Story />
             <Facts />
+            <Faq :items="faq" />
             <Closing :can-register="canRegister" />
         </main>
         <Footer :can-login="canLogin" />

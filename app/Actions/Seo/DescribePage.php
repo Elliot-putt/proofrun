@@ -29,7 +29,7 @@ class DescribePage
             imageWidth: config('seo.image.width'),
             imageHeight: config('seo.image.height'),
             imageAlt: config('seo.image.alt'),
-            structuredData: $indexable ? $this->structuredData($name, $description) : null,
+            structuredData: $indexable ? $this->structuredData($name, $description, $request->routeIs('welcome')) : null,
         );
     }
 
@@ -39,10 +39,20 @@ class DescribePage
     }
 
     /** @return array<string, mixed> */
-    private function structuredData(string $name, string $description): array
+    private function structuredData(string $name, string $description, bool $withFaq): array
     {
         $home = $this->site->to();
         $organisation = ['@id' => $home.'#organization'];
+
+        $faq = [
+            '@type' => 'FAQPage',
+            '@id' => $home.'#faq',
+            'mainEntity' => array_map(fn (array $item) => [
+                '@type' => 'Question',
+                'name' => $item['question'],
+                'acceptedAnswer' => ['@type' => 'Answer', 'text' => $item['answer']],
+            ], config('seo.faq')),
+        ];
 
         return [
             '@context' => 'https://schema.org',
@@ -79,6 +89,7 @@ class DescribePage
                     'featureList' => config('seo.features'),
                     'publisher' => $organisation,
                 ],
+                ...($withFaq ? [$faq] : []),
             ],
         ];
     }

@@ -318,6 +318,24 @@ declare namespace App {
                 url: string;
             };
         }
+        namespace Seo {
+            export type FaqData = {
+                question: string;
+                answer: string;
+            };
+            export type SeoData = {
+                siteName: string;
+                title: string;
+                description: string;
+                canonical: string;
+                indexable: boolean;
+                image: string;
+                imageWidth: number;
+                imageHeight: number;
+                imageAlt: string;
+                structuredData: Record<string, any> | null;
+            };
+        }
     }
     namespace Enums {
         export type AiProvider =

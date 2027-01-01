@@ -45,12 +45,22 @@ class SeoTest extends TestCase
 
         $graph = collect(json_decode($matches[1], true, flags: JSON_THROW_ON_ERROR)['@graph'])->keyBy('@type');
 
-        $this->assertSame(['Organization', 'WebSite', 'SoftwareApplication'], $graph->keys()->all());
+        $this->assertSame(['Organization', 'WebSite', 'SoftwareApplication', 'FAQPage'], $graph->keys()->all());
         $this->assertSame('https://proofrun.test/', $graph['WebSite']['url']);
         $this->assertSame('DeveloperApplication', $graph['SoftwareApplication']['applicationCategory']);
         $this->assertSame('0', $graph['SoftwareApplication']['offers']['price']);
         $this->assertArrayNotHasKey('aggregateRating', $graph['SoftwareApplication']);
         $this->assertArrayNotHasKey('review', $graph['SoftwareApplication']);
+        $this->assertSame(array_column(config('seo.faq'), 'question'), array_column($graph['FAQPage']['mainEntity'], 'name'));
+    }
+
+    public function test_the_how_it_works_page_is_open_to_search(): void
+    {
+        $this->get('/how-it-works')
+            ->assertOk()
+            ->assertHeaderMissing('X-Robots-Tag')
+            ->assertSee('<link rel="canonical" href="https://proofrun.test/how-it-works">', false)
+            ->assertDontSee('"FAQPage"', false);
     }
 
     public function test_sign_in_pages_are_kept_out_of_search(): void
@@ -102,7 +112,7 @@ class SeoTest extends TestCase
 
         $xml = simplexml_load_string($response->getContent());
 
-        $this->assertSame(['https://proofrun.test/'], array_map(fn ($url) => (string) $url->loc, iterator_to_array($xml->url, false)));
+        $this->assertSame(['https://proofrun.test/', 'https://proofrun.test/how-it-works'], array_map(fn ($url) => (string) $url->loc, iterator_to_array($xml->url, false)));
     }
 
     public function test_the_social_image_and_manifest_icons_exist(): void
