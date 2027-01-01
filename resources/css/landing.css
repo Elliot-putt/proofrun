@@ -737,6 +737,12 @@
     z-index: 40;
 }
 
+.is-pinned .pin-nav-solid {
+    background-color: var(--color-paper, #faf7f1);
+    box-shadow: 0 0 0 100vmax var(--color-paper, #faf7f1);
+    clip-path: inset(0 -100vmax);
+}
+
 .is-pinned .pin {
     height: calc(100dvh + var(--scroll));
 }

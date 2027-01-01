@@ -48,6 +48,7 @@ CI checks without fixing: `vendor/bin/pint --test` and `npm run format:check`. `
 - "The homepage" means the public page at `/` (`Welcome.vue`), not the dashboard. It is the reference look: cream paper, large display headings with the yellow `highlight` swipe, the blue tick tile (`Slab`), handwritten `font-hand` notes and softly floating cards.
 - Logged-in pages take that look from `resources/css/run.css` (`run-card`, `run-result`, `run-mark`). The heavy dotted `dash-hero` banner belongs to the dashboard only.
 - Keep a page's layout when asked to restyle it.
+- The homepage sections are pinned and overlap each other on wide screens. A section that is not wrapped in `PinScene` goes after the last pinned one, never between them.
 
 ## Project setup checks
 
