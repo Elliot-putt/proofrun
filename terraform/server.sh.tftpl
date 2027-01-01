@@ -2,7 +2,7 @@
 set -euo pipefail
 exec > /var/log/proofrun-setup.log 2>&1
 
-export DEBIAN_FRONTEND=noninteractive COMPOSER_ALLOW_SUPERUSER=1
+export HOME=/root DEBIAN_FRONTEND=noninteractive COMPOSER_ALLOW_SUPERUSER=1
 
 fallocate -l 2G /swapfile
 chmod 600 /swapfile
